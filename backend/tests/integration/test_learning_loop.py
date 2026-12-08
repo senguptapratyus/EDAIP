@@ -95,6 +95,35 @@ def learning_effect(before: LogisticModel, after: LogisticModel) -> dict:
     }
 
 
+def _save_report(prior: LogisticModel, result, effect: dict, decided: int) -> None:
+    """Numbers for docs/TEST_REPORT.md (rendered by scripts/write_test_report.py)."""
+    import json
+
+    from app.core.settings import REPO_ROOT
+
+    out = REPO_ROOT / "data" / "reports" / "learning_loop.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps(
+            {
+                "batch1_seeds": BATCH1,
+                "batch2_seeds": BATCH2,
+                "naming": NAMING,
+                "decisions": decided,
+                "prior_version": prior.version,
+                "new_version": result.version,
+                "promoted": result.promoted,
+                "metrics": result.metrics,
+                "effect": {k: v for k, v in effect.items() if k != "numbers"},
+                "numbers": {k: [float(x) for x in v] for k, v in effect["numbers"].items()},
+            },
+            indent=2,
+            default=str,
+        ),
+        encoding="utf-8",
+    )
+
+
 @pytest.fixture(scope="module")
 def tenant(control_url, db_url):
     from sqlalchemy import create_engine
@@ -170,7 +199,7 @@ def test_reviewer_feedback_retrains_and_changes_confidence(tenant):
     assert all(p["status"] == "pending" for p in props if p["source_column"] in amb_cols)
 
     effect = learning_effect(prior, new.model)
-    print("learning effect:", effect["numbers"])
+    _save_report(prior, result, effect, decided)
     assert effect["correct_up"] and effect["ambiguous_changed"] and effect["logloss_down"], effect
 
     # Control: a frozen model must fail the same change assertions.

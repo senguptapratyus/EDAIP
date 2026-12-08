@@ -304,6 +304,17 @@ def silver(h: TenantHandle, run_id: uuid.UUID, name: str) -> pd.DataFrame:
 # ----------------------------------------------------------------------------- mapping
 
 
+def _require_ingested(h: TenantHandle, run_id: uuid.UUID) -> None:
+    """Lineage: every phase row must trace to an ingestion run, so a run must ingest first."""
+    with h.engine.connect() as conn:
+        exists = conn.execute(text("SELECT to_regclass('ingestion.runs') IS NOT NULL")).scalar_one() and (
+            conn.execute(text("SELECT 1 FROM ingestion.runs WHERE run_id = :r"), {"r": run_id}).first()
+            is not None
+        )
+    if not exists:
+        raise ValueError(f"run {run_id} has no ingestion record; ingest before proposing mappings")
+
+
 def propose_mappings(
     control: Any,
     h: TenantHandle,
@@ -316,6 +327,7 @@ def propose_mappings(
     model_evaluated: bool = False,
 ) -> list[dict[str, Any]]:
     """Score, queue at G6 and record every proposal in mapping.proposals with its model version."""
+    _require_ingested(h, run_id)
     ensure_schema(control, h, "mapping", run_id)
     config = platform_config(get)
     props, scored = mapping.propose_scored(source, target, get, model=model, run_id=run_id)
@@ -375,6 +387,7 @@ def propose_mappings(
                     "status": item.status,
                     **pl,
                     "confidence": p.confidence,
+                    "risk": p.risk,
                 }
             )
     return out

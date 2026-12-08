@@ -139,3 +139,10 @@ def test_bronze_and_audit_are_append_only_per_client(control_session, tenants):
     ):
         with h.engine.connect() as c, pytest.raises(DBAPIError):
             c.execute(text(stmt))
+
+
+def test_mappings_need_an_ingested_run(control_session, tenants):
+    a, _ = tenants
+    p = synth.schema_pair(synth.TEST_SEEDS["clean"], "clean", rows=30)
+    with pytest.raises(ValueError, match="no ingestion record"):
+        phases.propose_mappings(control_session, a, start_run(a, "crm"), p.source, p.target, GET)

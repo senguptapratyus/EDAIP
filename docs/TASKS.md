@@ -45,10 +45,26 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 
 Not started. See `docs/INTEGRATION_NOTES.md` §6.
 
+## Phase 2: dynamic DQ and IMAP (branch `phase-2-dq-imap`, plan `docs/DQ_IMAP_PLAN.md`)
+
+| # | Step | Status | Notes |
+|---|---|---|---|
+| 1 | Config registry (seeds + per-client overrides in the control plane), DQ literals moved | ✅ | `configs/defaults/*.yaml`, `app.core.config_store`; goldens unchanged |
+| 2 | Quality score (severity weights 4/2/1/0.5) and inferred rules (always reviewed) | ✅ | `edaip_dq.score`, `edaip_dq.infer` |
+| 3 | Synthetic generator with answer keys | ✅ | `packages/synthetic` (Faker) |
+| 4 | Mapping v2: signals, logistic prior as JSON, ceiling 0.97, routing with margin and D4 | ✅ | v1 and its pickle retired |
+| 5 | Tenancy: control plane, local backend, schema on first use, catalog, `run_id` | ✅ | `NeonBackend` unit-tested with a mocked API only |
+| 6 | Feedback, retraining, promotion, learning test | ✅ | worker jobs `retrain_mapping`, `retrain_all_due` |
+| 7 | Olist (Kaggle) test set | ✅ | answer key awaits your review |
+| 8 | Test matrix, reports | ✅ | `docs/TEST_REPORT.md`, `docs/NEON_SCHEMA_MAP.md`, `docs/REPLACED_LITERALS.md` |
+
+Open: live Neon (needs `NEON_API_KEY` and decision D6: region and plan); scheduling `retrain_all_due`
+nightly (the job exists, no scheduler is wired); the review UI still reads demo data.
+
 ## Known gaps
 
-- Mapping: on the fake fixture no mapping reaches the 0.90 auto-approve threshold (best 0.84), so in
-  practice every mapping goes to a person. Mapping quality is unmeasured (no labelled test set).
+- Mapping quality is now measured (`docs/TEST_REPORT.md`): top-1 1.00 on the clean synthetic set,
+  0.94 on Olist, 0.84 on the ambiguous set (all misses stay with a person).
 
 - No authentication yet: the reviewer name is typed in the UI and stored in the browser. Planned before any
   shared deployment.

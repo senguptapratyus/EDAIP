@@ -440,6 +440,19 @@ on the `local` backend. The report records which markers ran, where, and the act
 8. Full matrix; `docs/TEST_REPORT.md`, `docs/NEON_SCHEMA_MAP.md`, and a before/after list of every
    replaced literal.
 
+### 8.1 Status (2026-12-08)
+
+Steps 1–8 are done on `phase-2-dq-imap`, except the `neon` backend against the live API (needs
+`NEON_API_KEY` and D6). Results: `docs/TEST_REPORT.md`, `docs/NEON_SCHEMA_MAP.md`,
+`docs/REPLACED_LITERALS.md`. Deviations from this plan, each explained in the test report:
+
+- Section 2.7: the learning test uses a client with coded field names, because with ordinary names
+  the prior already fits the synthetic data and feedback cannot improve it measurably; the
+  "decoys of ambiguous columns go down" assertion became "log loss on batch 2 goes down".
+- Feedback stores every candidate's features, and after approve/modify the other candidates are
+  recorded as implied negatives; the prior's weight `k/(k+n)` counts decisions, not rows.
+- `propose_mappings` refuses a run without an ingestion record (lineage).
+
 ## 9. Risks
 
 - **Neon Free-plan limits** may allow only a few clients. Provisioning refuses clearly when full.

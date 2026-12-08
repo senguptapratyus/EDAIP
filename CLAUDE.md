@@ -46,6 +46,7 @@ uv run ruff check . && uv run ruff format --check . && uv run mypy backend/app s
 uv run pytest -m "not integration"         # unit
 uv run python scripts/test_integration.py  # integration, against the compose Postgres/Redis (uses .env)
 uv run python scripts/export_openapi.py    # then: cd frontend && npm run gen:api
+uv run python scripts/write_test_report.py # after the integration tests: TEST_REPORT, NEON_SCHEMA_MAP, REPLACED_LITERALS
 
 cd frontend && npm run lint && npm run typecheck && npm test && npm run tokens:check && npm run build && npm run smoke
 cd frontend && npm run storybook            # :6006; npm run build-storybook for a static build
@@ -71,6 +72,13 @@ cd frontend && npm run storybook            # :6006; npm run build-storybook for
 - Mapping v2 is a logistic regression stored as JSON (`edaip_mapping/models/prior_v0.json`), rebuilt by
   `uv run python scripts/train_mapping_prior.py`. Every confidence goes through `confidence.finalise`
   (ceiling 0.97, never 1.0). No pickles.
+- Config: every tunable is a key in `configs/defaults/*.yaml` (value, reason, source, bounds, override policy),
+  read through a lookup (`ConfigStore` in production, `SeedLookup` in tests). A missing key raises; no fallbacks.
+  Control plane DB `edaip_control`: `python -m app.core.control_db` (migrations in `alembic_control`).
+- Tenancy: one database (local) or Neon project per client; schemas created on first use per phase; every phase
+  row has a `run_id` from `ingestion.runs`. Live Neon needs `NEON_API_KEY` (fails clearly without it).
+- Olist test data: download with the Kaggle API into `data/external/olist/` (git-ignored, CC BY-NC-SA 4.0);
+  tests with marker `kaggle` skip without it. Never fabricate rows in its place.
 - pandas 3 pitfalls found so far: text columns are `str` not `object` dtype; `to_datetime(format='mixed',
   dayfirst=True)` swaps day/month in ISO dates. Check for both in any copied pandas code.
 
