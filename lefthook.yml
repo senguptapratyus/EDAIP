@@ -13,5 +13,5 @@ pre-commit:
       run: npx eslint {staged_files}
     - name: contrast
       root: "frontend/"
-      glob: "src/styles/tokens.css"
+      glob: "**/tokens.css"
       run: node scripts/check-contrast.mjs
