@@ -1,0 +1,45 @@
+# Human review gates. PROVISIONAL: the plan document that defines G1-G10 was not available
+# when this file was written (see docs/INTEGRATION_NOTES.md). Names and stages follow the brief
+# and must be reconciled with the plan. All gates write to the one review queue and audit log.
+
+gates:
+  - id: G1
+    name: Source approval
+    stage: discover
+    description: Accept a discovered or uploaded source, its licence and any personal-data flag.
+  - id: G2
+    name: Ingestion acceptance
+    stage: ingestion
+    description: Confirm the raw file read correctly (encoding, delimiter, sheets) before it is used.
+  - id: G3
+    name: OCR corrections
+    stage: ocr
+    description: Check low-confidence fields read from scanned documents.
+  - id: G4
+    name: Quality findings
+    stage: quality
+    description: Sign off the assessment settings and the quality issues found.
+  - id: G5
+    name: Cleaning actions
+    stage: cleaning
+    description: Approve or reject each proposed change before a new Silver version is made.
+  - id: G6
+    name: Mapping
+    stage: mapping
+    description: Approve source-to-target column mappings below the auto-approve threshold.
+  - id: G7
+    name: Pipeline and reconciliation
+    stage: pipelines
+    description: Approve a pipeline run after the dry run and row-count reconciliation.
+  - id: G8
+    name: Warehouse load
+    stage: warehouse
+    description: Approve loading Gold data into the target warehouse after a connection test.
+  - id: G9
+    name: Report publication
+    stage: reports
+    description: Approve reports and dashboards after every number is checked against stored queries.
+  - id: G10
+    name: Chat change requests
+    stage: chat
+    description: Data changes requested in chat become proposals here; chat never changes data.
