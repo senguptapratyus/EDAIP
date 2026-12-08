@@ -69,3 +69,11 @@ review.max_affected_rows_in_item:
   max: 10000
   reason: Affected rows stored on a review item for display; the full set stays in storage.
   source: configs/thresholds.yaml (EDAIP phase 1)
+
+review.never_auto_approve:
+  value: [quality.rule.inferred, cleaning.row_drops]
+  client_override: none
+  reason: >-
+    Review item kinds that always go to a person, whatever their confidence. Inferred rules
+    (plan section 3.3) and row removals (section 3.4) are never approved by a rule.
+  source: new (plan sections 3.3, 3.4)

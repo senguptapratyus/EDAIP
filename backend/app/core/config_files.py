@@ -30,6 +30,7 @@ class OcrThresholds(BaseModel):
 class ReviewSettings(BaseModel):
     high_risk_reason_min_chars: int = Field(ge=1, le=500)
     max_affected_rows_in_item: int = Field(ge=1, le=10_000)
+    never_auto_approve: tuple[str, ...]
 
 
 class Thresholds(BaseModel):
@@ -46,6 +47,7 @@ class Thresholds(BaseModel):
                 "review": {
                     "high_risk_reason_min_chars": get("review.high_risk_reason_min_chars"),
                     "max_affected_rows_in_item": get("review.max_affected_rows_in_item"),
+                    "never_auto_approve": tuple(get("review.never_auto_approve")),
                 },
             }
         )

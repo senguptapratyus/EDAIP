@@ -50,3 +50,26 @@ def test_assessment_does_not_modify_input(df):
     report = dq.assess(df, {"customer_id": "must be unique"}, settings=S)
     pd.testing.assert_frame_equal(df, snapshot)
     assert report["summary"]["total_records"] == len(df)
+
+
+def test_inferred_rules_become_g4_items_without_confidence(df):
+    report = dq.assess(df, settings=S)
+    candidates = dq.infer_rules(df, report, settings=S)
+    items = dq.rule_proposals(candidates)
+    assert items and all(i.gate == "G4" and i.kind == dq.RULE_KIND and i.confidence is None for i in items)
+    assert all("conforming_share" in i.payload and "evidence" in i.payload for i in items)
+    skipped = dq.rule_proposals(candidates, rejected_keys={candidates[0].key})
+    assert len(skipped) == len(items) - 1
+
+
+@pytest.mark.parametrize(
+    ("accepted", "decided", "expected"),
+    [(0, 0, 0.5), (10, 10, 11 / 12), (0, 10, 1 / 12), (1000, 1000, 0.97)],
+)
+def test_cleaning_confidence_is_the_beta_posterior_under_the_ceiling(accepted, decided, expected):
+    assert dq.cleaning_confidence(accepted, decided, (1, 1), 0.97) == pytest.approx(expected)
+
+
+def test_cleaning_confidence_rejects_a_bad_ceiling():
+    with pytest.raises(ValueError):
+        dq.cleaning_confidence(1, 1, (1, 1), 1.0)

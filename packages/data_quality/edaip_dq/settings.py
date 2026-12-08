@@ -65,6 +65,15 @@ class DQSettings:
     llm_fallback_failure_share: float
     llm_batch_size: int
     llm_sample_values: int
+    # Quality score (plan section 3.2)
+    severity_weights: tuple[tuple[str, float], ...]
+    dimension_weights: tuple[tuple[str, float], ...]
+    # Inferred rule candidates (plan section 3.3)
+    infer_min_rows: int
+    infer_not_null_max_null_rate: float
+    infer_range_quantiles: tuple[float, float]
+    infer_pattern_min_share: float
+    infer_failure_samples: int
 
     # ------------------------------------------------------------------ derived, cached
     @cached_property
@@ -79,6 +88,12 @@ class DQSettings:
     @cached_property
     def punct_table(self) -> dict[int, str]:
         return str.maketrans(dict(self.punctuation_map))
+
+    def severity_weight(self, severity: str) -> float:
+        weights = {k.lower(): v for k, v in self.severity_weights}
+        if severity.lower() not in weights:
+            raise KeyError(f"quality.severity_weights has no weight for severity {severity!r}")
+        return weights[severity.lower()]
 
     def severity(self, issue: str) -> str:
         mapping = dict(self.severity_by_issue)
@@ -146,6 +161,13 @@ CONFIG_KEYS: dict[str, str] = {
     "llm_fallback_failure_share": "quality.llm.fallback_failure_share",
     "llm_batch_size": "quality.llm.batch_size",
     "llm_sample_values": "quality.llm.sample_values",
+    "severity_weights": "quality.severity_weights",
+    "dimension_weights": "quality.dimension_weights",
+    "infer_min_rows": "quality.infer.min_rows",
+    "infer_not_null_max_null_rate": "quality.infer.not_null_max_null_rate",
+    "infer_range_quantiles": "quality.infer.range_quantiles",
+    "infer_pattern_min_share": "quality.infer.pattern_min_share",
+    "infer_failure_samples": "quality.infer.failure_samples",
 }
 
 
@@ -158,7 +180,23 @@ def _pairs(raw: Any) -> tuple[tuple[str, Any], ...]:
     return tuple(out)
 
 
+def _weights(name: str, raw: Any) -> tuple[tuple[str, float], ...]:
+    if not isinstance(raw, Mapping) or not raw:
+        raise TypeError(f"{CONFIG_KEYS[name]} must be a non-empty mapping of name -> weight")
+    out = tuple((str(k), float(v)) for k, v in raw.items())
+    if any(w <= 0 for _, w in out):
+        raise ValueError(f"{CONFIG_KEYS[name]}: every weight must be > 0")
+    return out
+
+
 def _convert(name: str, raw: Any) -> Any:
+    if name in ("severity_weights", "dimension_weights"):
+        return _weights(name, raw)
+    if name == "infer_range_quantiles":
+        lo, hi = (float(v) for v in raw)
+        if not 0 <= lo < hi <= 1:
+            raise ValueError("quality.infer.range_quantiles must be [low, high] with 0 <= low < high <= 1")
+        return (lo, hi)
     if name in ("null_tokens", "true_tokens", "false_tokens", "text_bool_tokens"):
         return frozenset(str(v) for v in raw)
     if name in ("punctuation_map", "date_patterns", "severity_by_issue"):
@@ -178,6 +216,8 @@ def _convert(name: str, raw: Any) -> Any:
         "round_default_places",
         "uniqueness_min_rows",
         "llm_batch_size",
+        "infer_min_rows",
+        "infer_failure_samples",
         "llm_sample_values",
     ):
         if isinstance(raw, bool) or int(raw) != raw:

@@ -210,12 +210,18 @@ List specific data quality issues found."""
         }
         
         violations_by_column = {}
+        # EDAIP: every check that ran, including those that found nothing (values checked, failures,
+        # severity), so the platform can compute the quality score (edaip_dq/score.py).
+        checks = []
+        self._checks = checks
         df = self.df_original
         total_rows = max(len(df), 1)
         column_types = detect_column_types(df)
         self.assessment_report['column_types'] = column_types
 
-        def add(dimension, col, issue, count, severity):
+        def add(dimension, col, issue, count, severity, n=total_rows):  # EDAIP: n = values checked
+            checks.append({'dimension': dimension, 'column': col, 'type': issue, 'severity': severity,
+                           'checked': int(n), 'failed': int(count or 0)})  # EDAIP: record every check
             if not count:
                 return
             violations_by_dimension[dimension].append({
@@ -234,25 +240,26 @@ List specific data quality issues found."""
             # COMPLETENESS: empty cells plus placeholder values such as "N/A" or "null"
             missing = int(series.isna().sum())
             placeholders = int(text.str.lower().isin(_s().null_tokens).sum())
+            n_present = len(text)  # EDAIP: values checked for placeholders
             add('Completeness', col, 'Missing Values', missing,  # EDAIP: was 'HIGH' if > 0.1 else 'MEDIUM'
                 _s().severity('missing_high') if missing / total_rows > _s().missing_high_share else _s().severity('missing_low'))
-            add('Completeness', col, 'Placeholder Values (N/A, null, -, ...)', placeholders, _s().severity('placeholder'))  # EDAIP: was 'MEDIUM'
+            add('Completeness', col, 'Placeholder Values (N/A, null, -, ...)', placeholders, _s().severity('placeholder'), n_present)  # EDAIP: was 'MEDIUM'
             text = text[~text.str.lower().isin(_s().null_tokens)]
 
             # VALIDITY: values that don't fit the type detected from the column's own data
             if col_type == 'date' and _is_text_dtype(series):  # EDAIP: was `series.dtype == object`
                 # EDAIP: was pd.to_datetime(text, ..., dayfirst=...); see _parse_dates for the pandas-3 fix
                 parsed = _parse_dates(text, choose_dayfirst(list(text)))
-                add('Validity', col, 'Invalid Date', int(parsed.isna().sum()), _s().severity('invalid_date'))  # EDAIP: was 'HIGH'
+                add('Validity', col, 'Invalid Date', int(parsed.isna().sum()), _s().severity('invalid_date'), len(text))  # EDAIP: was 'HIGH'
             elif col_type == 'email':
                 bad = sum(1 for v in text if not EMAIL_RE.match(re.sub(r'^mailto:', '', v, flags=re.I).replace(' ', '')))
-                add('Validity', col, 'Invalid Email', bad, _s().severity('invalid_email'))  # EDAIP: was 'MEDIUM'
+                add('Validity', col, 'Invalid Email', bad, _s().severity('invalid_email'), len(text))  # EDAIP: was 'MEDIUM'
             elif col_type == 'phone':
                 bad = sum(1 for v in text if not _s().phone_min_digits <= len(re.sub(r'\D', '', v)) <= _s().phone_max_digits)  # EDAIP: was 7, 15
-                add('Validity', col, 'Invalid Phone Number', bad, _s().severity('invalid_phone'))  # EDAIP: was 'MEDIUM'
+                add('Validity', col, 'Invalid Phone Number', bad, _s().severity('invalid_phone'), len(text))  # EDAIP: was 'MEDIUM'
             elif col_type == 'numeric' and _is_text_dtype(series):  # EDAIP: was `series.dtype == object`
                 bad = sum(1 for v in text if parse_number(v) is None)
-                add('Validity', col, 'Non-numeric Value', bad, _s().severity('non_numeric'))  # EDAIP: was 'HIGH'
+                add('Validity', col, 'Non-numeric Value', bad, _s().severity('non_numeric'), len(text))  # EDAIP: was 'HIGH'
 
             # CONSISTENCY: the same label written with different case or spacing
             if col_type in ('category', 'boolean'):
@@ -260,17 +267,20 @@ List specific data quality issues found."""
                 keys = raw.map(lambda v: ' '.join(v.split()).casefold())
                 # values that differ from the most common spelling of their label
                 minority = sum(len(group) - group.value_counts().iloc[0] for _, group in raw.groupby(keys))
-                add('Consistency', col, 'Inconsistent Case/Spacing', minority, _s().severity('inconsistent_case'))  # EDAIP: was 'LOW'
+                add('Consistency', col, 'Inconsistent Case/Spacing', minority, _s().severity('inconsistent_case'), len(raw))  # EDAIP: was 'LOW'
 
             # UNIQUENESS: duplicates in a column whose values are almost all unique (likely a key)
             non_null = series.dropna()
             if len(non_null) >= _s().uniqueness_min_rows and col_type not in ('date', 'boolean', 'category') \
                     and not pd.api.types.is_float_dtype(series):
                 dupes = int(non_null.duplicated().sum())
-                if 0 < dupes and non_null.nunique() / len(non_null) >= _s().near_unique_ratio:  # EDAIP: was 20 rows, 0.95
-                    add('Uniqueness', col, 'Duplicate Values in Near-Unique Column', dupes, _s().severity('duplicate_key'))  # EDAIP: was 'HIGH'
+                if non_null.nunique() / len(non_null) >= _s().near_unique_ratio:  # EDAIP: was 20 rows, 0.95; also records zero-dupe checks
+                    add('Uniqueness', col, 'Duplicate Values in Near-Unique Column', dupes, _s().severity('duplicate_key'), len(non_null))  # EDAIP: was 'HIGH'
 
         duplicate_rows = int(df.duplicated().sum())
+        checks.append({'dimension': 'Uniqueness', 'column': '(entire row)', 'type': 'Duplicate Rows',
+                       'severity': _s().severity('duplicate_rows'), 'checked': len(df),
+                       'failed': duplicate_rows})  # EDAIP: record the check
         if duplicate_rows:
             violations_by_dimension['Uniqueness'].append({
                 'column': '(entire row)', 'type': 'Duplicate Rows', 'severity': _s().severity('duplicate_rows'),  # EDAIP: was 'MEDIUM'
@@ -283,6 +293,7 @@ List specific data quality issues found."""
         # Store violations in assessment report
         self.assessment_report['violations_by_dimension'] = violations_by_dimension
         self.assessment_report['violations_by_column'] = violations_by_column
+        self.assessment_report['checks'] = checks  # EDAIP
         self.assessment_report['total_violations'] = sum(violations_by_column.values())
         
         # Log summary
@@ -474,6 +485,10 @@ No explanations, no markdown."""
             results.append({'column': col, 'rule': rule, 'status': 'evaluated', 'method': method,
                             'dimension': dimension, 'check_name': spec.get('check_name', ''),
                             'check': spec.get('python_check', ''), 'violations': failures})
+            getattr(self, '_checks', []).append({  # EDAIP: record the check for the quality score
+                'dimension': dimension, 'column': col,
+                'type': f"Custom rule: {spec.get('check_name') or rule[:40]}",
+                'severity': _s().severity('custom_rule'), 'checked': int(len(series)), 'failed': int(failures)})
             if failures:
                 violations_by_dimension[dimension].append({
                     'column': col,
@@ -510,6 +525,7 @@ No explanations, no markdown."""
             'rules_for_cleaning': self.rules_for_cleaning,
             'assessment_rules': self.assessment_rules,
             'assessment_rule_results': self.assessment_rule_results,
+            'checks': self.assessment_report.get('checks', []),  # EDAIP: input to the quality score
         }
 
     def propose_cleansing(self, skip_llm_guidance: bool = False, dedup_method: str = 'keep-first'):  # EDAIP: was perform_cleansing(..., preview)

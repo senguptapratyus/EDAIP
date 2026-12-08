@@ -240,3 +240,83 @@ quality.llm.sample_values:
   max: 50
   reason: Distinct sample values per column shown to the LLM.
   source: DQ_Validator assessment_first_pipeline.py:363, 801
+
+# ---------------------------------------------------------------- quality score (plan section 3.2)
+
+quality.severity_weights:
+  value: {critical: 4, high: 2, medium: 1, low: 0.5}
+  reason: >-
+    Weight of one failed value at each severity in the quality score. score_d = 100 x (1 - sum(w x failures)
+    / (max weight x values checked)). No issue maps to critical by default; a client can map one.
+  source: user brief 2026-12-08 (section on DQ weights); new, DQ_Validator had no score
+
+quality.dimension_weights:
+  value: {Completeness: 1, Validity: 1, Uniqueness: 1, Consistency: 1, Accuracy: 1, Timeliness: 1}
+  reason: Weight of each dimension in the overall score (only dimensions with at least one check count).
+  source: new (plan section 3.2); equal weights like the legacy kpi_executor
+
+# ---------------------------------------------------------------- inferred rules (plan section 3.3)
+
+quality.infer.min_rows:
+  value: 30
+  min: 2
+  max: 1000000
+  reason: Fewest rows before rules are inferred from a column's data (too few rows prove nothing).
+  source: new (plan section 3.3)
+
+quality.infer.not_null_max_null_rate:
+  value: 0.01
+  min: 0.0
+  max: 0.5
+  reason: A not-null rule is proposed when the column's missing share (incl. placeholders) is at most this.
+  source: new (plan section 3.3)
+
+quality.infer.range_quantiles:
+  value: [0.005, 0.995]
+  reason: Observed quantiles used as the bounds of a proposed numeric range rule (robust to a few outliers).
+  source: new (plan section 3.3)
+
+quality.infer.pattern_min_share:
+  value: 0.8
+  min: 0.5
+  max: 1.0
+  reason: A value-shape pattern rule (e.g. AA-9999) is proposed when one shape covers at least this share.
+  source: new (plan section 3.3); same share as quality.detect.type_share
+
+quality.infer.failure_samples:
+  value: 5
+  min: 0
+  max: 50
+  reason: Values that would fail a proposed rule, shown to the reviewer as evidence.
+  source: new (plan section 3.3)
+
+# ---------------------------------------------------------------- cleaning confidence (plan section 3.4, D5)
+
+quality.cleaning.acceptance_prior:
+  value: [1, 1]
+  reason: >-
+    Beta(a, b) prior on a client's acceptance rate for a cleaning rule; confidence is the posterior mean
+    (a + accepted) / (a + b + decided). (1, 1) gives 0.5 with no history.
+  source: new (plan section 3.4)
+
+quality.cleaning.confidence_ceiling:
+  value: 0.97
+  min: 0.5
+  exclusive_max: 1.0
+  client_override: lower_only
+  reason: Cleaning confidence never reaches 1.0; same ceiling rule as mapping.
+  source: new (plan sections 2.3 and 3.4)
+
+quality.cleaning.auto_approve:
+  value: 0.95
+  min: 0.5
+  exclusive_max: 1.0
+  reason: A low-risk cleaning rule may be auto-approved at or above this learned confidence (and min_decisions).
+  source: new (plan section 3.4, decision D5)
+
+quality.cleaning.min_decisions:
+  value: 20
+  min: 1
+  max: 100000
+  reason: Fewest past decisions on a cleaning rule for this client before it can ever be auto-approved.
+  source: new (plan section 3.4, decision D5)

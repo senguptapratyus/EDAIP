@@ -14,6 +14,7 @@ from typing import Any, Literal
 import pandas as pd
 
 from . import settings as _settings
+from .score import quality_score
 from .settings import DQSettings
 from .vendored.assessment_first_pipeline import DQAssessmentFirst
 from .vendored.llm_client import LLMClient
@@ -75,7 +76,9 @@ def assess(
             }
         pipeline.profile_data()
         pipeline.detect_violations()
-        return pipeline.build_report()
+        report = pipeline.build_report()
+    report["quality_score"] = quality_score(report, settings)
+    return report
 
 
 def propose_cleaning(
