@@ -19,13 +19,19 @@ def collect_source_job(source_id: str, actor: str) -> str:
     """Stage 2 collection for one approved source. Returns the ingestion run id."""
     from app.core.config_files import get_config
     from app.core.db import get_sessionmaker
+    from app.models import ReviewItem
     from app.repositories.bronze_store import BronzeStore
-    from app.services import ingestion
+    from app.services import appliers, ingestion
 
     with get_sessionmaker()() as session:
         run = ingestion.collect_source(session, BronzeStore(), uuid.UUID(source_id), actor, get_config())
+        g2 = session.get(ReviewItem, run.review_item_id) if run.review_item_id else None
+        followups = (
+            appliers.ocr_followups(session, run.id, actor) if g2 and g2.status == "auto_approved" else []
+        )
         session.commit()
-        return str(run.id)
+    appliers.enqueue(followups)  # G2 passed by rule: read the scans now
+    return str(run.id)
 
 
 def ocr_job(object_id: str, actor: str) -> str:
