@@ -1,0 +1,242 @@
+# Platform defaults for the data-quality package (namespace `quality`).
+#
+# These are SEED values: a migration copies them into the control-plane table `config_default`,
+# and at runtime the code reads only that table (plus per-client overrides in `client_config`).
+# Every value here was a literal in DQ_Validator; `source` gives the original file and line
+# (see docs/DQ_IMAP_AUDIT.md). Changing a seed changes behaviour for every client without an
+# override, so the DQ characterisation goldens pin these values.
+#
+# Entry format:  key: {value, reason, source, [min], [max], [client_override: lower_only|any|none]}
+
+quality.vocab.null_tokens:
+  value: ['', 'na', 'n/a', 'n.a.', 'nan', 'null', 'none', 'nil', '-', '--', '?', '#n/a', 'undefined', 'missing', 'not available', 'unknown']
+  reason: Text values treated as missing (compared lower-cased, after trimming).
+  source: DQ_Validator rules_engine/default_cleaning.py:14-17
+
+quality.vocab.true_tokens:
+  value: ['yes', 'y', 'true', 't', '1']
+  reason: Values read as True in a yes/no column.
+  source: DQ_Validator rules_engine/default_cleaning.py:18
+
+quality.vocab.false_tokens:
+  value: ['no', 'n', 'false', 'f', '0']
+  reason: Values read as False in a yes/no column.
+  source: DQ_Validator rules_engine/default_cleaning.py:19
+
+quality.vocab.text_bool_tokens:
+  value: ['yes', 'y', 'true', 't', 'no', 'n', 'false', 'f']
+  reason: A column counts as yes/no only if at least one of these word tokens appears (so 1/0 alone stays numeric).
+  source: DQ_Validator rules_engine/default_cleaning.py:20
+
+quality.vocab.currency_symbols:
+  value: '$€£₹¥'
+  reason: Currency symbols allowed in front of numbers stored as text.
+  source: DQ_Validator rules_engine/default_cleaning.py:25
+
+quality.vocab.punctuation_map:
+  value: [['‘', "'"], ['’', "'"], ['“', '"'], ['”', '"'], ['–', '-'], ['—', '-'], [' ', ' '], ['…', '...']]
+  reason: Typographic characters replaced by plain ones when normalising text.
+  source: DQ_Validator rules_engine/default_cleaning.py:27-28
+
+quality.vocab.rule_phrases:
+  value:
+    - [prefix, ['prefix', 'start with', 'starts with']]
+    - [round, ['round']]
+    - [upper, ['upper']]
+    - [lower, ['lower']]
+    - [title, ['title', 'capitali', 'proper case']]
+    - [digits_only, ['digits only', 'only digits', 'remove non-digit']]
+    - [alphanumeric, ['special char', 'alphanumeric']]
+    - [email, ['email']]
+    - [phone, ['phone']]
+    - [date, ['date', 'yyyy']]
+    - [numeric, ['numeric', 'number']]
+    - [trim, ['trim', 'whitespace', 'spaces']]
+  reason: Words in a plain-English cleaning rule that select a transformation when no LLM is used.
+  source: DQ_Validator rules_engine/default_cleaning.py:460-508
+
+quality.vocab.check_phrases:
+  value:
+    - [not_null, ['not null', 'not be null', 'not empty', 'not be empty', 'required', 'mandatory', 'missing']]
+    - [unique, ['unique', 'duplicate']]
+    - [email_check, ['email']]
+    - [numeric_check, ['numeric', 'number']]
+    - [date_check, ['date']]
+  reason: Words in a plain-English assessment rule that select a check when no LLM is used.
+  source: DQ_Validator assessment_first_pipeline.py:402-416
+
+quality.vocab.date_patterns:
+  value: [['dd/mm/yyyy', '%d/%m/%Y'], ['dd-mm-yyyy', '%d-%m-%Y'], ['mm/dd/yyyy', '%m/%d/%Y'], ['mm-dd-yyyy', '%m-%d-%Y'], ['yyyy/mm/dd', '%Y/%m/%d'], ['yyyy-mm-dd', '%Y-%m-%d']]
+  reason: Date formats a cleaning rule can name, first match wins.
+  source: DQ_Validator rules_engine/default_cleaning.py:493-494
+
+quality.detect.type_share:
+  value: 0.8
+  min: 0.5
+  max: 1.0
+  reason: Share of sampled non-null values that must match for a column to be typed email, URL, phone or date.
+  source: DQ_Validator rules_engine/default_cleaning.py:30
+
+quality.detect.numeric_share:
+  value: 0.8
+  min: 0.5
+  max: 1.0
+  reason: Share of sampled values that must parse as numbers for a column to be typed numeric.
+  source: DQ_Validator rules_engine/default_cleaning.py:31
+
+quality.detect.date_numeric_share:
+  value: 0.5
+  min: 0.0
+  max: 1.0
+  reason: If at least this share of values are plain numbers, the column is not treated as dates.
+  source: DQ_Validator rules_engine/default_cleaning.py:148
+
+quality.detect.sample_size:
+  value: 1000
+  min: 50
+  max: 1000000
+  reason: Values sampled per column for type detection (speed on large files).
+  source: DQ_Validator rules_engine/default_cleaning.py:42
+
+quality.detect.seed:
+  value: 0
+  min: 0
+  max: 2147483647
+  reason: Random seed for that sample, so detection is repeatable.
+  source: DQ_Validator rules_engine/default_cleaning.py:45
+
+quality.detect.precedence:
+  value: ['boolean', 'email', 'url', 'date', 'phone', 'numeric', 'category']
+  reason: Order in which column types are tested; the first that matches wins.
+  source: DQ_Validator rules_engine/default_cleaning.py:170-172
+
+quality.phone.min_digits:
+  value: 7
+  min: 3
+  max: 20
+  reason: Fewest digits a phone number can have.
+  source: DQ_Validator rules_engine/default_cleaning.py:109, assessment_first_pipeline.py:255
+
+quality.phone.max_digits:
+  value: 15
+  min: 7
+  max: 30
+  reason: Most digits a phone number can have (E.164 maximum).
+  source: DQ_Validator rules_engine/default_cleaning.py:109, assessment_first_pipeline.py:255
+
+quality.phone.formatted_share:
+  value: 0.3
+  min: 0.0
+  max: 1.0
+  reason: Share of values that must carry phone formatting (+, space, dash, brackets) so plain numeric IDs are not taken for phones.
+  source: DQ_Validator rules_engine/default_cleaning.py:120
+
+quality.category.min_values:
+  value: 5
+  min: 1
+  max: 1000000
+  reason: Fewest non-null values before a column can be a category.
+  source: DQ_Validator rules_engine/default_cleaning.py:160
+
+quality.category.max_distinct:
+  value: 20
+  min: 1
+  max: 100000
+  reason: A column with at most this many distinct values (or the share below) is a category.
+  source: DQ_Validator rules_engine/default_cleaning.py:163
+
+quality.category.max_distinct_share:
+  value: 0.05
+  min: 0.0
+  max: 1.0
+  reason: Distinct values as a share of all values, below which a column is a category.
+  source: DQ_Validator rules_engine/default_cleaning.py:163
+
+quality.dates.output_format:
+  value: '%Y-%m-%d'
+  reason: Format dates are standardised to (ISO 8601).
+  source: DQ_Validator rules_engine/default_cleaning.py:335
+
+quality.dates.output_format_with_time:
+  value: '%Y-%m-%d %H:%M:%S'
+  reason: Format used when any value in the column has a time.
+  source: DQ_Validator rules_engine/default_cleaning.py:335
+
+quality.numbers.max_decimals:
+  value: 10
+  min: 0
+  max: 20
+  reason: Decimal places kept when a number stored as text is rewritten (trailing zeros removed).
+  source: DQ_Validator rules_engine/default_cleaning.py:305
+
+quality.numbers.round_default_places:
+  value: 0
+  min: 0
+  max: 10
+  reason: Decimal places used when a rule says "round" without a number.
+  source: DQ_Validator rules_engine/default_cleaning.py:469
+
+quality.severity.by_issue:
+  value:
+    - [missing_low, MEDIUM]
+    - [missing_high, HIGH]
+    - [placeholder, MEDIUM]
+    - [invalid_date, HIGH]
+    - [invalid_email, MEDIUM]
+    - [invalid_phone, MEDIUM]
+    - [non_numeric, HIGH]
+    - [inconsistent_case, LOW]
+    - [duplicate_key, HIGH]
+    - [duplicate_rows, MEDIUM]
+    - [custom_rule, HIGH]
+  reason: Severity given to each issue the assessment finds. Allowed values CRITICAL, HIGH, MEDIUM, LOW.
+  source: DQ_Validator assessment_first_pipeline.py:243-280, 484
+
+quality.severity.missing_high_share:
+  value: 0.1
+  min: 0.0
+  max: 1.0
+  reason: Missing values above this share of rows are rated missing_high instead of missing_low.
+  source: DQ_Validator assessment_first_pipeline.py:243
+
+quality.uniqueness.min_rows:
+  value: 20
+  min: 2
+  max: 1000000
+  reason: Fewest non-null values before a column is checked for duplicate keys.
+  source: DQ_Validator assessment_first_pipeline.py:271
+
+quality.uniqueness.near_unique_ratio:
+  value: 0.95
+  min: 0.5
+  max: 1.0
+  reason: Distinct share at or above which a column is treated as a key, so duplicates in it are issues.
+  source: DQ_Validator assessment_first_pipeline.py:274
+
+quality.report.column_issue_null_pct:
+  value: 10
+  min: 0
+  max: 100
+  reason: A column counts as "with issues" in the report summary above this null percentage.
+  source: DQ_Validator assessment_first_pipeline.py:517
+
+quality.llm.fallback_failure_share:
+  value: 0.5
+  min: 0.0
+  max: 1.0
+  reason: If LLM-written code fails on at least this share of values, the built-in interpretation is used instead.
+  source: DQ_Validator assessment_first_pipeline.py:764
+
+quality.llm.batch_size:
+  value: 20
+  min: 1
+  max: 200
+  reason: Rules sent per LLM call.
+  source: DQ_Validator assessment_first_pipeline.py:792
+
+quality.llm.sample_values:
+  value: 6
+  min: 0
+  max: 50
+  reason: Distinct sample values per column shown to the LLM.
+  source: DQ_Validator assessment_first_pipeline.py:363, 801

@@ -1,11 +1,11 @@
 import json
 
 import pytest
-import yaml
 from pydantic import ValidationError
 
 import edaip_mapping
 from app.core.config_files import MappingConfig, load_config
+from app.core.config_store import SeedLookup
 from app.core.settings import REPO_ROOT
 from app.services import mapping
 
@@ -47,9 +47,8 @@ def test_payload_is_json_safe_with_alternates(proposals, config):
         assert set(p.payload["breakdown"]) == {"ml", "name", "table"}
 
 
-def test_mapping_yaml_is_validated():
-    data = yaml.safe_load((REPO_ROOT / "configs" / "mapping.yaml").read_text(encoding="utf-8"))
-    MappingConfig.model_validate(data)
+def test_mapping_config_is_validated():
+    data = MappingConfig.from_lookup(SeedLookup()).model_dump()
     with pytest.raises(ValidationError):
         MappingConfig.model_validate({**data, "weights": {"ml": 0, "name": 0, "table": 0}})
     with pytest.raises(ValidationError):

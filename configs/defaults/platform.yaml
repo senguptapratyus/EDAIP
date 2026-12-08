@@ -1,0 +1,71 @@
+# Platform-level seeds: review routing, OCR, and the current (v1) mapping scorer.
+# Same format as quality.yaml: every entry has value, reason and source; numbers have bounds.
+# Replaces configs/thresholds.yaml and configs/mapping.yaml (removed in phase 2, step 1).
+# These seeds are copied into the control plane's config_default table; per-client overrides live
+# in client_config. Nothing reads a number from code.
+
+mapping.auto_approve:
+  value: 0.90
+  min: 0.5
+  exclusive_max: 1.0
+  client_override: any
+  reason: >-
+    A mapping proposal at or above this confidence (and passing the other routing checks) is approved
+    by a fixed rule; it is still queued and audited and can be reopened. Below it, a person decides.
+  source: configs/thresholds.yaml (EDAIP phase 1), user decision in docs/INTEGRATION_NOTES.md
+
+mapping.v1.top_k:
+  value: 10
+  min: 1
+  max: 100
+  reason: Target columns scored per source column, pre-filtered by name similarity.
+  source: IMAP-clean neon_training.yaml (dashboard.top_k), copied to configs/mapping.yaml
+
+mapping.v1.weights:
+  value: {ml: 0.6, name: 0.25, table: 0.15}
+  reason: >-
+    Blend of the v1 match score. Hand-set in IMAP; replaced by the learned classifier in mapping v2
+    (docs/DQ_IMAP_PLAN.md section 2), kept only while the v1 scorer exists.
+  source: IMAP-clean neon_training.yaml (dashboard.weights)
+
+mapping.v1.name_only_cap:
+  value: 0.6
+  min: 0.0
+  max: 1.0
+  reason: Cap on a v1 score when no data was available, so a name-only match is never auto-approved.
+  source: IMAP-clean neon_training.yaml (dashboard.name_only_cap)
+
+mapping.max_rows:
+  value: 1000
+  min: 10
+  max: 1000000
+  reason: Rows per table read for feature extraction (profiling cost bound).
+  source: IMAP-clean neon_training.yaml (dashboard.max_rows)
+
+mapping.alternates:
+  value: 3
+  min: 0
+  max: 20
+  reason: Runner-up targets shown to the reviewer next to the proposed one.
+  source: EDAIP phase 1 (configs/mapping.yaml)
+
+ocr.auto_approve:
+  value: 0.80
+  min: 0.5
+  exclusive_max: 1.0
+  reason: OCR text at or above this engine confidence is accepted by a fixed rule; below it a person checks.
+  source: configs/thresholds.yaml (EDAIP phase 1), brief section on OCR
+
+review.high_risk_reason_min_chars:
+  value: 10
+  min: 1
+  max: 500
+  reason: High-risk approve/reject decisions need a typed reason at least this long.
+  source: configs/thresholds.yaml (EDAIP phase 1)
+
+review.max_affected_rows_in_item:
+  value: 200
+  min: 1
+  max: 10000
+  reason: Affected rows stored on a review item for display; the full set stays in storage.
+  source: configs/thresholds.yaml (EDAIP phase 1)

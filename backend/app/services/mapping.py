@@ -1,7 +1,7 @@
 """MappingService: the platform's adapter around the ``edaip_mapping`` package.
 
 Each source column gets one proposal at gate G6 with its best target, the score breakdown and
-runner-up targets. Routing follows configs/thresholds.yaml: at or above ``mapping.auto_approve``
+runner-up targets. Routing follows the config registry: at or above ``mapping.auto_approve``
 the fixed rule approves it (still logged and reviewable); anything below waits for a person.
 """
 

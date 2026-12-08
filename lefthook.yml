@@ -6,7 +6,7 @@ pre-commit:
   jobs:
     - name: ruff
       glob: "*.py"
-      run: uv run ruff check {staged_files} && uv run ruff format --check {staged_files}
+      run: uv run ruff check --force-exclude {staged_files} && uv run ruff format --check --force-exclude {staged_files}
     - name: eslint
       root: "frontend/"
       glob: "*.{ts,tsx,mjs}"

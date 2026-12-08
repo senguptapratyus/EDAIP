@@ -92,3 +92,32 @@ def client(db_url: str):
 
     with TestClient(create_app()) as c:
         yield c
+
+
+@pytest.fixture(scope="session")
+def control_url(db_url: str) -> str:
+    """A fresh control-plane database (`<db>_control`), migrated and seeded like production."""
+    parsed = make_url(db_url)
+    url = parsed.set(database=f"{parsed.database}_control").render_as_string(hide_password=False)
+    admin = create_engine(parsed.set(database="postgres"), isolation_level="AUTOCOMMIT")
+    with admin.connect() as conn:
+        conn.execute(text(f'DROP DATABASE IF EXISTS "{parsed.database}_control" WITH (FORCE)'))
+    admin.dispose()
+
+    from app.core.control_db import init_control_plane
+
+    init_control_plane(url)
+    os.environ["EDAIP_CONTROL_DATABASE_URL"] = url
+    return url
+
+
+@pytest.fixture()
+def control_session(control_url: str) -> Iterator[Session]:
+    engine = create_engine(control_url)
+    s = sessionmaker(bind=engine, expire_on_commit=False)()
+    try:
+        yield s
+    finally:
+        s.rollback()
+        s.close()
+        engine.dispose()

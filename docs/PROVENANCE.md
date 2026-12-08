@@ -34,6 +34,8 @@ and every file that contains the hard-coded Neon connection string.
 | `assessment_first_pipeline.py`, `default_cleaning.py` | 4 × `dtype == object` → `_is_text_dtype()` (object **or** string dtype) | **pandas 3 bug:** text columns read with `dtype=str` are no longer `object`, so these checks silently skipped every column (0 cells cleaned, invalid dates not detected) |
 | `default_cleaning.py`, `assessment_first_pipeline.py` | `_parse_dates()` parses year-first values (`2024-06-08`, `2024/02/01`) with `dayfirst=False`; the assessment's invalid-date check uses it too | **pandas 3 bug:** with `format='mixed', dayfirst=True`, pandas 3.1.2 swaps day and month even in ISO dates (`2024-06-08` → 2024-08-06). pandas 2.2.3 did not. Without the fix, 18 dates in the fixture were silently changed, and ISO dates with day > 12 would be counted invalid |
 | `llm_client.py` | removed import-time `load_dotenv()` | global side effect; it searches upward from the file and could load another project's `.env` |
+| `default_cleaning.py`, `assessment_first_pipeline.py` | every tuning literal (null/boolean tokens, currency symbols, punctuation map, rule and check phrases, date patterns, type-detection shares, sample size and seed, detection precedence, phone digit bounds, category limits, output formats, severities, uniqueness and report thresholds, LLM batch sizes) is read from `edaip_dq.settings.active()`; each change carries an `# EDAIP: was …` comment. No settings installed → `SettingsNotInstalledError` | phase 2, step 1 (docs/DQ_IMAP_PLAN.md §3.1): no hardcoded values; values live in the config registry (`configs/defaults/quality.yaml` seeds, per-client overrides). The seed values equal the original literals, so the goldens pass unchanged |
+| `assessment_first_pipeline.py` | LLM fallback test `errors*2 >= n` → `errors >= share*n` | same result at the seed share 0.5; the share is now configurable |
 
 ### How equivalence is proven
 
@@ -68,8 +70,8 @@ Accepted differences (normalised in the test, nothing else):
 
 | File | SHA-256 |
 |---|---|
-| `assessment_first_pipeline.py` | `343c940a41154a8a1325e13bfcf6e1b6efd44e2394e2a72d4621a0913a7969cc` |
-| `default_cleaning.py` | `1834037183a2a7fbcd5867c89da6626ff5037720d62c04a8c71803121209ff9c` |
+| `assessment_first_pipeline.py` | `476786190cf573beb908dadfb5e3814c559c7578a79b2d652f0ace56f2c16e2e` |
+| `default_cleaning.py` | `e6189b13cd2f1ca658e4dc07d501fb38759f5acdca62b70d67ebf99d6fd4948d` |
 | `llm_client.py` | `08c761c4b35887c1a7aefcddb43ef7e74b18dce248132d46cd678f545eb8313d` |
 
 ## IMAP-clean → `packages/mapping/edaip_mapping/`

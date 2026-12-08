@@ -17,6 +17,10 @@ class Settings(BaseSettings):
 
     env: str = "dev"
     database_url: SecretStr = SecretStr("postgresql+psycopg://edaip:edaip@127.0.0.1:5433/edaip")
+    # Control plane: tenant routing, config registry, platform audit. Never client data.
+    control_database_url: SecretStr = SecretStr(
+        "postgresql+psycopg://edaip:edaip@127.0.0.1:5433/edaip_control"
+    )
     redis_url: str = "redis://127.0.0.1:6380/0"
 
     s3_endpoint: str = "http://127.0.0.1:9000"

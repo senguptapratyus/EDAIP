@@ -15,6 +15,7 @@ import pandas as pd
 import pytest
 
 import edaip_dq
+from app.core.config_store import SeedLookup
 
 pytestmark = pytest.mark.characterisation
 
@@ -58,6 +59,10 @@ def _report(report: dict) -> dict:
     return core
 
 
+# The seed values in configs/defaults are the original code's literals, so the goldens hold unchanged.
+SETTINGS = edaip_dq.DQSettings.from_lookup(SeedLookup())
+
+
 def _csv(df: pd.DataFrame) -> str:
     return df.to_csv(index=False).replace("\r\n", "\n")
 
@@ -79,16 +84,16 @@ def _rules(name: str) -> dict[str, str]:
 
 
 def test_assess_csv(csv_df):
-    assert _report(edaip_dq.assess(csv_df)) == _golden("assess_csv")
+    assert _report(edaip_dq.assess(csv_df, settings=SETTINGS)) == _golden("assess_csv")
 
 
 def test_assess_csv_with_rules(csv_df):
-    report = edaip_dq.assess(csv_df, _rules("assessment_rules.json"))
+    report = edaip_dq.assess(csv_df, _rules("assessment_rules.json"), settings=SETTINGS)
     assert _report(report) == _golden("assess_csv_rules")
 
 
 def test_assess_xlsx(xlsx_df):
-    assert _report(edaip_dq.assess(xlsx_df)) == _golden("assess_xlsx")
+    assert _report(edaip_dq.assess(xlsx_df, settings=SETTINGS)) == _golden("assess_xlsx")
 
 
 @pytest.mark.parametrize(
@@ -104,7 +109,7 @@ def test_assess_xlsx(xlsx_df):
 def test_cleaning_proposal(golden, dedup, custom, source, csv_df, xlsx_df):
     df = csv_df if source == "csv" else xlsx_df
     rules = _rules("cleaning_rules.json") if custom else None
-    proposal = edaip_dq.propose_cleaning(df, rules, dedup_method=dedup)
+    proposal = edaip_dq.propose_cleaning(df, rules, settings=SETTINGS, dedup_method=dedup)
     expected = _golden(golden)
     expected["summary"].pop("preview")  # the package only ever proposes
     assert _plain(proposal.summary) == expected["summary"]
@@ -118,9 +123,11 @@ def test_input_is_never_modified(csv_df):
         return hashlib.sha256(pd.util.hash_pandas_object(df, index=True).to_numpy().tobytes()).hexdigest()
 
     before = digest(csv_df)
-    edaip_dq.assess(csv_df, _rules("assessment_rules.json"))
-    edaip_dq.propose_cleaning(csv_df)
-    edaip_dq.propose_cleaning(csv_df, _rules("cleaning_rules.json"), dedup_method="remove-all")
+    edaip_dq.assess(csv_df, _rules("assessment_rules.json"), settings=SETTINGS)
+    edaip_dq.propose_cleaning(csv_df, settings=SETTINGS)
+    edaip_dq.propose_cleaning(
+        csv_df, _rules("cleaning_rules.json"), settings=SETTINGS, dedup_method="remove-all"
+    )
     assert digest(csv_df) == before
 
 

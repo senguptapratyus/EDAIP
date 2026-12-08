@@ -14,24 +14,36 @@ from typing import Any
 import pandas as pd
 
 import edaip_dq
+from app.core.config_store import Lookup
 from app.services.review import Proposal
 
 PROPOSER = "rule:edaip_dq"
 GATE = "G5"
 
 
-def assess(df: pd.DataFrame, assessment_rules: dict[str, str] | None = None) -> dict[str, Any]:
+def settings(lookup: Lookup) -> edaip_dq.DQSettings:
+    """DQ settings for one client, read through a config lookup (``ConfigStore.lookup(client_id)``)."""
+    return edaip_dq.DQSettings.from_lookup(lookup)
+
+
+def assess(
+    df: pd.DataFrame,
+    assessment_rules: dict[str, str] | None = None,
+    *,
+    settings: edaip_dq.DQSettings,
+) -> dict[str, Any]:
     """Quality report for a table (counts per dimension and column). The input is not modified."""
-    return edaip_dq.assess(df, assessment_rules)
+    return edaip_dq.assess(df, assessment_rules, settings=settings)
 
 
 def propose_cleaning(
     df: pd.DataFrame,
     cleaning_rules: dict[str, str] | None = None,
     *,
+    settings: edaip_dq.DQSettings,
     dedup_method: edaip_dq.api.DedupMethod = "keep-first",
 ) -> edaip_dq.CleaningProposal:
-    return edaip_dq.propose_cleaning(df, cleaning_rules, dedup_method=dedup_method)
+    return edaip_dq.propose_cleaning(df, cleaning_rules, settings=settings, dedup_method=dedup_method)
 
 
 def _value(v: Any) -> str | None:

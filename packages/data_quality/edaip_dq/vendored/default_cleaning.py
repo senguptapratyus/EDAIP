@@ -17,24 +17,17 @@ def _is_text_dtype(series):
     # checks silently skipped every column. Accept both (see docs/PROVENANCE.md).
     return pd.api.types.is_object_dtype(series) or pd.api.types.is_string_dtype(series)
 
-NULL_TOKENS = {
-    '', 'na', 'n/a', 'n.a.', 'nan', 'null', 'none', 'nil', '-', '--', '?', '#n/a',
-    'undefined', 'missing', 'not available', 'unknown',
-}
-TRUE_TOKENS = {'yes', 'y', 'true', 't', '1'}
-FALSE_TOKENS = {'no', 'n', 'false', 'f', '0'}
-TEXT_BOOL_TOKENS = {'yes', 'y', 'true', 't', 'no', 'n', 'false', 'f'}
+# EDAIP: NULL_TOKENS, TRUE_TOKENS, FALSE_TOKENS, TEXT_BOOL_TOKENS, the currency symbols in NUMERIC_RE,
+# PUNCT_MAP, DETECT_THRESHOLD and NUMERIC_THRESHOLD were module constants. They are now per-client
+# config (configs/defaults/quality.yaml, keys quality.vocab.* and quality.detect.*), read through _s().
+# There is no fallback: calling this code without settings raises (see edaip_dq/settings.py).
+from ..settings import active as _s  # EDAIP: every tuning value comes from the installed settings
 
 EMAIL_RE = re.compile(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
 URL_RE = re.compile(r'^(https?://|www\.)\S+$', re.IGNORECASE)
 PHONE_CHARS_RE = re.compile(r'^\+?[\d\s().\-/]+$')
-NUMERIC_RE = re.compile(r'^\(?[-+]?[$€£₹¥]?\s*[-+]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?\s*%?\)?$')
 INVISIBLE_RE = re.compile('[​‌‍⁠﻿\x00-\x08\x0b\x0c\x0e-\x1f\x7f]')
-PUNCT_MAP = str.maketrans({'‘': "'", '’': "'", '“': '"', '”': '"',
-                           '–': '-', '—': '-', ' ': ' ', '…': '...'})
 
-DETECT_THRESHOLD = 0.8   # share of non-null values that must match for a column to be detected as a type
-NUMERIC_THRESHOLD = 0.8
 
 
 # ---------------------------------------------------------------------------
@@ -45,10 +38,11 @@ def _text_values(series):
     return series.dropna().astype(str).str.strip()
 
 
-def _sample_values(series, n=1000):
+def _sample_values(series, n=None):
     """Non-null text values, sampled so type detection stays fast on large files."""
     values = _text_values(series)
-    return values.sample(n, random_state=0) if len(values) > n else values
+    n = _s().detect_sample_size if n is None else n  # EDAIP: was n=1000, random_state=0
+    return values.sample(n, random_state=_s().detect_seed) if len(values) > n else values
 
 
 def _share(values, predicate):
@@ -60,10 +54,10 @@ def _share(values, predicate):
 def parse_number(value):
     """Parse '1,234.50', '$99', '(45)', '12%' into a float; None if not a number."""
     s = str(value).strip()
-    if not NUMERIC_RE.match(s):
+    if not _s().numeric_re.match(s):  # EDAIP: currency symbols from config
         return None
     negative = s.startswith('(') and s.endswith(')')
-    s = re.sub(r'[()$€£₹¥,%\s]', '', s)
+    s = _s().number_strip_re.sub('', s)  # EDAIP: currency symbols from config
     try:
         number = float(s)
     except ValueError:
@@ -83,7 +77,7 @@ def looks_numeric(series):
     values = values[values != '']
     if len(values) == 0 or _has_leading_zero_codes(values):
         return False
-    return _share(values, lambda v: parse_number(v) is not None) >= NUMERIC_THRESHOLD
+    return _share(values, lambda v: parse_number(v) is not None) >= _s().detect_numeric_share  # EDAIP: was 0.8
 
 
 def looks_boolean(series):
@@ -92,17 +86,17 @@ def looks_boolean(series):
     if len(values) == 0:
         return False
     tokens = set(values)
-    return tokens <= (TRUE_TOKENS | FALSE_TOKENS) and bool(tokens & TEXT_BOOL_TOKENS)
+    return tokens <= (_s().true_tokens | _s().false_tokens) and bool(tokens & _s().text_bool_tokens)  # EDAIP: config
 
 
 def looks_email(series):
     values = _sample_values(series)
-    return len(values) > 0 and _share(values, lambda v: EMAIL_RE.match(v.lower().replace('mailto:', '')) is not None) >= DETECT_THRESHOLD
+    return len(values) > 0 and _share(values, lambda v: EMAIL_RE.match(v.lower().replace('mailto:', '')) is not None) >= _s().detect_type_share  # EDAIP: was 0.8
 
 
 def looks_url(series):
     values = _sample_values(series)
-    return len(values) > 0 and _share(values, lambda v: URL_RE.match(v) is not None) >= DETECT_THRESHOLD
+    return len(values) > 0 and _share(values, lambda v: URL_RE.match(v) is not None) >= _s().detect_type_share  # EDAIP: was 0.8
 
 
 DATE_SHAPE_RE = re.compile(r'^\d{1,4}[/\-.]\d{1,2}[/\-.]\d{1,4}(\s+\d{1,2}:\d{2}(:\d{2})?)?$')
@@ -112,7 +106,7 @@ def _phone_like(v):
     if DATE_SHAPE_RE.match(v):
         return False
     digits = re.sub(r'\D', '', v)
-    return bool(PHONE_CHARS_RE.match(v)) and 7 <= len(digits) <= 15
+    return bool(PHONE_CHARS_RE.match(v)) and _s().phone_min_digits <= len(digits) <= _s().phone_max_digits  # EDAIP: was 7, 15
 
 
 def looks_phone(series):
@@ -123,7 +117,7 @@ def looks_phone(series):
         return False
     # Require formatting (+, spaces, dashes, brackets) on a good share of values so plain numeric IDs aren't mistaken for phones
     formatted = _share(values, lambda v: bool(re.search(r'[+\s().\-]', v)))
-    return _share(values, _phone_like) >= DETECT_THRESHOLD and formatted >= 0.3
+    return _share(values, _phone_like) >= _s().detect_type_share and formatted >= _s().phone_formatted_share  # EDAIP: was 0.8, 0.3
 
 
 YEAR_FIRST_RE = re.compile(r'^\s*\d{4}[/\-.]\d{1,2}[/\-.]\d{1,2}')
@@ -162,34 +156,37 @@ def looks_date(series):
     if len(values) == 0:
         return False
     # Pure numbers (amounts, IDs, years) are not treated as dates
-    if _share(values, lambda v: parse_number(v) is not None) >= 0.5:
+    if _share(values, lambda v: parse_number(v) is not None) >= _s().detect_date_numeric_share:  # EDAIP: was 0.5
         return False
-    if _share(values, lambda v: bool(re.search(r'\d', v))) < DETECT_THRESHOLD:
+    if _share(values, lambda v: bool(re.search(r'\d', v))) < _s().detect_type_share:  # EDAIP: was 0.8
         return False
     parsed = _parse_dates(values, choose_dayfirst(list(values)))
-    return parsed.notna().mean() >= DETECT_THRESHOLD
+    return parsed.notna().mean() >= _s().detect_type_share  # EDAIP: was 0.8
 
 
 def looks_categorical(series):
     if not _is_text_dtype(series):  # EDAIP: was `series.dtype != object`
         return False
     values = _text_values(series)
-    if len(values) < 5:
+    if len(values) < _s().category_min_values:  # EDAIP: was 5
         return False
     distinct = values.nunique()
-    return distinct <= max(20, int(len(values) * 0.05))
+    return distinct <= max(_s().category_max_distinct, int(len(values) * _s().category_max_distinct_share))  # EDAIP: was 20, 0.05
 
 
 def detect_column_type(series):
     """Best-guess semantic type of a column, used by both cleaning and assessment."""
     if series.dropna().astype(str).str.strip().eq('').all():
         return 'empty'
-    for name, test in (('boolean', looks_boolean), ('email', looks_email), ('url', looks_url),
-                       ('date', looks_date), ('phone', looks_phone), ('numeric', looks_numeric),
-                       ('category', looks_categorical)):
-        if test(series):
+    # EDAIP: the test order was a fixed tuple; it is now quality.detect.precedence (same order by default)
+    for name in _s().detect_precedence:
+        if _TYPE_TESTS[name](series):
             return name
     return 'text'
+
+
+_TYPE_TESTS = {'boolean': looks_boolean, 'email': looks_email, 'url': looks_url, 'date': looks_date,  # EDAIP
+               'phone': looks_phone, 'numeric': looks_numeric, 'category': looks_categorical}
 
 
 def detect_column_types(df):
@@ -226,7 +223,7 @@ def rule_remove_invisible_characters(df):
 
 
 def rule_normalize_unicode(df):
-    return {c: _map_text(df, c, lambda v: unicodedata.normalize('NFKC', v.translate(PUNCT_MAP)))
+    return {c: _map_text(df, c, lambda v: unicodedata.normalize('NFKC', v.translate(_s().punct_table)))
             for c in _text_columns(df)}
 
 
@@ -245,7 +242,7 @@ def rule_strip_wrapping_quotes(df):
 def rule_standardize_missing_values(df):
     changes = {}
     for c in _text_columns(df):
-        mask = df[c].map(lambda v: isinstance(v, str) and v.strip().lower() in NULL_TOKENS)
+        mask = df[c].map(lambda v: isinstance(v, str) and v.strip().lower() in _s().null_tokens)  # EDAIP: config
         if mask.any():
             df.loc[mask, c] = np.nan
             changes[c] = int(mask.sum())
@@ -259,7 +256,7 @@ def rule_standardize_booleans(df):
             continue
         def to_bool(v):
             t = str(v).strip().lower()
-            return 'True' if t in TRUE_TOKENS else 'False' if t in FALSE_TOKENS else v
+            return 'True' if t in _s().true_tokens else 'False' if t in _s().false_tokens else v  # EDAIP: config
         changes[c] = _map_text(df, c, to_bool)
     return changes
 
@@ -319,7 +316,7 @@ def rule_convert_numeric_text(df):
             if number.is_integer():
                 return str(int(number))
             # Plain decimal text: avoids float up-casting of the column (99 -> 99.0) and scientific notation
-            return f"{number:.10f}".rstrip('0').rstrip('.')
+            return f"{number:.{_s().number_max_decimals}f}".rstrip('0').rstrip('.')  # EDAIP: was .10f
         changes[c] = _map_text(df, c, convert)
     return changes
 
@@ -349,7 +346,7 @@ def rule_standardize_dates(df):
         values = _text_values(df[c])
         parsed = _parse_dates(values, choose_dayfirst(list(values)))
         has_time = bool((parsed.dropna().dt.hour + parsed.dropna().dt.minute + parsed.dropna().dt.second).any())
-        fmt = '%Y-%m-%d %H:%M:%S' if has_time else '%Y-%m-%d'
+        fmt = _s().date_output_format_with_time if has_time else _s().date_output_format  # EDAIP: config
         lookup = {raw: p.strftime(fmt) for raw, p in zip(values, parsed) if pd.notna(p)}
         changes[c] = _map_text(df, c, lambda v: lookup.get(v.strip(), v))
     return changes
@@ -468,6 +465,7 @@ def apply_default_rules(df, cell_log=None, keep_index=False):
 def text_rule_to_transform(rule_text):
     """Turn common plain-English cleaning instructions into a value transformation, or None."""
     r = rule_text.lower()
+    has = lambda action: any(w in r for w in _s().phrases(action))  # EDAIP: phrase lists from config
 
     m = re.search(r"replace\s+['\"]?(.+?)['\"]?\s+with\s+['\"]?(.*?)['\"]?$", rule_text, re.IGNORECASE)
     if m:
@@ -475,7 +473,7 @@ def text_rule_to_transform(rule_text):
         return lambda v: str(v).replace(old, new)
 
     m = re.search(r"(?:add|prefix(?: with)?)\s+(?:the\s+)?(?:prefix\s+)?['\"]?([\w\-]+)['\"]?", rule_text, re.IGNORECASE)
-    if m and ('prefix' in r or 'start with' in r or 'starts with' in r):
+    if m and has('prefix'):
         prefix = m.group(1)
         return lambda v: str(v) if str(v).startswith(prefix) else prefix + str(v)
     m = re.search(r"start(?:s)? with\s+['\"]?([\w\-]+)['\"]?", rule_text, re.IGNORECASE)
@@ -484,31 +482,30 @@ def text_rule_to_transform(rule_text):
         return lambda v: str(v) if str(v).startswith(prefix) else prefix + str(v)
 
     m = re.search(r'(\d+)\s*decimal', r)
-    if m or 'round' in r:
-        places = int(m.group(1)) if m else 0
+    if m or has('round'):
+        places = int(m.group(1)) if m else _s().round_default_places  # EDAIP: was 0
         def to_rounded(v):
             n = parse_number(v)
             return v if n is None else round(n, places)
         return to_rounded
 
-    if 'upper' in r:
+    if has('upper'):
         return lambda v: str(v).upper()
-    if 'lower' in r:
+    if has('lower'):
         return lambda v: str(v).lower()
-    if 'title' in r or 'capitali' in r or 'proper case' in r:
+    if has('title'):
         return lambda v: str(v).title()
-    if 'digits only' in r or 'only digits' in r or 'remove non-digit' in r:
+    if has('digits_only'):
         return lambda v: re.sub(r'\D', '', str(v))
-    if 'special char' in r or 'alphanumeric' in r:
+    if has('alphanumeric'):
         return lambda v: re.sub(r'[^A-Za-z0-9\s]', '', str(v))
-    if 'email' in r:
+    if has('email'):
         return lambda v: re.sub(r'^mailto:', '', str(v).strip(), flags=re.I).replace(' ', '').lower()
-    if 'phone' in r:
+    if has('phone'):
         return lambda v: (('+' if str(v).strip().startswith('+') else '') + re.sub(r'\D', '', str(v)))
-    if 'date' in r or 'yyyy' in r:
-        fmt = '%Y-%m-%d'
-        for pattern, f in (('dd/mm/yyyy', '%d/%m/%Y'), ('dd-mm-yyyy', '%d-%m-%Y'), ('mm/dd/yyyy', '%m/%d/%Y'),
-                           ('mm-dd-yyyy', '%m-%d-%Y'), ('yyyy/mm/dd', '%Y/%m/%d'), ('yyyy-mm-dd', '%Y-%m-%d')):
+    if has('date'):
+        fmt = _s().date_output_format  # EDAIP: was '%Y-%m-%d'
+        for pattern, f in _s().date_patterns:  # EDAIP: pattern table from config
             if pattern in r:
                 fmt = f
                 break
@@ -516,11 +513,11 @@ def text_rule_to_transform(rule_text):
             parsed = pd.to_datetime(str(v), errors='coerce', format='mixed')
             return v if pd.isna(parsed) else parsed.strftime(fmt)
         return to_date
-    if 'numeric' in r or 'number' in r:
+    if has('numeric'):
         def to_number(v):
             n = parse_number(v)
             return v if n is None else (int(n) if float(n).is_integer() else n)
         return to_number
-    if 'trim' in r or 'whitespace' in r or 'spaces' in r:
+    if has('trim'):
         return lambda v: ' '.join(str(v).split())
     return None

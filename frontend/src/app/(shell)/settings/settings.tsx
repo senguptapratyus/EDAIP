@@ -194,7 +194,7 @@ export function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><SlidersHorizontal aria-hidden className="size-4 text-muted-foreground" /> Thresholds</CardTitle>
-            <CardDescription>From configs/thresholds.yaml. At or above a threshold a fixed rule approves; the item is still logged and can be reviewed.</CardDescription>
+            <CardDescription>From the config registry (configs/defaults). At or above a threshold a fixed rule approves; the item is still logged and can be reviewed.</CardDescription>
           </CardHeader>
           <CardContent>
             {!t ? <ListSkeleton rows={2} /> : (

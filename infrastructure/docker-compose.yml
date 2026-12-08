@@ -9,6 +9,7 @@ name: edaip
 x-backend-env: &backend-env
   EDAIP_ENV: ${EDAIP_ENV:-dev}
   EDAIP_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?run scripts/init_env.py}:${POSTGRES_PASSWORD:?run scripts/init_env.py}@postgres:5432/${POSTGRES_DB:-edaip}
+  EDAIP_CONTROL_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?run scripts/init_env.py}:${POSTGRES_PASSWORD:?run scripts/init_env.py}@postgres:5432/${POSTGRES_DB:-edaip}_control
   EDAIP_REDIS_URL: redis://redis:6379/0
   EDAIP_S3_ENDPOINT: http://minio:9000
   EDAIP_S3_ACCESS_KEY: ${MINIO_ROOT_USER:?run scripts/init_env.py}

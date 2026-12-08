@@ -11,7 +11,10 @@ import logging
 from datetime import datetime
 from .llm_client import LLMClient  # EDAIP: package-relative imports
 from .default_cleaning import apply_default_rules, detect_column_types, text_rule_to_transform, \
-    NULL_TOKENS, EMAIL_RE, parse_number, choose_dayfirst, _is_text_dtype, _parse_dates
+    EMAIL_RE, parse_number, choose_dayfirst, _is_text_dtype, _parse_dates
+# EDAIP: NULL_TOKENS and every threshold/severity below now come from per-client config via _s()
+# (configs/defaults/quality.yaml; there is no fallback, see edaip_dq/settings.py).
+from ..settings import active as _s
 
 # EDAIP: removed import-time warnings.filterwarnings, langchain logger tweaks and logging.basicConfig
 # (they changed the host application's global logging and warning state).
@@ -230,25 +233,26 @@ List specific data quality issues found."""
 
             # COMPLETENESS: empty cells plus placeholder values such as "N/A" or "null"
             missing = int(series.isna().sum())
-            placeholders = int(text.str.lower().isin(NULL_TOKENS).sum())
-            add('Completeness', col, 'Missing Values', missing, 'HIGH' if missing / total_rows > 0.1 else 'MEDIUM')
-            add('Completeness', col, 'Placeholder Values (N/A, null, -, ...)', placeholders, 'MEDIUM')
-            text = text[~text.str.lower().isin(NULL_TOKENS)]
+            placeholders = int(text.str.lower().isin(_s().null_tokens).sum())
+            add('Completeness', col, 'Missing Values', missing,  # EDAIP: was 'HIGH' if > 0.1 else 'MEDIUM'
+                _s().severity('missing_high') if missing / total_rows > _s().missing_high_share else _s().severity('missing_low'))
+            add('Completeness', col, 'Placeholder Values (N/A, null, -, ...)', placeholders, _s().severity('placeholder'))  # EDAIP: was 'MEDIUM'
+            text = text[~text.str.lower().isin(_s().null_tokens)]
 
             # VALIDITY: values that don't fit the type detected from the column's own data
             if col_type == 'date' and _is_text_dtype(series):  # EDAIP: was `series.dtype == object`
                 # EDAIP: was pd.to_datetime(text, ..., dayfirst=...); see _parse_dates for the pandas-3 fix
                 parsed = _parse_dates(text, choose_dayfirst(list(text)))
-                add('Validity', col, 'Invalid Date', int(parsed.isna().sum()), 'HIGH')
+                add('Validity', col, 'Invalid Date', int(parsed.isna().sum()), _s().severity('invalid_date'))  # EDAIP: was 'HIGH'
             elif col_type == 'email':
                 bad = sum(1 for v in text if not EMAIL_RE.match(re.sub(r'^mailto:', '', v, flags=re.I).replace(' ', '')))
-                add('Validity', col, 'Invalid Email', bad, 'MEDIUM')
+                add('Validity', col, 'Invalid Email', bad, _s().severity('invalid_email'))  # EDAIP: was 'MEDIUM'
             elif col_type == 'phone':
-                bad = sum(1 for v in text if not 7 <= len(re.sub(r'\D', '', v)) <= 15)
-                add('Validity', col, 'Invalid Phone Number', bad, 'MEDIUM')
+                bad = sum(1 for v in text if not _s().phone_min_digits <= len(re.sub(r'\D', '', v)) <= _s().phone_max_digits)  # EDAIP: was 7, 15
+                add('Validity', col, 'Invalid Phone Number', bad, _s().severity('invalid_phone'))  # EDAIP: was 'MEDIUM'
             elif col_type == 'numeric' and _is_text_dtype(series):  # EDAIP: was `series.dtype == object`
                 bad = sum(1 for v in text if parse_number(v) is None)
-                add('Validity', col, 'Non-numeric Value', bad, 'HIGH')
+                add('Validity', col, 'Non-numeric Value', bad, _s().severity('non_numeric'))  # EDAIP: was 'HIGH'
 
             # CONSISTENCY: the same label written with different case or spacing
             if col_type in ('category', 'boolean'):
@@ -256,20 +260,20 @@ List specific data quality issues found."""
                 keys = raw.map(lambda v: ' '.join(v.split()).casefold())
                 # values that differ from the most common spelling of their label
                 minority = sum(len(group) - group.value_counts().iloc[0] for _, group in raw.groupby(keys))
-                add('Consistency', col, 'Inconsistent Case/Spacing', minority, 'LOW')
+                add('Consistency', col, 'Inconsistent Case/Spacing', minority, _s().severity('inconsistent_case'))  # EDAIP: was 'LOW'
 
             # UNIQUENESS: duplicates in a column whose values are almost all unique (likely a key)
             non_null = series.dropna()
-            if len(non_null) >= 20 and col_type not in ('date', 'boolean', 'category') \
+            if len(non_null) >= _s().uniqueness_min_rows and col_type not in ('date', 'boolean', 'category') \
                     and not pd.api.types.is_float_dtype(series):
                 dupes = int(non_null.duplicated().sum())
-                if 0 < dupes and non_null.nunique() / len(non_null) >= 0.95:
-                    add('Uniqueness', col, 'Duplicate Values in Near-Unique Column', dupes, 'HIGH')
+                if 0 < dupes and non_null.nunique() / len(non_null) >= _s().near_unique_ratio:  # EDAIP: was 20 rows, 0.95
+                    add('Uniqueness', col, 'Duplicate Values in Near-Unique Column', dupes, _s().severity('duplicate_key'))  # EDAIP: was 'HIGH'
 
         duplicate_rows = int(df.duplicated().sum())
         if duplicate_rows:
             violations_by_dimension['Uniqueness'].append({
-                'column': '(entire row)', 'type': 'Duplicate Rows', 'severity': 'MEDIUM',
+                'column': '(entire row)', 'type': 'Duplicate Rows', 'severity': _s().severity('duplicate_rows'),  # EDAIP: was 'MEDIUM'
                 'count': duplicate_rows, 'percentage': duplicate_rows / total_rows * 100,
             })
 
@@ -352,7 +356,7 @@ List specific data quality issues found."""
         lines = []
         for rule_id, col, rule in rules:
             series = self.df_original[col]
-            samples = [str(v) for v in series.dropna().unique()[:6]]
+            samples = [str(v) for v in series.dropna().unique()[:_s().llm_sample_values]]  # EDAIP: was 6
             lines.append(f'- id {rule_id}, column "{col}" (dtype {series.dtype}, samples {samples}): {rule}')
         prompt = f"""You are a data quality engineer. Convert each rule below into a Python validation check.
 
@@ -391,21 +395,22 @@ No explanations, no markdown."""
         r = rule.lower()
         spec = {'column': col, 'dimension': 'Validity', 'check_name': rule[:40],
                 'python_check': None, 'nulls_fail': False, 'uniqueness': False}
-        if any(k in r for k in ('not null', 'not be null', 'not empty', 'not be empty', 'required', 'mandatory', 'missing')):
+        has = lambda action: any(k in r for k in _s().phrases(action))  # EDAIP: phrase lists from config
+        if has('not_null'):
             spec.update(dimension='Completeness', check_name='Must not be empty', nulls_fail=True,
                         python_check="lambda v: str(v).strip() != ''")
-        elif 'unique' in r or 'duplicate' in r:
+        elif has('unique'):
             spec.update(dimension='Uniqueness', check_name='Must be unique', uniqueness=True,
                         python_check="lambda v: True")
         elif re.search(r"start(?:s)? with ['\"]?([\w\-]+)", rule, re.IGNORECASE):
             prefix = re.search(r"start(?:s)? with ['\"]?([\w\-]+)", rule, re.IGNORECASE).group(1)
             spec.update(check_name=f"Starts with {prefix}",
                         python_check=f"lambda v: str(v).startswith({prefix!r})")
-        elif 'email' in r:
+        elif has('email_check'):
             spec['python_check'] = r"lambda v: re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', str(v).strip()) is not None"
-        elif 'numeric' in r or 'number' in r:
+        elif has('numeric_check'):
             spec['python_check'] = "lambda v: str(v).replace(',', '').replace('.', '', 1).lstrip('-').isdigit()"
-        elif 'date' in r:
+        elif has('date_check'):
             spec['python_check'] = "lambda v: bool(date_parser.parse(str(v)))"
         else:
             return None
@@ -473,7 +478,7 @@ No explanations, no markdown."""
                 violations_by_dimension[dimension].append({
                     'column': col,
                     'type': f"Custom rule: {spec.get('check_name') or rule[:40]}",
-                    'severity': 'HIGH',
+                    'severity': _s().severity('custom_rule'),  # EDAIP: was 'HIGH'
                     'count': failures,
                     'percentage': failures / max(len(series), 1) * 100,
                     'rule': rule,
@@ -494,7 +499,7 @@ No explanations, no markdown."""
                 'total_records': self.assessment_report['total_records'],
                 'total_columns': self.assessment_report['total_columns'],
                 'columns_with_issues': len([c for c in self.assessment_report['columns'].values()
-                                           if c['null_percentage'] > 10]),
+                                           if c['null_percentage'] > _s().report_column_issue_null_pct]),  # EDAIP: was 10
                 'total_violations': total_violations
             },
             'column_profiles': self.assessment_report['columns'],
@@ -656,7 +661,7 @@ No explanations, no markdown."""
                 new_values, errors, first_error = self._run_transform(original_values, llm_transform)
                 method = 'llm'
                 # The LLM's code failed on most values: use the built-in interpretation if it does better
-                if errors and errors * 2 >= original_values.notna().sum() and fallback is not None:
+                if errors and errors >= _s().llm_fallback_failure_share * original_values.notna().sum() and fallback is not None:  # EDAIP: was errors*2 >= n
                     fb_values, fb_errors, fb_first_error = self._run_transform(original_values, fallback)
                     if fb_errors < errors:
                         logger.warning(f"  {column}: LLM transformation failed on {errors} value(s) "
@@ -684,16 +689,17 @@ No explanations, no markdown."""
                         + (f", {errors} left unchanged" if errors else ""))
         return df_clean, rule_summary
     
-    def _llm_build_transformations(self, df, rules, batch_size=20):
+    def _llm_build_transformations(self, df, rules, batch_size=None):
         """Batched LLM calls that turn cleaning rules into screened `lambda v: ...` transformations.
         `rules` is a list of (rule_id, column, rule_text); returns {rule_id: callable}."""
         import re
+        batch_size = batch_size or _s().llm_batch_size  # EDAIP: was batch_size=20
         transforms = {}
         for start in range(0, len(rules), batch_size):
             batch = rules[start:start + batch_size]
             lines = []
             for rule_id, col, rule in batch:
-                samples = [str(v) for v in df[col].dropna().unique()[:6]]
+                samples = [str(v) for v in df[col].dropna().unique()[:_s().llm_sample_values]]  # EDAIP: was 6
                 lines.append(f'- id {rule_id}, column "{col}" (dtype {df[col].dtype}, samples {samples}): {rule}')
             prompt = f"""You are a data cleaning engineer. For each rule below, write a Python transformation.
 

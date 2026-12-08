@@ -21,7 +21,7 @@ from .vendored.mapping_service import score_candidates
 
 @dataclass(frozen=True)
 class MappingSettings:
-    """Defaults are IMAP's dashboard settings; configs/mapping.yaml overrides them."""
+    """Defaults are IMAP's dashboard settings; the platform passes the registry values (mapping.v1.*)."""
 
     top_k: int = 10
     weights: Mapping[str, float] = field(default_factory=lambda: {"ml": 0.6, "name": 0.25, "table": 0.15})

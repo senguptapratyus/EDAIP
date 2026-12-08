@@ -1,4 +1,9 @@
-"""Load and validate the YAML files in configs/. Invalid config fails fast at startup."""
+"""Load and validate the platform configuration. Invalid config fails fast at startup.
+
+Gates and the LLM come from ``configs/gates.yaml`` and ``configs/llm.yaml``. Every number (thresholds,
+mapping settings) comes from the config registry seeds in ``configs/defaults/`` (see
+``app.core.config_store``); the models below have no numeric defaults of their own.
+"""
 
 from __future__ import annotations
 
@@ -10,26 +15,40 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.config_store import DEFAULTS_DIR, Lookup, SeedLookup
 from app.core.settings import get_settings
 
 
 class MappingThresholds(BaseModel):
-    auto_approve: float = Field(0.90, ge=0, le=1)
+    auto_approve: float = Field(ge=0, lt=1)
 
 
 class OcrThresholds(BaseModel):
-    auto_approve: float = Field(0.80, ge=0, le=1)
+    auto_approve: float = Field(ge=0, lt=1)
 
 
 class ReviewSettings(BaseModel):
-    high_risk_reason_min_chars: int = Field(10, ge=1, le=500)
-    max_affected_rows_in_item: int = Field(200, ge=1, le=10_000)
+    high_risk_reason_min_chars: int = Field(ge=1, le=500)
+    max_affected_rows_in_item: int = Field(ge=1, le=10_000)
 
 
 class Thresholds(BaseModel):
-    mapping: MappingThresholds = MappingThresholds()
-    ocr: OcrThresholds = OcrThresholds()
-    review: ReviewSettings = ReviewSettings()
+    mapping: MappingThresholds
+    ocr: OcrThresholds
+    review: ReviewSettings
+
+    @classmethod
+    def from_lookup(cls, get: Lookup) -> Thresholds:
+        return cls.model_validate(
+            {
+                "mapping": {"auto_approve": get("mapping.auto_approve")},
+                "ocr": {"auto_approve": get("ocr.auto_approve")},
+                "review": {
+                    "high_risk_reason_min_chars": get("review.high_risk_reason_min_chars"),
+                    "max_affected_rows_in_item": get("review.max_affected_rows_in_item"),
+                },
+            }
+        )
 
 
 class Gate(BaseModel):
@@ -92,6 +111,18 @@ class MappingConfig(BaseModel):
     max_rows: int = Field(ge=1)
     alternates: int = Field(ge=0, le=20)
 
+    @classmethod
+    def from_lookup(cls, get: Lookup) -> MappingConfig:
+        return cls.model_validate(
+            {
+                "top_k": get("mapping.v1.top_k"),
+                "weights": get("mapping.v1.weights"),
+                "name_only_cap": get("mapping.v1.name_only_cap"),
+                "max_rows": get("mapping.max_rows"),
+                "alternates": get("mapping.alternates"),
+            }
+        )
+
 
 class PlatformConfig(BaseModel):
     thresholds: Thresholds
@@ -108,12 +139,15 @@ def _read(path: Path) -> dict:
     return data
 
 
-def load_config(config_dir: Path) -> PlatformConfig:
+def load_config(config_dir: Path, lookup: Lookup | None = None) -> PlatformConfig:
+    """Platform-level config. ``lookup`` defaults to the registry seeds in ``config_dir/defaults``;
+    per-client values come from ``ConfigStore.lookup(client_id)``."""
+    get = lookup or SeedLookup(directory=config_dir / DEFAULTS_DIR.name)
     return PlatformConfig(
-        thresholds=Thresholds.model_validate(_read(config_dir / "thresholds.yaml")),
+        thresholds=Thresholds.from_lookup(get),
         gates=Gates.model_validate(_read(config_dir / "gates.yaml")),
         llm=LlmConfig.model_validate(_read(config_dir / "llm.yaml")),
-        mapping=MappingConfig.model_validate(_read(config_dir / "mapping.yaml")),
+        mapping=MappingConfig.from_lookup(get),
     )
 
 

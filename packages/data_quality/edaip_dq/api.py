@@ -13,6 +13,8 @@ from typing import Any, Literal
 
 import pandas as pd
 
+from . import settings as _settings
+from .settings import DQSettings
 from .vendored.assessment_first_pipeline import DQAssessmentFirst
 from .vendored.llm_client import LLMClient
 
@@ -37,6 +39,14 @@ def load_table(path: str | Path) -> pd.DataFrame:
     return DQAssessmentFirst(data_path=str(path)).load_data()
 
 
+def column_types(df: pd.DataFrame, *, settings: DQSettings) -> dict[str, str]:
+    """Detected semantic type per column (email, phone, date, numeric, category, url, boolean, text)."""
+    from .vendored.default_cleaning import detect_column_types
+
+    with _settings.use(settings):
+        return detect_column_types(df)
+
+
 def _pipeline(df: pd.DataFrame, llm_client: LLMClient | None) -> DQAssessmentFirst:
     pipeline = DQAssessmentFirst(llm_client=llm_client)
     pipeline.df_original = df.copy(deep=True)
@@ -48,6 +58,7 @@ def assess(
     df: pd.DataFrame,
     assessment_rules: dict[str, str] | None = None,
     *,
+    settings: DQSettings,
     llm_client: LLMClient | None = None,
 ) -> dict[str, Any]:
     """Profile the table and count violations per dimension. Read-only.
@@ -55,27 +66,32 @@ def assess(
     ``assessment_rules`` are plain-English ``{column: rule}``; without an LLM they are interpreted
     by fixed heuristics, and rules that can't be interpreted are reported as ``skipped``.
     """
-    pipeline = _pipeline(df, llm_client)
-    pipeline.load_and_interpret_rules(None)
-    if assessment_rules:
-        pipeline.assessment_rules = {str(k): str(v) for k, v in assessment_rules.items() if str(v).strip()}
-    pipeline.profile_data()
-    pipeline.detect_violations()
-    return pipeline.build_report()
+    with _settings.use(settings):
+        pipeline = _pipeline(df, llm_client)
+        pipeline.load_and_interpret_rules(None)
+        if assessment_rules:
+            pipeline.assessment_rules = {
+                str(k): str(v) for k, v in assessment_rules.items() if str(v).strip()
+            }
+        pipeline.profile_data()
+        pipeline.detect_violations()
+        return pipeline.build_report()
 
 
 def propose_cleaning(
     df: pd.DataFrame,
     cleaning_rules: dict[str, str] | None = None,
     *,
+    settings: DQSettings,
     dedup_method: DedupMethod = "keep-first",
     llm_client: LLMClient | None = None,
 ) -> CleaningProposal:
     """Propose cleaning: the custom rules if given, otherwise the 14 default rules; then dedup."""
-    pipeline = _pipeline(df, llm_client)
-    pipeline.load_and_interpret_rules(dict(cleaning_rules) if cleaning_rules else None)
-    pipeline.profile_data()
-    result = pipeline.propose_cleansing(dedup_method=dedup_method)
+    with _settings.use(settings):
+        pipeline = _pipeline(df, llm_client)
+        pipeline.load_and_interpret_rules(dict(cleaning_rules) if cleaning_rules else None)
+        pipeline.profile_data()
+        result = pipeline.propose_cleansing(dedup_method=dedup_method)
     return CleaningProposal(
         cleaned=result["cleaned"],
         changes=result["changes"],

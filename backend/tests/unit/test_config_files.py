@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 
 import pytest
@@ -5,6 +6,7 @@ import yaml
 from pydantic import ValidationError
 
 from app.core.config_files import load_config
+from app.core.config_store import ConfigError, SeedLookup
 from app.core.settings import REPO_ROOT
 
 CONFIG_DIR = REPO_ROOT / "configs"
@@ -30,17 +32,19 @@ def _write(tmp: Path, name: str, data: object) -> None:
     (tmp / name).write_text(yaml.safe_dump(data), encoding="utf-8")
 
 
-def test_invalid_threshold_is_rejected(tmp_path):
-    for name in ("gates.yaml", "llm.yaml"):
-        (tmp_path / name).write_text((CONFIG_DIR / name).read_text(encoding="utf-8"), encoding="utf-8")
-    _write(tmp_path, "thresholds.yaml", {"mapping": {"auto_approve": 1.5}})
+def test_invalid_threshold_is_rejected():
+    # The registry refuses it first; the Pydantic model refuses it too if a lookup bypasses that.
+    with pytest.raises(ConfigError):
+        SeedLookup({"mapping.auto_approve": 1.5})
     with pytest.raises(ValidationError):
-        load_config(tmp_path)
+        load_config(CONFIG_DIR, lambda k: 1.5 if k == "mapping.auto_approve" else SeedLookup()(k))
 
 
 def test_duplicate_gate_is_rejected(tmp_path):
-    for name in ("thresholds.yaml", "llm.yaml"):
-        (tmp_path / name).write_text((CONFIG_DIR / name).read_text(encoding="utf-8"), encoding="utf-8")
+    shutil.copytree(CONFIG_DIR / "defaults", tmp_path / "defaults")
+    (tmp_path / "llm.yaml").write_text(
+        (CONFIG_DIR / "llm.yaml").read_text(encoding="utf-8"), encoding="utf-8"
+    )
     gate = {"id": "G1", "name": "a", "stage": "s", "description": "d"}
     _write(tmp_path, "gates.yaml", {"gates": [gate, gate]})
     with pytest.raises(ValidationError):
