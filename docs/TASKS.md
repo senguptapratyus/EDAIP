@@ -54,4 +54,4 @@ Not started. See `docs/INTEGRATION_NOTES.md` §6.
   shared deployment.
 - Fixed 2026-12-08: the root `.gitignore` rule `data/` also hid `frontend/src/components/data/`, so the
   data table was never committed in Phase 0 and Tailwind skipped scanning it. Now `/data/`.
-- Review gates G1–G10 are provisional (the plan document with the official gate list was not provided).
+- Gates G1–G10 follow plan §7 since 2026-12-08 (`configs/gates.yaml`). The UI stage pages still use the old provisional numbers for G4 and G7–G10 until the mapping is approved (Phase 1 Step 0).
