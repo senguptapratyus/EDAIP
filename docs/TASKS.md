@@ -41,9 +41,20 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 | D11 | Demo mode, command palette over datasets, shortcuts help overlay | ✅ | Harbour Mutual workspace store (`src/lib/workspace.ts`), TopBar dataset switcher, `Ctrl+K` dataset/action search, `?` shortcuts dialog, Review Center `J`/`K`/`A`/`R` |
 | D12 | Stage workspaces 1–10 (Discover through Chat) | 🔶 | Full interactive UI across all 10 stages backed by Harbour Mutual demo workspace; live DB/MinIO persistence arrives with backend Phases 1–9 |
 
-## Phase 1: ingestion to Bronze
+## Phase 1: topic planning, ingestion to Bronze, OCR (branch `phase-1`)
 
-Not started. See `docs/INTEGRATION_NOTES.md` §6.
+Plan stages 1–3, gates G1–G3. Task list in `docs/INTEGRATION_NOTES.md` §6.
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 0 | Align with the plan: plan saved, gates from §7, UI gates renumbered, RQ kept | ✅ | Approved 2026-12-08 |
+| 1 | Migration 0002: topic_request, source, ingestion_run, bronze_object, ingestion_run_object, ocr_document, ocr_field | ✅ | DB triggers guard Bronze identity and OCR readings; model/migration drift test |
+| 2 | Bronze object store (write-once, content-addressed) | ✅ | Conditional put (`If-None-Match: *`): MinIO itself refuses to replace a key. No delete operation; a test scans for delete calls |
+| 3 | Stage 1 topic planner + G1 | ✅ | Service + tests; API in task 6. LLM optional (strict JSON, 1 retry, keyword fallback). Known connectors only (`configs/collection.yaml`); World Bank is the one implemented. Editing a source supersedes the G1 item. `review.create` now never auto-approves G1/G7/G9 |
+| 4 | Stage 2 connectors, polite fetch, PII flags, G2 | ✅ | Service, RQ job and tests; API in task 6. Uploads land in the request; web/DB collection runs as an RQ job (ids only through Redis). Uploads and own DBs need no G1 (user-supplied) but do need G2. G2 rule-approves only clean runs; PII = high risk. XLS reading is untested (no fake .xls writer) |
+| 5 | Stage 3 OCR + G3 | ✅ | Service, RQ job and tests; API in task 6. Tesseract in the image; PaddleOCR is opt-in (heavy, downloads models). Born-digital PDFs use the text layer. Fields ≥ 0.80 rule-approved; the rest one G3 item per document; corrections are their own G3 items. Tables not reconstructed yet. Backend image 1.43 → 2.11 GB |
+| 6 | API, TS client, Discover/Ingest/OCR wired to the API | ✅ | `/api/v1` topics, sources, uploads, runs, Bronze preview (PII masked, hash re-checked), OCR documents/pages/corrections. Pages show live data unless demo mode is on. G1 can narrow World Bank countries and years. The live views have no component tests yet (checked by tsc, lint and the acceptance run) |
+| 7 | Remaining tests and acceptance run | ✅ | 2026-12-08 on the compose stack via :3000: topic → G1 (narrowed to IND 2015–2022) → live World Bank collection (3 indicators, 24 rows) → G2 rule-approved → preview; fake invoice upload → G2 → Tesseract OCR, 3 fields ≥ 0.91 rule-approved. 160 unit + 61 integration tests. The live run found 2 bugs, both fixed with tests: World Bank's 404 robots.txt carries a falsely gzip-labelled body; pandas 3 `astype(str)` keeps NaN |
 
 ## Phase 2: dynamic DQ and IMAP (branch `phase-2-dq-imap`, plan `docs/DQ_IMAP_PLAN.md`)
 
@@ -70,4 +81,8 @@ nightly (the job exists, no scheduler is wired); the review UI still reads demo 
   shared deployment.
 - Fixed 2026-12-08: the root `.gitignore` rule `data/` also hid `frontend/src/components/data/`, so the
   data table was never committed in Phase 0 and Tailwind skipped scanning it. Now `/data/`.
-- Review gates G1–G10 are provisional (the plan document with the official gate list was not provided).
+- Gates G1–G10 follow plan §7 since 2026-12-08 (`configs/gates.yaml`), in the UI too.
+- Phase 1: only one web connector (World Bank); Wikipedia/Wikidata are listed but not implemented. The topic
+  planner does not pick countries itself: World Bank sources start at all countries, 2000–2025, and the G1
+  reviewer narrows them. XLS reading untested. OCR does not rebuild tables. PaddleOCR is opt-in. The Review
+  Center has no deep link to a single item. Backend image is 2.11 GB (Tesseract, pyarrow, pypdfium2).

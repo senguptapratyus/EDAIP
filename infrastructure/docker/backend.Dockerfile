@@ -8,6 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_PROJECT_ENVIRONMENT=/opt/venv \
     PATH=/opt/venv/bin:$PATH
 
+# Tesseract: the OCR engine that is always available (PaddleOCR is an opt-in extra).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN pip install --no-cache-dir uv==0.12.17 \
     && useradd --create-home --uid 10001 app
 
@@ -19,6 +24,8 @@ COPY backend/pyproject.toml backend/pyproject.toml
 COPY packages/data_quality/pyproject.toml packages/data_quality/pyproject.toml
 COPY packages/mapping/pyproject.toml packages/mapping/pyproject.toml
 COPY packages/synthetic/pyproject.toml packages/synthetic/pyproject.toml
+COPY packages/ingestion/pyproject.toml packages/ingestion/pyproject.toml
+COPY packages/ocr/pyproject.toml packages/ocr/pyproject.toml
 RUN uv sync --frozen --all-packages --no-dev --no-install-workspace
 
 # 2) source

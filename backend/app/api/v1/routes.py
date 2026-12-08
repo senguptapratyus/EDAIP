@@ -26,7 +26,7 @@ from app.schemas import (
     ReviewSummary,
     SystemInfo,
 )
-from app.services import audit, demo, health, review
+from app.services import appliers, audit, demo, health, review
 
 router = APIRouter(prefix="/api/v1")
 SessionDep = Annotated[Session, Depends(get_session)]
@@ -117,10 +117,12 @@ def decide_review(
 ) -> object:
     try:
         item = review.decide(session, item_id, body.decision, body.reviewer.strip(), body.reason, config)
+        followups = appliers.apply(session, item, body.reviewer.strip())
     except review.ReviewError as exc:
         session.rollback()
         raise _http(exc) from exc
     session.commit()
+    appliers.enqueue(followups)  # only after the decision is saved
     return item
 
 

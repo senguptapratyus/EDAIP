@@ -86,20 +86,27 @@ def create(
     *,
     auto_approve_threshold: float | None = None,
     auto_rule: str | None = None,
+    rule_check: tuple[bool, str] | None = None,
 ) -> ReviewItem:
-    """Queue a proposal. If a threshold rule is given and the confidence meets it, the fixed rule
-    approves it (status auto_approved). High-risk items and kinds listed in
-    ``review.never_auto_approve`` are never auto-approved."""
-    known_gates = {g.id for g in config.gates.gates}
-    if proposal.gate not in known_gates:
+    """Queue a proposal. A fixed rule may approve it (status auto_approved) when the gate allows rules
+    (gates.yaml `auto_approve: rule`), the item is low risk, its kind is not listed in
+    ``review.never_auto_approve``, and either the confidence meets `auto_approve_threshold` or
+    `rule_check` is (True, reason) for a pass/fail rule such as G2's "checks within limits"."""
+    gate = config.gate(proposal.gate)
+    if gate is None:
         raise ReviewError(f"unknown gate {proposal.gate!r}")
     cap = config.thresholds.review.max_affected_rows_in_item
-    auto = (
+    by_threshold = (
         auto_approve_threshold is not None
         and proposal.confidence is not None
+        and proposal.confidence >= auto_approve_threshold
+    )
+    by_check = rule_check is not None and rule_check[0]
+    auto = (
+        gate.auto_approve == "rule"  # plan section 7: G1, G7, G9 always need a person
         and proposal.risk == "low"
         and proposal.kind not in config.thresholds.review.never_auto_approve
-        and proposal.confidence >= auto_approve_threshold
+        and (by_threshold or by_check)
     )
     item = ReviewItem(
         gate=proposal.gate,
@@ -125,9 +132,12 @@ def create(
     if auto:
         item.decided_by = f"rule:{auto_rule or 'threshold'}"
         item.decided_at = datetime.now(UTC)
-        item.decision_reason = (
-            f"confidence {proposal.confidence:.4f} >= threshold {auto_approve_threshold:.2f}"
-        )
+        if by_threshold:
+            item.decision_reason = (
+                f"confidence {proposal.confidence:.4f} >= threshold {auto_approve_threshold:.2f}"
+            )
+        else:
+            item.decision_reason = rule_check[1] if rule_check else "rule passed"
     session.add(item)
     session.flush()
     audit.append(

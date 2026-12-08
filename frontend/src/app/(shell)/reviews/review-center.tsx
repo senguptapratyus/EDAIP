@@ -356,16 +356,16 @@ export function ReviewCenter() {
             <SelectContent>
               <SelectItem value="all">All gates</SelectItem>
               {(info.data?.gates ?? [
-                { id: "G1", name: "Source approval" },
-                { id: "G2", name: "Ingestion acceptance" },
-                { id: "G3", name: "OCR corrections" },
-                { id: "G4", name: "Quality findings" },
+                { id: "G1", name: "Source list and licences" },
+                { id: "G2", name: "Landed data" },
+                { id: "G3", name: "OCR fields" },
+                { id: "G4", name: "Schema and types" },
                 { id: "G5", name: "Cleaning actions" },
-                { id: "G6", name: "Mapping" },
-                { id: "G7", name: "Pipeline and reconciliation" },
-                { id: "G8", name: "Warehouse load" },
-                { id: "G9", name: "Report publication" },
-                { id: "G10", name: "Chat change requests" },
+                { id: "G6", name: "Mappings and pipeline plan" },
+                { id: "G7", name: "Warehouse load" },
+                { id: "G8", name: "Report" },
+                { id: "G9", name: "Dashboard publishing" },
+                { id: "G10", name: "Chatbot feedback" },
               ]).map((g) => (
                 <SelectItem key={g.id} value={g.id}>
                   {g.id} · {g.name}

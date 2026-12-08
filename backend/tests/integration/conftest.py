@@ -121,3 +121,40 @@ def control_session(control_url: str) -> Iterator[Session]:
         s.rollback()
         s.close()
         engine.dispose()
+
+
+@pytest.fixture(scope="session")
+def bronze_test_store():
+    """A BronzeStore on a separate `bronze-test` bucket of the compose MinIO.
+
+    Emptied at the end of the session. That cleanup is test-only code and the only place that
+    deletes objects; the application has no delete operation.
+    """
+    endpoint = os.environ.get("EDAIP_TEST_S3_ENDPOINT")
+    if not endpoint or not os.environ.get("EDAIP_TEST_S3_ACCESS_KEY"):
+        pytest.skip("EDAIP_TEST_S3_* not set (use scripts/test_integration.py)")
+    import boto3
+    from botocore.config import Config
+
+    from app.repositories.bronze_store import BronzeStore
+
+    client = boto3.client(
+        "s3",
+        endpoint_url=endpoint,
+        aws_access_key_id=os.environ["EDAIP_TEST_S3_ACCESS_KEY"],
+        aws_secret_access_key=os.environ.get("EDAIP_TEST_S3_SECRET_KEY", ""),
+        region_name="us-east-1",
+        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}, connect_timeout=3),
+    )
+    bucket = "bronze-test"
+    try:
+        client.create_bucket(Bucket=bucket)
+    except client.exceptions.BucketAlreadyOwnedByYou:
+        pass
+    except Exception as exc:
+        pytest.skip(f"MinIO not reachable for integration tests: {type(exc).__name__}")
+    yield BronzeStore(client=client, bucket=bucket)
+    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket):
+        keys = [{"Key": o["Key"]} for o in page.get("Contents", [])]
+        if keys:
+            client.delete_objects(Bucket=bucket, Delete={"Objects": keys})

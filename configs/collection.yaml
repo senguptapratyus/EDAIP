@@ -1,0 +1,47 @@
+# Stage 1-2: known connectors and polite web collection. Validated at startup.
+#
+# The topic planner may only propose connectors listed here with `implemented: true`. It never
+# invents URLs. Licence and terms are recorded on every source and shown at G1.
+
+connectors:
+  - id: worldbank
+    name: World Bank Open Data (Indicators API)
+    type: api
+    implemented: true
+    base_url: https://api.worldbank.org/v2
+    licence: CC BY 4.0
+    terms_url: https://www.worldbank.org/en/about/legal/terms-of-use-for-datasets
+    terms_note: Open data under CC BY 4.0; attribute the World Bank. A few indicators carry third-party terms.
+    collection_allowed: true
+  - id: wikipedia
+    name: Wikipedia (tables from articles)
+    type: wikipedia
+    implemented: false
+    base_url: https://en.wikipedia.org/w/api.php
+    licence: CC BY-SA 4.0
+    terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+    terms_note: Text under CC BY-SA 4.0; share-alike applies to derived tables.
+    collection_allowed: true
+  - id: wikidata
+    name: Wikidata (SPARQL)
+    type: wikidata
+    implemented: false
+    base_url: https://query.wikidata.org/sparql
+    licence: CC0 1.0
+    terms_url: https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use
+    terms_note: Structured data under CC0.
+    collection_allowed: true
+
+# Source types the deterministic fallback plans for when no LLM is configured.
+default_source_types: [api]
+
+fetch:
+  # Generic identification only: no personal or project details.
+  user_agent: EDAIP-collector/0.1 (open-data research tool; respects robots.txt)
+  timeout_seconds: 20
+  max_response_bytes: 26214400     # 25 MiB per response
+  min_seconds_between_requests: 1.0  # per host
+  robots_cache_seconds: 3600
+
+upload:
+  max_file_bytes: 104857600        # 100 MiB

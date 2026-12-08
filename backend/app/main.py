@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.api.v1.collection import router as collection_router
 from app.api.v1.routes import router
 from app.core.config_files import get_config
 from app.core.logging import configure_logging
@@ -54,6 +55,7 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
     app.include_router(router)
+    app.include_router(collection_router)
     return app
 
 

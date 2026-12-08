@@ -58,7 +58,7 @@ export function PipelinesView() {
 
   const proposeRun = () => {
     const id = proposeDemoReview({
-      gate: "G7",
+      gate: "G6",
       title: "Run pipeline harbour_silver_to_gold (61,905 Gold rows)",
       dataset: "Policies v2 + Customers v3 + Flood risk",
       rows: 61_905,
@@ -66,7 +66,7 @@ export function PipelinesView() {
       reason: "Dry run reconciled 61,905 → 61,905 rows with 0 drops.",
       proposer: "pipeline:harbour_silver_to_gold",
     });
-    toast.success(`Proposed ${id} under gate G7`, {
+    toast.success(`Proposed ${id} under gate G6`, {
       description: "Pipeline run waits in Review Center before writing Gold tables.",
     });
   };
@@ -80,7 +80,7 @@ export function PipelinesView() {
             <Play aria-hidden /> Run dry run
           </Button>
           <Button onClick={proposeRun} disabled={!dryRunRan}>
-            <Check aria-hidden /> Propose pipeline run (G7)
+            <Check aria-hidden /> Propose pipeline run (G6)
           </Button>
         </>
       }

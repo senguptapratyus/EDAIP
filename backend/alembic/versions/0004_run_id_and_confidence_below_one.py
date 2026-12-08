@@ -1,7 +1,7 @@
 """review_item.run_id (lineage across phases) and confidence strictly below 1.
 
-Revision ID: 0002
-Revises: 0001
+Revision ID: 0004 (was 0002 on phase-2-dq-imap; renumbered after phase-1 0002/0003 on merge)
+Revises: 0003
 Create Date: 2026-12-08
 """
 
@@ -10,8 +10,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0002"
-down_revision = "0001"
+revision = "0004"
+down_revision = "0003"
 branch_labels = None
 depends_on = None
 

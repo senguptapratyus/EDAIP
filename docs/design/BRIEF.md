@@ -93,16 +93,19 @@ Supporting choices:
 
 | # | Stage | Gate | Output |
 |---|---|---|---|
-| 1 | Discover | G1 Source approval | approved sources |
-| 2 | Ingest | G2 Ingestion acceptance | Bronze (raw, unchanged) |
-| 3 | Read scans (OCR) | G3 OCR corrections | Bronze text and fields |
-| 4 | Assess quality | G4 Quality findings | findings, no data changed |
+| 1 | Discover | G1 Source list and licences | approved sources |
+| 2 | Ingest | G2 Landed data | Bronze (raw, unchanged) |
+| 3 | Read scans (OCR) | G3 OCR fields | Bronze text and fields |
+| 4 | Assess quality | G5 Cleaning actions (assessment preferences) | findings, no data changed |
 | 5 | Clean | G5 Cleaning actions | new Silver version |
-| 6 | Map | G6 Mapping | approved column mappings |
-| 7 | Combine (Pipelines) | G7 Pipeline and reconciliation | Gold tables |
-| 8 | Load (Warehouse) | G8 Warehouse load | data in your warehouse |
-| 9 | Report and dashboard | G9 Report publication | published reports, dashboards |
-| 10 | Ask (Chat) | G10 Chat change requests | answers; change requests go to review |
+| 6 | Map | G6 Mappings and pipeline plan | approved column mappings |
+| 7 | Combine (Pipelines) | G6 Mappings and pipeline plan | Gold tables |
+| 8 | Load (Warehouse) | G7 Warehouse load | data in your warehouse |
+| 9 | Report and dashboard | G8 Report, G9 Dashboard publishing | reviewed reports, published dashboards |
+| 10 | Ask (Chat) | G10 Chatbot feedback | answers; feedback and change requests go to review |
+
+Gates follow the plan (`docs/EDAIP_v2_Project_Plan.md` §7) since 2026-12-08. G4 (schema and types) belongs to
+plan stage 4, Conversion, which has no page yet; it will sit in Cleaning (`/conversion` redirects there).
 
 A dataset moves along this path. The stage tracker at the top of each stage page shows where the current
 dataset is, and each stage page ends with one "Next: …" control.
@@ -136,7 +139,7 @@ Changes from the Phase 0 sidebar, for your decision:
 
 - **Review Center moves to the top**, under Home, because it is the most-used screen for stewards.
 - **Stages are numbered** and grouped as Prepare and Deliver, so the order of the path is visible.
-- **Reports and Dashboard become one entry** with two tabs inside, since both publish through G9. (16 → 14 entries.)
+- **Reports and Dashboard become one entry** with two tabs inside, since reports are reviewed at G8 and dashboards published through G9. (16 → 14 entries.)
 - **Conversion stops being a tab** and becomes an "Export" action on any dataset version, because it is not a
   stage and has no gate.
 - **Design system** stays out of the sidebar (reachable from the command palette and the footer).

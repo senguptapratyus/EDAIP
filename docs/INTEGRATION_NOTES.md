@@ -467,16 +467,44 @@ because it doesn't depend on the platform.
 
 Acceptance: every route loads, `docker compose up` works on Windows, CI is green. I'll show you a summary.
 
-### Phase 1: ingestion to Bronze
-1. Object-store repository (MinIO, bucket `bronze`). Content-addressed key `bronze/<source_id>/<sha256>.<ext>`, write-once (skip if it exists).
-2. `source` metadata: type, original name, uploader, licence (free text for now), size, SHA-256, detected encoding/delimiter, sheet names, row/column counts, ingested_at.
-3. Readers in `packages/ingestion`: CSV (encoding + delimiter sniffing), Excel (all sheets, one Bronze object per file and one logical table per sheet), JSON (records/lines, flattening rules recorded), Parquet, and DB tables (PostgreSQL/MySQL via SQLAlchemy, read-only, row limit, query recorded). Everything is kept raw. Parsing is a preview, not a change.
-4. Upload API + ingestion job (RQ). Duplicate content → links to the existing Bronze object and writes an audit event.
-5. Ingestion tab: upload, list sources, preview first N rows, checksum shown.
-6. G1 review item: "accept source into the pipeline" (licence and PII flag required for high risk).
-7. Tests: re-ingesting the same files leaves Bronze objects **byte-identical** (same key, same ETag, no new version). Integration test against MinIO in compose. Fake data only.
+### Phase 1: topic planning, ingestion to Bronze, OCR (plan stages 1–3, gates G1–G3)
 
-Acceptance: re-running leaves Bronze unchanged. Summary to you.
+Revised 2026-12-08 against the official plan (`docs/EDAIP_v2_Project_Plan.md` §4, §7, §8.1–8.3).
+Branch `phase-1`. Gates follow plan §7 (`configs/gates.yaml`). One task = one commit.
+
+0. Align: plan saved, `gates.yaml` rewritten from plan §7 (with `auto_approve: never|rule|n/a`,
+   all ten gates required), queue confirmed. **Stop for approval.**
+1. Migration: `topic_request`, `source` (credentials Fernet-encrypted), `ingestion_run`, `bronze_object`
+   (unique sha256, `pii_flags`, `excluded` flag), `ocr_document`, `ocr_field` (original value never
+   overwritten; corrections are new values + G3 approval).
+2. Bronze repository (MinIO bucket `bronze`): key `bronze/<source_id>/<sha256>.<ext>`, write-once; duplicate
+   content links to the existing object + audit event. OCR output at `<sha256>.ocr.json` beside it. No code
+   path deletes or overwrites Bronze (test).
+3. Stage 1 topic planner: `POST /api/v1/topics`. LLM (if `GROQ_API_KEY` set) returns strict JSON
+   (`search_terms`, `source_types`, `candidate_columns`), validated by Pydantic, one retry, then a
+   deterministic keyword fallback. A deterministic matcher maps the plan onto **known connectors only**.
+   Topic text goes in the user message only. One G1 item (never auto-approved); connectors run only after
+   `review.require_approved()`.
+4. Stage 2 connectors in `packages/ingestion` (`test_connection`, `discover_schema`, `extract`): upload
+   (CSV with encoding/delimiter sniffing, XLSX/XLS all sheets, JSON/JSONL, Parquet, PDF, PNG/JPG/TIFF;
+   magic-byte type check, size limit), SQL (PostgreSQL/MySQL, read-only, row limit, query recorded,
+   session-only credentials), **one** open-web connector (World Bank API or Wikipedia/Wikidata), and a
+   polite fetch helper (robots.txt cached, per-host rate limit from `configs/collection.yaml`, generic
+   User-Agent, timeouts, size caps, licence/terms recorded, forbidden sources skipped). Jobs on the existing
+   worker. PII detection sets `pii_flags`. G2 item per run, rule-approved only within limits and with no
+   PII; "drop" = exclude flag, Bronze object stays. Images and scanned PDFs are queued for OCR.
+5. Stage 3 OCR in `packages/ocr`: PaddleOCR primary, Tesseract fallback, both optional imports ("OCR
+   unavailable" if neither). Born-digital PDFs use the text layer, no OCR. Preprocessing steps recorded.
+   Fields ≥ `thresholds.ocr.auto_approve` (0.80) are rule-approved (`rule:ocr_threshold`), the rest go to a
+   G3 item per document. Tesseract + language data added to the backend/worker image; size increase noted.
+6. API + OpenAPI client; Discover, Ingest and OCR workspaces wired to the live API (demo mode kept); OCR
+   viewer with bounding boxes and inline correction.
+7. Tests (fake/public data): unit tests as listed in the Phase 1 brief; integration: Bronze byte-identical
+   on re-ingest (key, ETag, no new object), no collection before G1, rejected G1/G3 changes nothing and is
+   audited, Bronze checksums unchanged after OCR, OCR on a Pillow-generated fake invoice.
+
+Acceptance: topic → G1 → one web connector + own CSV/XLSX + a scanned image → G2 → G3 corrections; all in
+Bronze, unchanged and audited. TASKS.md, CLAUDE.md, PROVENANCE.md updated. Summary to you.
 
 ---
 
@@ -484,7 +512,10 @@ Acceptance: re-running leaves Bronze unchanged. Summary to you.
 
 Q1–Q4 block me. For Q5–Q8 I'll use the default shown if I don't hear back.
 
-1. **Plan and spec are missing.** Please put the plan document and the specification PDF in
+1. ✅ **Resolved 2026-12-08 (plan part):** the plan is in `docs/EDAIP_v2_Project_Plan.md`; gates
+   G1–G10 now follow its §7. Still missing: the specification PDF, for the DQ score formula, the mapping
+   confidence formula and the canonical schema (the plan defines none of these exactly).
+   *Original question:* **Plan and spec are missing.** Please put the plan document and the specification PDF in
    `E:\LR 1\Col_Pro\docs\` (or give me their path). I need them for the G1–G10 definitions,
    the DQ score formula, the mapping confidence formula and the canonical schema. Until then,
    everything above is based on the brief.

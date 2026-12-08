@@ -199,7 +199,7 @@ export const REVIEW_QUEUE: ReviewSample[] = [
   { id: "rv-1052", gate: "G6", title: "Map LEG_CLAIM.POL_NO → LP_POLICY.policy_number", dataset: "Claims v1", rows: 12_384,
     confidence: 0.402, risk: "low", reason: "Right column name, different table.", proposer: "model:edaip_mapping",
     createdAt: "2026-12-08T07:50:02Z" },
-  { id: "rv-1060", gate: "G8", title: "Load Gold policies to the analytics warehouse", dataset: "Policies v2", rows: 61_905,
+  { id: "rv-1060", gate: "G7", title: "Load Gold policies to the analytics warehouse", dataset: "Policies v2", rows: 61_905,
     confidence: null, risk: "high", reason: "Connection test passed 2026-12-08 07:55.", proposer: "user:a.okafor",
     createdAt: "2026-12-08T07:56:40Z" },
 ];
@@ -229,12 +229,12 @@ export const STAGES = [
   { id: "discover", label: "Discover", gate: "G1" },
   { id: "ingest", label: "Ingest", gate: "G2" },
   { id: "ocr", label: "Read scans", gate: "G3" },
-  { id: "quality", label: "Quality", gate: "G4" },
+  { id: "quality", label: "Quality", gate: "G5" },
   { id: "cleaning", label: "Cleaning", gate: "G5" },
   { id: "mapping", label: "Mapping", gate: "G6" },
-  { id: "pipelines", label: "Pipelines", gate: "G7" },
-  { id: "warehouse", label: "Warehouse", gate: "G8" },
-  { id: "reports", label: "Reports", gate: "G9" },
+  { id: "pipelines", label: "Pipelines", gate: "G6" },
+  { id: "warehouse", label: "Warehouse", gate: "G7" },
+  { id: "reports", label: "Reports", gate: "G8–G9" },
   { id: "chat", label: "Chat", gate: "G10" },
 ] as const;
 

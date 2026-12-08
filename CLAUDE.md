@@ -42,9 +42,10 @@ Read first: `docs/INTEGRATION_NOTES.md` (approved Step 0 plan), `docs/TASKS.md` 
 uv run python scripts/init_env.py          # once: writes .env with random credentials
 docker compose up --build -d               # UI :3000, API :8000/docs, MinIO console :9001 (127.0.0.1 only)
 
-uv run ruff check . && uv run ruff format --check . && uv run mypy backend/app scripts
+uv run ruff check . && uv run ruff format --check . && uv run mypy backend/app scripts packages/ingestion/edaip_ingestion packages/ocr/edaip_ocr
 uv run pytest -m "not integration"         # unit
 uv run python scripts/test_integration.py  # integration, against the compose Postgres/Redis (uses .env)
+sh scripts/check_in_docker.sh unit|integration  # same checks in a container, when host Python is blocked
 uv run python scripts/export_openapi.py    # then: cd frontend && npm run gen:api
 uv run python scripts/write_test_report.py # after the integration tests: TEST_REPORT, NEON_SCHEMA_MAP, REPLACED_LITERALS
 
@@ -53,6 +54,12 @@ cd frontend && npm run storybook            # :6006; npm run build-storybook for
 ```
 
 ## Gotchas
+
+- This machine's Windows Application Control can block `.venv\Scripts\python.exe` (os error 4551) and Next's
+  SWC binary. Don't work around the policy: run backend checks with `scripts/check_in_docker.sh`.
+- `bronze_object` and `ocr_field` have DB triggers (migration 0002): Bronze rows can't be deleted or have their
+  identity changed (only `excluded` and preview facts may change); OCR readings can't be overwritten.
+  `test_migrations_match_the_models` fails if a model and the migrations drift.
 
 - Windows: use `127.0.0.1`, not `localhost`, for local services. `localhost` resolves to `::1` first, Docker binds
   IPv4 only, and psycopg's connect wait on Windows never notices the refusal (hangs).
@@ -80,7 +87,8 @@ cd frontend && npm run storybook            # :6006; npm run build-storybook for
 - Olist test data: download with the Kaggle API into `data/external/olist/` (git-ignored, CC BY-NC-SA 4.0);
   tests with marker `kaggle` skip without it. Never fabricate rows in its place.
 - pandas 3 pitfalls found so far: text columns are `str` not `object` dtype; `to_datetime(format='mixed',
-  dayfirst=True)` swaps day/month in ISO dates. Check for both in any copied pandas code.
+  dayfirst=True)` swaps day/month in ISO dates; `astype(str)` keeps missing values as NaN (add `.fillna("")`).
+  Check for these in any copied pandas code.
 
 ## Working agreements
 

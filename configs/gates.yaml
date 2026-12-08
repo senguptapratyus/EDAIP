@@ -1,45 +1,79 @@
-# Human review gates. PROVISIONAL: the plan document that defines G1-G10 was not available
-# when this file was written (see docs/INTEGRATION_NOTES.md). Names and stages follow the brief
-# and must be reconciled with the plan. All gates write to the one review queue and audit log.
+# Human review gates, from the official plan: docs/EDAIP_v2_Project_Plan.md section 7.
+# All gates write to the one review queue and the one append-only audit log.
+#
+# auto_approve:
+#   never  - a person always decides (no rule may approve these)
+#   rule   - a fixed rule may approve when `auto_approved_when` holds; otherwise a person decides
+#   n/a    - nothing is approved here (feedback for an admin to read)
+# A rule-approved item is still written to the queue (status auto_approved) and the audit log,
+# and a reviewer can reopen it.
 
 gates:
   - id: G1
-    name: Source approval
+    name: Source list and licences
     stage: discover
-    description: Accept a discovered or uploaded source, its licence and any personal-data flag.
+    description: Approve or edit the proposed source list, with each source's licence and terms.
+    auto_approve: never
+    needs_person: Always.
   - id: G2
-    name: Ingestion acceptance
+    name: Landed data
     stage: ingestion
-    description: Confirm the raw file read correctly (encoding, delimiter, sheets) before it is used.
+    description: See what landed in Bronze and drop unwanted items from the pipeline.
+    auto_approve: rule
+    auto_approved_when: Counts and checks are within expected limits.
+    needs_person: Unexpected size or type, or personal data detected.
   - id: G3
-    name: OCR corrections
+    name: OCR fields
     stage: ocr
-    description: Check low-confidence fields read from scanned documents.
+    description: Correct fields read from images and scanned PDFs.
+    auto_approve: rule
+    auto_approved_when: Confidence at or above thresholds.ocr.auto_approve (default 0.80).
+    needs_person: Confidence below the threshold.
   - id: G4
-    name: Quality findings
-    stage: quality
-    description: Sign off the assessment settings and the quality issues found.
+    name: Schema and types
+    stage: conversion
+    description: Confirm the detected column names and types.
+    auto_approve: rule
+    auto_approved_when: Exact match with an earlier approved schema.
+    needs_person: New or changed schema.
   - id: G5
     name: Cleaning actions
     stage: cleaning
-    description: Approve or reject each proposed change before a new Silver version is made.
+    description: Set cleaning preferences and approve each risky action before a new Silver version is made.
+    auto_approve: rule
+    auto_approved_when: Low-risk deterministic rules, such as trimming spaces.
+    needs_person: Deleting rows, changing values, merging records.
   - id: G6
-    name: Mapping
+    name: Mappings and pipeline plan
     stage: mapping
-    description: Approve source-to-target column mappings below the auto-approve threshold.
+    description: Approve column mappings and the pipeline plan (YAML config and dry run).
+    auto_approve: rule
+    auto_approved_when: Confidence at or above thresholds.mapping.auto_approve (default 0.90), 1-to-1 mappings only.
+    needs_person: Below the threshold, or any one-to-many or many-to-one mapping.
   - id: G7
-    name: Pipeline and reconciliation
-    stage: pipelines
-    description: Approve a pipeline run after the dry run and row-count reconciliation.
-  - id: G8
     name: Warehouse load
     stage: warehouse
-    description: Approve loading Gold data into the target warehouse after a connection test.
-  - id: G9
-    name: Report publication
+    description: Confirm target, tables, write mode and row counts after a connection test.
+    auto_approve: never
+    needs_person: Always, after a connection test.
+  - id: G8
+    name: Report
     stage: reports
-    description: Approve reports and dashboards after every number is checked against stored queries.
+    description: Review a grounded report before it is shared.
+    auto_approve: rule
+    auto_approved_when: Optional for internal reading.
+    needs_person: When flagged for wider sharing.
+  - id: G9
+    name: Dashboard publishing
+    stage: dashboard
+    description: Explicit approval of what will be published, where, and from which tables.
+    auto_approve: never
+    needs_person: Always.
   - id: G10
-    name: Chat change requests
+    name: Chatbot feedback
     stage: chat
-    description: Data changes requested in chat become proposals here; chat never changes data.
+    description: >-
+      Admin reviews thumbs-down answers. Data-change requests made in chat also land here as
+      proposals; chat never changes data.
+    auto_approve: n/a
+    needs_person: Admin reviews thumbs-down items.
