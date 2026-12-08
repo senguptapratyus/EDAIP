@@ -1,0 +1,54 @@
+# EDAIP v2: uv workspace root (virtual: holds no code itself).
+# Install everything:   uv sync --all-packages
+# Exact versions of every dependency are pinned in uv.lock (commit it; install with --frozen).
+
+[tool.uv.workspace]
+members = ["backend", "packages/data_quality", "packages/mapping"]
+
+[dependency-groups]
+dev = [
+    "pytest==8.4.2",
+    "pytest-cov==7.0.0",
+    "ruff==0.14.0",
+    "mypy==1.18.2",
+    "types-PyYAML==6.0.12.20250915",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+# Code copied from the original projects is kept byte-for-byte where possible so the
+# provenance diff stays readable; it is excluded from formatting and lint (see docs/PROVENANCE.md).
+extend-exclude = [
+    "packages/data_quality/edaip_dq/vendored",
+    "packages/mapping/edaip_mapping/vendored",
+    "frontend",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "B008", "RUF012"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "edaip_dq", "edaip_mapping"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S", "B"]
+"tests/**" = ["S", "B"]
+# Developer scripts run fixed commands (sys.executable -m pytest ...), never user input.
+"scripts/**" = ["S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests", "tests"]
+markers = [
+    "integration: needs PostgreSQL/MinIO/Redis (docker compose up). Skipped when unavailable.",
+    "characterisation: golden-file tests that pin behaviour of code copied from the original projects.",
+]
+addopts = "-ra --import-mode=importlib"
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+plugins = ["pydantic.mypy"]

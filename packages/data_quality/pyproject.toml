@@ -1,0 +1,20 @@
+[project]
+name = "edaip-dq"
+version = "0.1.0"
+description = "Data-quality assessment and cleaning proposals (core copied from DQ_Validator)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "python-dateutil==2.9.0.post0",
+    "openpyxl==3.1.5",
+    "pyyaml==6.0.3",
+    "httpx==0.28.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["edaip_dq"]
