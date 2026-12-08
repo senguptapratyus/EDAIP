@@ -10,6 +10,10 @@ Status: **approved 2026-12-08** with the defaults in section 7, plus one change:
 > sample values are sent to the provider (see Admin → LLM).
 >
 > Where this document says "Ollama" below, read "the configured hosted LLM".
+>
+> **Changes made while building Phase 0** (see `docs/TASKS.md`): the compose file has no Ollama
+> profile; MinIO is built from its source tag (`RELEASE.2025-10-15T17-29-55Z`) because ready-made
+> MinIO images are no longer published on Docker Hub or Quay; the `source` table moves to Phase 1.
 
 Sources read: `E:\LR 1\DQ_Validator` (working tree + git history) and `E:\LR 1\IMAP-clean`.
 Both originals were read only. To check behaviour, both were copied (without `.git`, `.venv`,

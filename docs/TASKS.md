@@ -1,0 +1,34 @@
+# Task list
+
+Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 🔶 done, not fully verified · ⬜ not started.
+
+## Phase 0: skeleton (branch `phase-0`)
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 1 | git, `.gitignore`, `.env.example`, `CLAUDE.md`, `docs/TASKS.md`, `docs/PROVENANCE.md` | 🔶 | PROVENANCE.md arrives with tasks 13–14 |
+| 2 | uv workspace, Python 3.12, pinned deps, ruff, mypy | ✅ | `uv.lock` |
+| 3 | FastAPI app, `/api/v1/health` (DB, MinIO, Redis), settings, JSON logs with redaction | ✅ | |
+| 4 | PostgreSQL + Alembic: `dataset`, `dataset_version`, `review_item`, `audit_event` | ✅ | `source` table moved to Phase 1 task 2, where it is first used |
+| 5 | Review + audit services and API, typed reason for high risk | ✅ | 29 unit + 15 integration tests |
+| 6 | Compose: postgres, minio, redis, backend, worker, frontend; healthchecks | 🔶 | Ollama profile dropped (no local LLM). MinIO built from source |
+| 7 | Frontend shell: tokens, light/dark, Inter, 16 tabs, top bar, Review Center everywhere | ✅ | |
+| 8 | Design-system page `/design-system` | ✅ | **Waiting for approval before more screens** |
+| 9 | OpenAPI → TypeScript client + up-to-date check | ✅ | `scripts/export_openapi.py --check` |
+| 10 | CI: ruff, mypy, pytest, eslint, tsc, vitest, route smoke test | 🔶 | Written; not yet run on GitHub (no remote). Smoke test uses fetch, not Playwright |
+| 11 | Characterisation, DQ: fake fixtures, golden outputs from the original code | ⬜ | |
+| 12 | Characterisation, mapping: golden `score_candidates` output | ⬜ | |
+| 13 | Copy DQ core into `packages/data_quality` with provenance + pandas fix | ⬜ | |
+| 14 | Copy IMAP core into `packages/mapping` with provenance | ⬜ | |
+| 15 | `DQService` / `MappingService` adapters + tests | ⬜ | |
+| 16 | `dq_rules.yaml`, `mapping.yaml` with startup validation | ⬜ | `thresholds.yaml`, `gates.yaml`, `llm.yaml` done |
+
+## Phase 1: ingestion to Bronze
+
+Not started. See `docs/INTEGRATION_NOTES.md` §6.
+
+## Known gaps
+
+- No authentication yet: the reviewer name is typed in the UI and stored in the browser. Planned before any
+  shared deployment.
+- Review gates G1–G10 are provisional (the plan document with the official gate list was not provided).
