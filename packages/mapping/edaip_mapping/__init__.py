@@ -1,17 +1,22 @@
-"""EDAIP mapping package: column-mapping *proposals* scored by IMAP-clean's model.
+"""EDAIP schema mapping v2: scale-free signals, a learned logistic model stored as JSON, and a
+hard confidence ceiling (docs/DQ_IMAP_PLAN.md section 2)."""
 
-The core logic and the model are copied from IMAP-clean (see docs/PROVENANCE.md).
-"""
-
-from .api import Candidate, MappingProposal, MappingSettings, proposals, read_tables, score
-from .model_store import ModelIntegrityError, load_model
+from .api import read_tables
+from .confidence import CeilingError, finalise
+from .model import LogisticModel
+from .prior import load_prior
+from .scoring import Candidate, MappingProposal, MappingSettings, proposals, score
+from .signals import FEATURES
 
 __all__ = [
+    "FEATURES",
     "Candidate",
+    "CeilingError",
+    "LogisticModel",
     "MappingProposal",
     "MappingSettings",
-    "ModelIntegrityError",
-    "load_model",
+    "finalise",
+    "load_prior",
     "proposals",
     "read_tables",
     "score",

@@ -108,7 +108,7 @@ models, and the broken `docker-compose.yml`/`dockerfile`.
 | `mapping_service.py` | `load_active_model()` and the `ModelRegistry` import removed; replaced by `model_store.py` (new code) | the registry stores Windows paths (`models\x.pkl`) relative to the working directory, which break on Linux; the pickle was loaded without any integrity check |
 | `csv_typing.py` | `infer_pg_type`, `read_csv_as_text`, `_coerce`, `frames_from_csv_text` and their regexes copied out of `neon_dataset.py`, bodies unchanged | the original module imports psycopg2, calls `load_dotenv()` and imports the Neon client at import time |
 | `features.py` | comment only, at the `dtype == "object"` check | **kept on purpose:** under pandas 3 this branch never runs, so two string features are always 0. The model was trained that way; changing it would change every score |
-| `model_store.py` (new) | reads the original registry, resolves the active file next to it with `PureWindowsPath(...).name`, checks SHA-256 against `models/SHA256SUMS`, then unpickles | a replaced pickle can run arbitrary code |
+| `model_store.py` (new, retired in phase 2) | reads the original registry, resolves the active file next to it with `PureWindowsPath(...).name`, checks SHA-256 against `models/SHA256SUMS`, then unpickles | a replaced pickle can run arbitrary code |
 
 ### How equivalence is proven
 
@@ -135,13 +135,29 @@ reads only its file name, so it resolves the same way on both systems.
   the model separates them poorly; their confidence comes mostly from name similarity.
 - Header-only tables are scored on names only and capped at 0.6 by design.
 
+### Retired in phase 2 (2026-12-08): the v1 scorer, its model and its goldens
+
+Approved with docs/DQ_IMAP_PLAN.md (section 7). The v1 score was a fixed blend
+`0.6 x model + 0.25 x name + 0.15 x table`, capped at 0.6 without data, from a pickled scikit-learn
+model; the brief requires weights to be learned and confidence to be calibrated and capped below 1.
+Mapping v2 (`profile.py`, `signals.py`, `model.py`, `scoring.py`, `confidence.py`, `prior.py`; new
+EDAIP code, nothing copied) replaces it. Removed from this repository:
+
+| Removed | Was | Replaced by |
+|---|---|---|
+| `vendored/mapping_service.py`, `features.py`, `profiler.py`, `io_utils.py`, `text_sim.py` | v1 candidate scoring and its 13 scale-dependent features | 17 scale-free signals (`signals.py`), learned weights |
+| `models/schema_mapper_20261204_061735.pkl`, `model_registry.json`, `SHA256SUMS`, `model_store.py` | pickled VotingClassifier and its loader | `models/prior_v0.json` (logistic regression as JSON, trained on synthetic data by `scripts/train_mapping_prior.py`) |
+| weights 0.6/0.25/0.15, `name_only_cap` 0.6, `top_k` 10 (`configs/mapping.yaml`) | hand-set blend | learned coefficients; ceiling `mapping.confidence_ceiling` 0.97 |
+| pins scikit-learn 1.9.1, scipy 1.18.1 | needed to unpickle the model | nothing (no pickle) |
+| goldens `test_scores_match_the_original`, `test_bundled_model_is_the_original_active_model`, `test_scoring_is_deterministic_and_leaves_inputs_alone`, `test_tampered_model_is_refused` | pinned v1 behaviour | `tests/mapping/test_model_v2.py`, `test_confidence_ceiling.py` |
+
+Kept: `vendored/csv_typing.py` (CSV read as text, PostgreSQL type inference) and its golden
+(`test_ddl_types_match`). The golden JSON file still holds the original 230 candidates for the record,
+and `make_golden.py` still documents how they were recorded. The originals in `E:\LR 1\IMAP-clean`
+are untouched.
+
 ### Vendored file hashes (after changes)
 
 | File | SHA-256 |
 |---|---|
 | `vendored/csv_typing.py` | `47aac5b59316808e06d3d362e823b4dc49abdcc35c776ac861aa91d91882b360` |
-| `vendored/features.py` | `1e57ad3faafea40acc0e82416864c911583198dd57d729c251d9e5cf3246aeec` |
-| `vendored/io_utils.py` | `acc581131ffd66e7ff56ed0d3851adf4eb3cda618aebff7464d1107ff63af5f2` |
-| `vendored/mapping_service.py` | `76cebe627208418a5d6760704168ea6a0aba17cbae1f15232b000985c0402f6d` |
-| `vendored/profiler.py` | `add61c3e03505627acfc6b9d996d724bca234b13de259cd737782cd52192919a` |
-| `vendored/text_sim.py` | `9bcc475846d501d31d86882467c1a81c29bd34c42530ae252f5187dd67fc1279` |

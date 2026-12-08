@@ -1,15 +1,12 @@
 [project]
 name = "edaip-mapping"
 version = "0.1.0"
-description = "Schema mapping proposals (core copied from IMAP-clean / IntelliMap)"
+description = "Schema mapping proposals: learned, calibrated, capped confidence (CSV typing from IMAP-clean)"
 requires-python = ">=3.12,<3.13"
-# The bundled model was pickled with exactly these versions; changing them requires retraining
-# or re-validating the golden tests in tests/characterisation/mapping.
+# The model is plain JSON (no pickle), so no library is pinned for model compatibility any more.
 dependencies = [
     "numpy==2.5.5",
     "pandas==3.1.2",
-    "scikit-learn==1.9.1",
-    "scipy==1.18.1",
 ]
 
 [build-system]

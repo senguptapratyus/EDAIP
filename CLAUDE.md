@@ -68,8 +68,9 @@ cd frontend && npm run storybook            # :6006; npm run build-storybook for
 - Copied code (`packages/*/vendored`) is changed only with an `# EDAIP:` comment and a line in
   `docs/PROVENANCE.md`. `tests/characterisation` compares it with golden outputs recorded from the
   original code; a failing golden test means behaviour changed. Explain it, don't regenerate it away.
-- `edaip-mapping` pins numpy/pandas/scikit-learn/scipy to the versions the bundled model was pickled
-  with. Upgrading any of them needs the mapping goldens to stay green (or a retrained model).
+- Mapping v2 is a logistic regression stored as JSON (`edaip_mapping/models/prior_v0.json`), rebuilt by
+  `uv run python scripts/train_mapping_prior.py`. Every confidence goes through `confidence.finalise`
+  (ceiling 0.97, never 1.0). No pickles.
 - pandas 3 pitfalls found so far: text columns are `str` not `object` dtype; `to_datetime(format='mixed',
   dayfirst=True)` swaps day/month in ISO dates. Check for both in any copied pandas code.
 
