@@ -1,0 +1,108 @@
+{
+  "changes_csv": "source_row,column,original_value,proposed_value,rule\n0,amount,\"1,234.50\",1234.5,Convert numbers stored as text\n0,is_member,yes,True,Standardise yes/no values\n0,phone,+44 20 7946 0001,+442079460001,Standardise phone numbers\n0,signup_date,2024-01-15,2024-01-15 00:00:00,Standardise dates\n0,website,www.example.com,https://www.example.com,Standardise web addresses\n1,amount,$99,99,Convert numbers stored as text\n1,email,BOB.STONE@EXAMPLE.COM,bob.stone@example.com,Standardise email addresses\n1,is_member,no,False,Standardise yes/no values\n1,name,  bob   stone ,bob stone,Trim and collapse whitespace\n1,phone,(020) 7946-0002,02079460002,Standardise phone numbers\n1,signup_date,15/01/2024,2024-01-15 00:00:00,Standardise dates\n1,status,Active,active,Unify category spelling\n1,website,https://Example.org/,https://example.org,Standardise web addresses\n2,amount,(45),-45,Convert numbers stored as text\n2,email,mailto:carla@example.net,carla@example.net,Standardise email addresses\n2,is_member,Y,True,Standardise yes/no values\n2,name,\"\"\"Carla Diaz\"\"\",Carla Diaz,Strip wrapping quotes\n2,phone,020 7946 0003,02079460003,Standardise phone numbers\n2,signup_date,2024/02/01,2024-02-01 00:00:00,Standardise dates\n2,status,ACTIVE ,active,Trim and collapse whitespace → Unify category spelling\n2,website,HTTP://EXAMPLE.NET/path,http://example.net/path,Standardise web addresses\n3,amount,12%,12,Convert numbers stored as text\n3,is_member,N,False,Standardise yes/no values\n3,name,Dan ‘Danny’ Oster,Dan 'Danny' Oster,Normalise special characters\n3,phone,+1-202-555-0104,+12025550104,Standardise phone numbers\n3,signup_date,03.02.2024,2024-02-03 00:00:00,Standardise dates\n3,website,www.example.co.uk/,https://www.example.co.uk,Standardise web addresses\n4,email,eve adams@example.com,eveadams@example.com,Standardise email addresses\n4,is_member,yes,True,Standardise yes/no values\n4,name,Eve​ Adams,Eve Adams,Remove invisible characters\n4,phone,202-555-0105,2025550105,Standardise phone numbers\n5,is_member,no,False,Standardise yes/no values\n5,phone,555-0106,5550106,Standardise phone numbers\n5,status,Inactive,inactive,Unify category spelling\n6,amount,7.50,7.5,Convert numbers stored as text\n6,is_member,y,True,Standardise yes/no values\n6,name,Gina Rossi – Ltd,Gina Rossi - Ltd,Normalise special characters\n6,phone,+44 20 7946 0007,+442079460007,Standardise phone numbers\n6,signup_date,2024-03-05 14:30,2024-03-05 14:30:00,Standardise dates\n7,is_member,n,False,Standardise yes/no values\n7,name,-,,Standardise missing values\n7,phone,unknown,,Standardise missing values\n7,status,PENDING,pending,Unify category spelling\n8,amount,18.00,18,Convert numbers stored as text\n8,is_member,yes,True,Standardise yes/no values\n8,phone,+44 20 7946 0009,+442079460009,Standardise phone numbers\n8,signup_date,2024-03-09,2024-03-09 00:00:00,Standardise dates\n9,amount,10.00,10,Convert numbers stored as text\n9,is_member,no,False,Standardise yes/no values\n9,phone,+44 20 7946 1010,+442079461010,Standardise phone numbers\n9,signup_date,2024-01-01,2024-01-01 00:00:00,Standardise dates\n10,is_member,yes,True,Standardise yes/no values\n10,phone,+44 20 7946 1011,+442079461011,Standardise phone numbers\n10,signup_date,2024-06-08,2024-06-08 00:00:00,Standardise dates\n11,is_member,yes,True,Standardise yes/no values\n11,phone,+44 20 7946 1012,+442079461012,Standardise phone numbers\n11,signup_date,2024-11-15,2024-11-15 00:00:00,Standardise dates\n12,is_member,no,False,Standardise yes/no values\n12,phone,+44 20 7946 1013,+442079461013,Standardise phone numbers\n12,signup_date,2024-04-22,2024-04-22 00:00:00,Standardise dates\n13,is_member,yes,True,Standardise yes/no values\n13,phone,+44 20 7946 1014,+442079461014,Standardise phone numbers\n13,signup_date,2024-09-01,2024-09-01 00:00:00,Standardise dates\n14,is_member,yes,True,Standardise yes/no values\n14,phone,+44 20 7946 1015,+442079461015,Standardise phone numbers\n14,signup_date,2024-02-08,2024-02-08 00:00:00,Standardise dates\n15,is_member,no,False,Standardise yes/no values\n15,phone,+44 20 7946 1016,+442079461016,Standardise phone numbers\n15,signup_date,2024-07-15,2024-07-15 00:00:00,Standardise dates\n16,is_member,yes,True,Standardise yes/no values\n16,phone,+44 20 7946 1017,+442079461017,Standardise phone numbers\n16,signup_date,2024-12-22,2024-12-22 00:00:00,Standardise dates\n17,is_member,yes,True,Standardise yes/no values\n17,phone,+44 20 7946 1018,+442079461018,Standardise phone numbers\n17,signup_date,2024-05-01,2024-05-01 00:00:00,Standardise dates\n18,is_member,no,False,Standardise yes/no values\n18,phone,+44 20 7946 1019,+442079461019,Standardise phone numbers\n18,signup_date,2024-10-08,2024-10-08 00:00:00,Standardise dates\n19,amount,380.30,380.3,Convert numbers stored as text\n19,is_member,yes,True,Standardise yes/no values\n19,phone,+44 20 7946 1020,+442079461020,Standardise phone numbers\n19,signup_date,2024-03-15,2024-03-15 00:00:00,Standardise dates\n21,is_member,yes,True,Standardise yes/no values\n21,phone,+44 20 7946 1021,+442079461021,Standardise phone numbers\n21,signup_date,2024-08-22,2024-08-22 00:00:00,Standardise dates\n22,is_member,no,False,Standardise yes/no values\n22,phone,+44 20 7946 1022,+442079461022,Standardise phone numbers\n22,signup_date,2024-01-01,2024-01-01 00:00:00,Standardise dates\n23,is_member,yes,True,Standardise yes/no values\n23,phone,+44 20 7946 1023,+442079461023,Standardise phone numbers\n23,signup_date,2024-06-08,2024-06-08 00:00:00,Standardise dates\n24,is_member,yes,True,Standardise yes/no values\n24,phone,+44 20 7946 1024,+442079461024,Standardise phone numbers\n24,signup_date,2024-11-15,2024-11-15 00:00:00,Standardise dates\n25,is_member,no,False,Standardise yes/no values\n25,phone,+44 20 7946 1025,+442079461025,Standardise phone numbers\n25,signup_date,2024-04-22,2024-04-22 00:00:00,Standardise dates\n26,is_member,yes,True,Standardise yes/no values\n26,phone,+44 20 7946 1026,+442079461026,Standardise phone numbers\n26,signup_date,2024-09-01,2024-09-01 00:00:00,Standardise dates\n27,is_member,yes,True,Standardise yes/no values\n27,phone,+44 20 7946 1027,+442079461027,Standardise phone numbers\n27,signup_date,2024-02-08,2024-02-08 00:00:00,Standardise dates\n28,is_member,no,False,Standardise yes/no values\n28,phone,+44 20 7946 1028,+442079461028,Standardise phone numbers\n28,signup_date,2024-07-15,2024-07-15 00:00:00,Standardise dates\n29,is_member,yes,True,Standardise yes/no values\n29,phone,+44 20 7946 1029,+442079461029,Standardise phone numbers\n29,signup_date,2024-12-22,2024-12-22 00:00:00,Standardise dates\n30,amount,250.60,250.6,Convert numbers stored as text\n30,is_member,yes,True,Standardise yes/no values\n30,phone,+44 20 7946 1030,+442079461030,Standardise phone numbers\n30,signup_date,2024-05-01,2024-05-01 00:00:00,Standardise dates\n31,is_member,no,False,Standardise yes/no values\n31,phone,+44 20 7946 1031,+442079461031,Standardise phone numbers\n31,signup_date,2024-10-08,2024-10-08 00:00:00,Standardise dates\n32,is_member,yes,True,Standardise yes/no values\n32,phone,+44 20 7946 1032,+442079461032,Standardise phone numbers\n32,signup_date,2024-03-15,2024-03-15 00:00:00,Standardise dates\n33,is_member,yes,True,Standardise yes/no values\n33,phone,+44 20 7946 1033,+442079461033,Standardise phone numbers\n33,signup_date,2024-08-22,2024-08-22 00:00:00,Standardise dates\n34,is_member,no,False,Standardise yes/no values\n34,phone,+44 20 7946 1034,+442079461034,Standardise phone numbers\n34,signup_date,2024-01-01,2024-01-01 00:00:00,Standardise dates\n35,is_member,yes,True,Standardise yes/no values\n35,phone,+44 20 7946 1035,+442079461035,Standardise phone numbers\n35,signup_date,2024-06-08,2024-06-08 00:00:00,Standardise dates\n36,is_member,yes,True,Standardise yes/no values\n36,phone,+44 20 7946 1036,+442079461036,Standardise phone numbers\n36,signup_date,2024-11-15,2024-11-15 00:00:00,Standardise dates\n37,is_member,no,False,Standardise yes/no values\n37,phone,+44 20 7946 1037,+442079461037,Standardise phone numbers\n37,signup_date,2024-04-22,2024-04-22 00:00:00,Standardise dates\n38,is_member,yes,True,Standardise yes/no values\n38,phone,+44 20 7946 1038,+442079461038,Standardise phone numbers\n38,signup_date,2024-09-01,2024-09-01 00:00:00,Standardise dates\n39,is_member,yes,True,Standardise yes/no values\n39,phone,+44 20 7946 1039,+442079461039,Standardise phone numbers\n39,signup_date,2024-02-08,2024-02-08 00:00:00,Standardise dates\n40,amount,120.90,120.9,Convert numbers stored as text\n40,is_member,no,False,Standardise yes/no values\n40,phone,+44 20 7946 1040,+442079461040,Standardise phone numbers\n40,signup_date,2024-07-15,2024-07-15 00:00:00,Standardise dates\n41,is_member,yes,True,Standardise yes/no values\n41,phone,+44 20 7946 1041,+442079461041,Standardise phone numbers\n41,signup_date,2024-12-22,2024-12-22 00:00:00,Standardise dates\n42,is_member,yes,True,Standardise yes/no values\n42,phone,+44 20 7946 1042,+442079461042,Standardise phone numbers\n42,signup_date,2024-05-01,2024-05-01 00:00:00,Standardise dates\n43,is_member,no,False,Standardise yes/no values\n43,phone,+44 20 7946 1013,+442079461013,Standardise phone numbers\n43,signup_date,2024-04-22,2024-04-22 00:00:00,Standardise dates\n44,is_member,yes,True,Standardise yes/no values\n44,phone,+44 20 7946 1014,+442079461014,Standardise phone numbers\n44,signup_date,2024-09-01,2024-09-01 00:00:00,Standardise dates\n",
+  "cleaned_csv": "customer_id,name,email,phone,signup_date,amount,status,is_member,website,postcode,account_code\n1001,Alice Martin,alice.martin@example.com,+442079460001,2024-01-15 00:00:00,1234.5,active,True,https://www.example.com,01234,AC-001\n1002,bob stone,bob.stone@example.com,02079460002,2024-01-15 00:00:00,99,active,False,https://example.org,02345,AC-002\n1003,Carla Diaz,carla@example.net,02079460003,2024-02-01 00:00:00,-45,active,True,http://example.net/path,03456,AC-003\n1004,Dan 'Danny' Oster,dan@example,+12025550104,2024-02-03 00:00:00,12,inactive,False,https://www.example.co.uk,04567,004\n1005,Eve Adams,eveadams@example.com,2025550105,not a date,,inactive,True,https://example.com,05678,AC-005\n1006,Frank Li,frank.li@example.com,5550106,2024-02-30,abc,inactive,False,https://example.com/a,06789,AC-006\n1007,Gina Rossi - Ltd,,+442079460007,2024-03-05 14:30:00,7.5,pending,True,https://example.org/b,07890,AC-007\n1008,,henry@example.org,,,,pending,False,,08901,\n1007,Ivy Chen,ivy.chen@example.com,+442079460009,2024-03-09 00:00:00,18,active,True,https://example.net/c,09012,AC-009\n1010,Jo Hart,jo.hart@example.com,+442079461010,2024-01-01 00:00:00,10,active,False,https://example.com/p/0,00000,AC-1010\n1011,Kim Khan,kim.khan@example.com,+442079461011,2024-06-08 00:00:00,47.13,active,True,https://example.com/p/1,00811,AC-1011\n1012,Lee Novak,lee.novak@example.com,+442079461012,2024-11-15 00:00:00,84.26,inactive,True,https://example.com/p/2,01622,AC-1012\n1013,Max Quinn,max.quinn@example.com,+442079461013,2024-04-22 00:00:00,121.39,pending,False,https://example.com/p/3,02433,AC-1013\n1014,Nia Jones,nia.jones@example.com,+442079461014,2024-09-01 00:00:00,158.52,active,True,https://example.com/p/4,03244,AC-1014\n1015,Oli Moss,oli.moss@example.com,+442079461015,2024-02-08 00:00:00,195.65,active,True,https://example.com/p/5,04055,AC-1015\n1016,Pat Price,pat.price@example.com,+442079461016,2024-07-15 00:00:00,232.78,inactive,False,https://example.com/p/6,04866,AC-1016\n1017,Quin Iqbal,quin.iqbal@example.com,+442079461017,2024-12-22 00:00:00,269.91,pending,True,https://example.com/p/7,05677,AC-1017\n1018,Ravi Lopez,ravi.lopez@example.com,+442079461018,2024-05-01 00:00:00,306.04,active,True,https://example.com/p/8,06488,AC-1018\n1019,Sam Okafor,sam.okafor@example.com,+442079461019,2024-10-08 00:00:00,343.17,active,False,https://example.com/p/9,07299,AC-1019\n1020,Tara Hart,tara.hart@example.com,+442079461020,2024-03-15 00:00:00,380.3,inactive,True,https://example.com/p/10,08110,AC-1020\n1021,Uma Khan,uma.khan@example.com,+442079461021,2024-08-22 00:00:00,417.43,pending,True,https://example.com/p/11,08921,AC-1021\n1022,Vic Novak,vic.novak@example.com,+442079461022,2024-01-01 00:00:00,454.56,active,False,https://example.com/p/12,09732,AC-1022\n1023,Jo Quinn,jo.quinn@example.com,+442079461023,2024-06-08 00:00:00,491.69,active,True,https://example.com/p/13,10543,AC-1023\n1024,Kim Jones,kim.jones@example.com,+442079461024,2024-11-15 00:00:00,28.82,inactive,True,https://example.com/p/14,11354,AC-1024\n1025,Lee Moss,lee.moss@example.com,+442079461025,2024-04-22 00:00:00,65.95,pending,False,https://example.com/p/15,12165,AC-1025\n1026,Max Price,max.price@example.com,+442079461026,2024-09-01 00:00:00,102.08,active,True,https://example.com/p/16,12976,AC-1026\n1027,Nia Iqbal,nia.iqbal@example.com,+442079461027,2024-02-08 00:00:00,139.21,active,True,https://example.com/p/17,13787,AC-1027\n1028,Oli Lopez,oli.lopez@example.com,+442079461028,2024-07-15 00:00:00,176.34,inactive,False,https://example.com/p/18,14598,AC-1028\n1029,Pat Okafor,pat.okafor@example.com,+442079461029,2024-12-22 00:00:00,213.47,pending,True,https://example.com/p/19,15409,AC-1029\n1030,Quin Hart,quin.hart@example.com,+442079461030,2024-05-01 00:00:00,250.6,active,True,https://example.com/p/20,16220,AC-1030\n1031,Ravi Khan,ravi.khan@example.com,+442079461031,2024-10-08 00:00:00,287.73,active,False,https://example.com/p/21,17031,AC-1031\n1032,Sam Novak,sam.novak@example.com,+442079461032,2024-03-15 00:00:00,324.86,inactive,True,https://example.com/p/22,17842,AC-1032\n1033,Tara Quinn,tara.quinn@example.com,+442079461033,2024-08-22 00:00:00,361.99,pending,True,https://example.com/p/23,18653,AC-1033\n1034,Uma Jones,uma.jones@example.com,+442079461034,2024-01-01 00:00:00,398.12,active,False,https://example.com/p/24,19464,AC-1034\n1035,Vic Moss,vic.moss@example.com,+442079461035,2024-06-08 00:00:00,435.25,active,True,https://example.com/p/25,20275,AC-1035\n1036,Jo Price,jo.price@example.com,+442079461036,2024-11-15 00:00:00,472.38,inactive,True,https://example.com/p/26,21086,AC-1036\n1037,Kim Iqbal,kim.iqbal@example.com,+442079461037,2024-04-22 00:00:00,509.51,pending,False,https://example.com/p/27,21897,AC-1037\n1038,Lee Lopez,lee.lopez@example.com,+442079461038,2024-09-01 00:00:00,46.64,active,True,https://example.com/p/28,22708,AC-1038\n1039,Max Okafor,max.okafor@example.com,+442079461039,2024-02-08 00:00:00,83.77,active,True,https://example.com/p/29,23519,AC-1039\n1040,Nia Hart,nia.hart@example.com,+442079461040,2024-07-15 00:00:00,120.9,inactive,False,https://example.com/p/30,24330,AC-1040\n1041,Oli Khan,oli.khan@example.com,+442079461041,2024-12-22 00:00:00,157.03,pending,True,https://example.com/p/31,25141,AC-1041\n1042,Pat Novak,pat.novak@example.com,+442079461042,2024-05-01 00:00:00,194.16,active,True,https://example.com/p/32,25952,AC-1042\n",
+  "dropped_csv": "source_row,reason\n20,empty row\n43,duplicate (keep-first)\n44,duplicate (keep-first)\n",
+  "summary": {
+    "cells_changed": 156,
+    "dedup_method": "keep-first",
+    "default_rule_changes": [
+      {
+        "column": "name",
+        "rule": "Remove invisible characters",
+        "rule_id": "remove_invisible_characters",
+        "values_changed": 1
+      },
+      {
+        "column": "name",
+        "rule": "Normalise special characters",
+        "rule_id": "normalize_unicode",
+        "values_changed": 2
+      },
+      {
+        "column": "name",
+        "rule": "Trim and collapse whitespace",
+        "rule_id": "trim_whitespace",
+        "values_changed": 1
+      },
+      {
+        "column": "status",
+        "rule": "Trim and collapse whitespace",
+        "rule_id": "trim_whitespace",
+        "values_changed": 1
+      },
+      {
+        "column": "name",
+        "rule": "Strip wrapping quotes",
+        "rule_id": "strip_wrapping_quotes",
+        "values_changed": 1
+      },
+      {
+        "column": "name",
+        "rule": "Standardise missing values",
+        "rule_id": "standardize_missing_values",
+        "values_changed": 1
+      },
+      {
+        "column": "phone",
+        "rule": "Standardise missing values",
+        "rule_id": "standardize_missing_values",
+        "values_changed": 1
+      },
+      {
+        "column": "(all columns)",
+        "rule": "Drop empty rows",
+        "rule_id": "drop_empty_rows",
+        "values_changed": 1
+      },
+      {
+        "column": "is_member",
+        "rule": "Standardise yes/no values",
+        "rule_id": "standardize_booleans",
+        "values_changed": 44
+      },
+      {
+        "column": "email",
+        "rule": "Standardise email addresses",
+        "rule_id": "standardize_emails",
+        "values_changed": 3
+      },
+      {
+        "column": "phone",
+        "rule": "Standardise phone numbers",
+        "rule_id": "standardize_phones",
+        "values_changed": 43
+      },
+      {
+        "column": "website",
+        "rule": "Standardise web addresses",
+        "rule_id": "standardize_urls",
+        "values_changed": 4
+      },
+      {
+        "column": "amount",
+        "rule": "Convert numbers stored as text",
+        "rule_id": "convert_numeric_text",
+        "values_changed": 10
+      },
+      {
+        "column": "signup_date",
+        "rule": "Standardise dates",
+        "rule_id": "standardize_dates",
+        "values_changed": 41
+      },
+      {
+        "column": "status",
+        "rule": "Unify category spelling",
+        "rule_id": "unify_category_spelling",
+        "values_changed": 4
+      }
+    ],
+    "duplicates_removed": 2,
+    "mode": "default",
+    "preview": true,
+    "rows_after": 42,
+    "rows_before": 45,
+    "rows_dropped": 3,
+    "rules": []
+  }
+}

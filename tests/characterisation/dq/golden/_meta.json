@@ -1,0 +1,13 @@
+{
+  "generated_by": "tests/characterisation/dq/make_golden.py",
+  "llm": "disabled",
+  "numpy": "2.2.6",
+  "pandas": "2.2.3",
+  "python": "3.12.9",
+  "python_dateutil": "2.9.0.post0",
+  "source_sha256": {
+    "assessment_first_pipeline.py": "64d25ade3ee995f1d58ee00d552943600241d5bc4e42555376eb4aee5cd09c99",
+    "llm/llm_client.py": "087e2293ce622b3ea11336d9f554b822b6028cbd7f03abd8dc24be5b8ebb994b",
+    "rules_engine/default_cleaning.py": "4c533c199b5ce29c7398f349cc8433f2c7dc7128553c780ca02cff18449a9099"
+  }
+}

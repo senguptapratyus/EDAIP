@@ -25,6 +25,10 @@ extend-exclude = [
     "frontend",
 ]
 
+[tool.ruff.format]
+# Keeps the unicode escapes that make the deliberately messy fixture characters visible.
+exclude = ["tests/fixtures/dq/make_fixtures.py"]
+
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
 ignore = ["S101", "B008", "RUF012"]

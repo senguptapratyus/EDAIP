@@ -1,0 +1,9 @@
+{
+  "name": "convert to title case",
+  "status": "make upper case",
+  "amount": "round to 2 decimals",
+  "signup_date": "format as dd/mm/yyyy",
+  "phone": "digits only",
+  "loyalty_tier": "trim spaces",
+  "website": "do something sensible"
+}

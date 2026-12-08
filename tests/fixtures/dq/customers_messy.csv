@@ -1,0 +1,46 @@
+customer_id,name,email,phone,signup_date,amount,status,is_member,website,postcode,account_code
+1001,Alice Martin,alice.martin@example.com,+44 20 7946 0001,2024-01-15,"1,234.50",active,yes,www.example.com,01234,AC-001
+1002,  bob   stone ,BOB.STONE@EXAMPLE.COM,(020) 7946-0002,15/01/2024,$99,Active,no,https://Example.org/,02345,AC-002
+1003,"""Carla Diaz""",mailto:carla@example.net,020 7946 0003,2024/02/01,(45),ACTIVE ,Y,HTTP://EXAMPLE.NET/path,03456,AC-003
+1004,Dan ‘Danny’ Oster,dan@example,+1-202-555-0104,03.02.2024,12%,inactive,N,www.example.co.uk/,04567,004
+1005,Eve​ Adams,eve adams@example.com,202-555-0105,not a date,N/A,inactive,yes,https://example.com,05678,AC-005
+1006,Frank Li,frank.li@example.com,555-0106,2024-02-30,abc,Inactive,no,https://example.com/a,06789,AC-006
+1007,Gina Rossi – Ltd,null,+44 20 7946 0007,2024-03-05 14:30,7.50,pending,y,https://example.org/b,07890,AC-007
+1008,-,henry@example.org,unknown,,,PENDING,n,,08901,
+1007,Ivy Chen,ivy.chen@example.com,+44 20 7946 0009,2024-03-09,18.00,active,yes,https://example.net/c,09012,AC-009
+1010,Jo Hart,jo.hart@example.com,+44 20 7946 1010,2024-01-01,10.00,active,no,https://example.com/p/0,00000,AC-1010
+1011,Kim Khan,kim.khan@example.com,+44 20 7946 1011,2024-06-08,47.13,active,yes,https://example.com/p/1,00811,AC-1011
+1012,Lee Novak,lee.novak@example.com,+44 20 7946 1012,2024-11-15,84.26,inactive,yes,https://example.com/p/2,01622,AC-1012
+1013,Max Quinn,max.quinn@example.com,+44 20 7946 1013,2024-04-22,121.39,pending,no,https://example.com/p/3,02433,AC-1013
+1014,Nia Jones,nia.jones@example.com,+44 20 7946 1014,2024-09-01,158.52,active,yes,https://example.com/p/4,03244,AC-1014
+1015,Oli Moss,oli.moss@example.com,+44 20 7946 1015,2024-02-08,195.65,active,yes,https://example.com/p/5,04055,AC-1015
+1016,Pat Price,pat.price@example.com,+44 20 7946 1016,2024-07-15,232.78,inactive,no,https://example.com/p/6,04866,AC-1016
+1017,Quin Iqbal,quin.iqbal@example.com,+44 20 7946 1017,2024-12-22,269.91,pending,yes,https://example.com/p/7,05677,AC-1017
+1018,Ravi Lopez,ravi.lopez@example.com,+44 20 7946 1018,2024-05-01,306.04,active,yes,https://example.com/p/8,06488,AC-1018
+1019,Sam Okafor,sam.okafor@example.com,+44 20 7946 1019,2024-10-08,343.17,active,no,https://example.com/p/9,07299,AC-1019
+1020,Tara Hart,tara.hart@example.com,+44 20 7946 1020,2024-03-15,380.30,inactive,yes,https://example.com/p/10,08110,AC-1020
+,,,,,,,,,,
+1021,Uma Khan,uma.khan@example.com,+44 20 7946 1021,2024-08-22,417.43,pending,yes,https://example.com/p/11,08921,AC-1021
+1022,Vic Novak,vic.novak@example.com,+44 20 7946 1022,2024-01-01,454.56,active,no,https://example.com/p/12,09732,AC-1022
+1023,Jo Quinn,jo.quinn@example.com,+44 20 7946 1023,2024-06-08,491.69,active,yes,https://example.com/p/13,10543,AC-1023
+1024,Kim Jones,kim.jones@example.com,+44 20 7946 1024,2024-11-15,28.82,inactive,yes,https://example.com/p/14,11354,AC-1024
+1025,Lee Moss,lee.moss@example.com,+44 20 7946 1025,2024-04-22,65.95,pending,no,https://example.com/p/15,12165,AC-1025
+1026,Max Price,max.price@example.com,+44 20 7946 1026,2024-09-01,102.08,active,yes,https://example.com/p/16,12976,AC-1026
+1027,Nia Iqbal,nia.iqbal@example.com,+44 20 7946 1027,2024-02-08,139.21,active,yes,https://example.com/p/17,13787,AC-1027
+1028,Oli Lopez,oli.lopez@example.com,+44 20 7946 1028,2024-07-15,176.34,inactive,no,https://example.com/p/18,14598,AC-1028
+1029,Pat Okafor,pat.okafor@example.com,+44 20 7946 1029,2024-12-22,213.47,pending,yes,https://example.com/p/19,15409,AC-1029
+1030,Quin Hart,quin.hart@example.com,+44 20 7946 1030,2024-05-01,250.60,active,yes,https://example.com/p/20,16220,AC-1030
+1031,Ravi Khan,ravi.khan@example.com,+44 20 7946 1031,2024-10-08,287.73,active,no,https://example.com/p/21,17031,AC-1031
+1032,Sam Novak,sam.novak@example.com,+44 20 7946 1032,2024-03-15,324.86,inactive,yes,https://example.com/p/22,17842,AC-1032
+1033,Tara Quinn,tara.quinn@example.com,+44 20 7946 1033,2024-08-22,361.99,pending,yes,https://example.com/p/23,18653,AC-1033
+1034,Uma Jones,uma.jones@example.com,+44 20 7946 1034,2024-01-01,398.12,active,no,https://example.com/p/24,19464,AC-1034
+1035,Vic Moss,vic.moss@example.com,+44 20 7946 1035,2024-06-08,435.25,active,yes,https://example.com/p/25,20275,AC-1035
+1036,Jo Price,jo.price@example.com,+44 20 7946 1036,2024-11-15,472.38,inactive,yes,https://example.com/p/26,21086,AC-1036
+1037,Kim Iqbal,kim.iqbal@example.com,+44 20 7946 1037,2024-04-22,509.51,pending,no,https://example.com/p/27,21897,AC-1037
+1038,Lee Lopez,lee.lopez@example.com,+44 20 7946 1038,2024-09-01,46.64,active,yes,https://example.com/p/28,22708,AC-1038
+1039,Max Okafor,max.okafor@example.com,+44 20 7946 1039,2024-02-08,83.77,active,yes,https://example.com/p/29,23519,AC-1039
+1040,Nia Hart,nia.hart@example.com,+44 20 7946 1040,2024-07-15,120.90,inactive,no,https://example.com/p/30,24330,AC-1040
+1041,Oli Khan,oli.khan@example.com,+44 20 7946 1041,2024-12-22,157.03,pending,yes,https://example.com/p/31,25141,AC-1041
+1042,Pat Novak,pat.novak@example.com,+44 20 7946 1042,2024-05-01,194.16,active,yes,https://example.com/p/32,25952,AC-1042
+1013,Max Quinn,max.quinn@example.com,+44 20 7946 1013,2024-04-22,121.39,pending,no,https://example.com/p/3,02433,AC-1013
+1014,Nia Jones,nia.jones@example.com,+44 20 7946 1014,2024-09-01,158.52,active,yes,https://example.com/p/4,03244,AC-1014

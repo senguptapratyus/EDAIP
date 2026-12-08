@@ -1,0 +1,73 @@
+{
+  "changes_csv": "source_row,column,original_value,proposed_value,rule\n0,amount,\"1,234.50\",1234.5,round to 2 decimals\n0,phone,+44 20 7946 0001,442079460001,digits only\n0,signup_date,2024-01-15,15/01/2024,format as dd/mm/yyyy\n0,status,active,ACTIVE,make upper case\n1,amount,$99,99.0,round to 2 decimals\n1,name,  bob   stone ,  Bob   Stone ,convert to title case\n1,phone,(020) 7946-0002,02079460002,digits only\n1,status,Active,ACTIVE,make upper case\n2,amount,(45),-45.0,round to 2 decimals\n2,phone,020 7946 0003,02079460003,digits only\n2,signup_date,2024/02/01,01/02/2024,format as dd/mm/yyyy\n3,amount,12%,12.0,round to 2 decimals\n3,phone,+1-202-555-0104,12025550104,digits only\n3,signup_date,03.02.2024,02/03/2024,format as dd/mm/yyyy\n3,status,inactive,INACTIVE,make upper case\n4,phone,202-555-0105,2025550105,digits only\n4,status,inactive,INACTIVE,make upper case\n5,phone,555-0106,5550106,digits only\n5,status,Inactive,INACTIVE,make upper case\n6,amount,7.50,7.5,round to 2 decimals\n6,phone,+44 20 7946 0007,442079460007,digits only\n6,signup_date,2024-03-05 14:30,05/03/2024,format as dd/mm/yyyy\n6,status,pending,PENDING,make upper case\n7,phone,unknown,,digits only\n8,amount,18.00,18.0,round to 2 decimals\n8,phone,+44 20 7946 0009,442079460009,digits only\n8,signup_date,2024-03-09,09/03/2024,format as dd/mm/yyyy\n8,status,active,ACTIVE,make upper case\n9,amount,10.00,10.0,round to 2 decimals\n9,phone,+44 20 7946 1010,442079461010,digits only\n9,signup_date,2024-01-01,01/01/2024,format as dd/mm/yyyy\n9,status,active,ACTIVE,make upper case\n10,phone,+44 20 7946 1011,442079461011,digits only\n10,signup_date,2024-06-08,08/06/2024,format as dd/mm/yyyy\n10,status,active,ACTIVE,make upper case\n11,phone,+44 20 7946 1012,442079461012,digits only\n11,signup_date,2024-11-15,15/11/2024,format as dd/mm/yyyy\n11,status,inactive,INACTIVE,make upper case\n12,phone,+44 20 7946 1013,442079461013,digits only\n12,signup_date,2024-04-22,22/04/2024,format as dd/mm/yyyy\n12,status,pending,PENDING,make upper case\n13,phone,+44 20 7946 1014,442079461014,digits only\n13,signup_date,2024-09-01,01/09/2024,format as dd/mm/yyyy\n13,status,active,ACTIVE,make upper case\n14,phone,+44 20 7946 1015,442079461015,digits only\n14,signup_date,2024-02-08,08/02/2024,format as dd/mm/yyyy\n14,status,active,ACTIVE,make upper case\n15,phone,+44 20 7946 1016,442079461016,digits only\n15,signup_date,2024-07-15,15/07/2024,format as dd/mm/yyyy\n15,status,inactive,INACTIVE,make upper case\n16,phone,+44 20 7946 1017,442079461017,digits only\n16,signup_date,2024-12-22,22/12/2024,format as dd/mm/yyyy\n16,status,pending,PENDING,make upper case\n17,phone,+44 20 7946 1018,442079461018,digits only\n17,signup_date,2024-05-01,01/05/2024,format as dd/mm/yyyy\n17,status,active,ACTIVE,make upper case\n18,phone,+44 20 7946 1019,442079461019,digits only\n18,signup_date,2024-10-08,08/10/2024,format as dd/mm/yyyy\n18,status,active,ACTIVE,make upper case\n19,amount,380.30,380.3,round to 2 decimals\n19,phone,+44 20 7946 1020,442079461020,digits only\n19,signup_date,2024-03-15,15/03/2024,format as dd/mm/yyyy\n19,status,inactive,INACTIVE,make upper case\n21,phone,+44 20 7946 1021,442079461021,digits only\n21,signup_date,2024-08-22,22/08/2024,format as dd/mm/yyyy\n21,status,pending,PENDING,make upper case\n22,phone,+44 20 7946 1022,442079461022,digits only\n22,signup_date,2024-01-01,01/01/2024,format as dd/mm/yyyy\n22,status,active,ACTIVE,make upper case\n23,phone,+44 20 7946 1023,442079461023,digits only\n23,signup_date,2024-06-08,08/06/2024,format as dd/mm/yyyy\n23,status,active,ACTIVE,make upper case\n24,phone,+44 20 7946 1024,442079461024,digits only\n24,signup_date,2024-11-15,15/11/2024,format as dd/mm/yyyy\n24,status,inactive,INACTIVE,make upper case\n25,phone,+44 20 7946 1025,442079461025,digits only\n25,signup_date,2024-04-22,22/04/2024,format as dd/mm/yyyy\n25,status,pending,PENDING,make upper case\n26,phone,+44 20 7946 1026,442079461026,digits only\n26,signup_date,2024-09-01,01/09/2024,format as dd/mm/yyyy\n26,status,active,ACTIVE,make upper case\n27,phone,+44 20 7946 1027,442079461027,digits only\n27,signup_date,2024-02-08,08/02/2024,format as dd/mm/yyyy\n27,status,active,ACTIVE,make upper case\n28,phone,+44 20 7946 1028,442079461028,digits only\n28,signup_date,2024-07-15,15/07/2024,format as dd/mm/yyyy\n28,status,inactive,INACTIVE,make upper case\n29,phone,+44 20 7946 1029,442079461029,digits only\n29,signup_date,2024-12-22,22/12/2024,format as dd/mm/yyyy\n29,status,pending,PENDING,make upper case\n30,amount,250.60,250.6,round to 2 decimals\n30,phone,+44 20 7946 1030,442079461030,digits only\n30,signup_date,2024-05-01,01/05/2024,format as dd/mm/yyyy\n30,status,active,ACTIVE,make upper case\n31,phone,+44 20 7946 1031,442079461031,digits only\n31,signup_date,2024-10-08,08/10/2024,format as dd/mm/yyyy\n31,status,active,ACTIVE,make upper case\n32,phone,+44 20 7946 1032,442079461032,digits only\n32,signup_date,2024-03-15,15/03/2024,format as dd/mm/yyyy\n32,status,inactive,INACTIVE,make upper case\n33,phone,+44 20 7946 1033,442079461033,digits only\n33,signup_date,2024-08-22,22/08/2024,format as dd/mm/yyyy\n33,status,pending,PENDING,make upper case\n34,phone,+44 20 7946 1034,442079461034,digits only\n34,signup_date,2024-01-01,01/01/2024,format as dd/mm/yyyy\n34,status,active,ACTIVE,make upper case\n35,phone,+44 20 7946 1035,442079461035,digits only\n35,signup_date,2024-06-08,08/06/2024,format as dd/mm/yyyy\n35,status,active,ACTIVE,make upper case\n36,phone,+44 20 7946 1036,442079461036,digits only\n36,signup_date,2024-11-15,15/11/2024,format as dd/mm/yyyy\n36,status,inactive,INACTIVE,make upper case\n37,phone,+44 20 7946 1037,442079461037,digits only\n37,signup_date,2024-04-22,22/04/2024,format as dd/mm/yyyy\n37,status,pending,PENDING,make upper case\n38,phone,+44 20 7946 1038,442079461038,digits only\n38,signup_date,2024-09-01,01/09/2024,format as dd/mm/yyyy\n38,status,active,ACTIVE,make upper case\n39,phone,+44 20 7946 1039,442079461039,digits only\n39,signup_date,2024-02-08,08/02/2024,format as dd/mm/yyyy\n39,status,active,ACTIVE,make upper case\n40,amount,120.90,120.9,round to 2 decimals\n40,phone,+44 20 7946 1040,442079461040,digits only\n40,signup_date,2024-07-15,15/07/2024,format as dd/mm/yyyy\n40,status,inactive,INACTIVE,make upper case\n41,phone,+44 20 7946 1041,442079461041,digits only\n41,signup_date,2024-12-22,22/12/2024,format as dd/mm/yyyy\n41,status,pending,PENDING,make upper case\n42,phone,+44 20 7946 1042,442079461042,digits only\n42,signup_date,2024-05-01,01/05/2024,format as dd/mm/yyyy\n42,status,active,ACTIVE,make upper case\n43,phone,+44 20 7946 1013,442079461013,digits only\n43,signup_date,2024-04-22,22/04/2024,format as dd/mm/yyyy\n43,status,pending,PENDING,make upper case\n44,phone,+44 20 7946 1014,442079461014,digits only\n44,signup_date,2024-09-01,01/09/2024,format as dd/mm/yyyy\n44,status,active,ACTIVE,make upper case\n",
+  "cleaned_csv": "customer_id,name,email,phone,signup_date,amount,status,is_member,website,postcode,account_code\n1001,Alice Martin,alice.martin@example.com,442079460001,15/01/2024,1234.5,ACTIVE,yes,www.example.com,01234,AC-001\n1002,  Bob   Stone ,BOB.STONE@EXAMPLE.COM,02079460002,15/01/2024,99.0,ACTIVE,no,https://Example.org/,02345,AC-002\n1003,\"\"\"Carla Diaz\"\"\",mailto:carla@example.net,02079460003,01/02/2024,-45.0,ACTIVE ,Y,HTTP://EXAMPLE.NET/path,03456,AC-003\n1004,Dan ‘Danny’ Oster,dan@example,12025550104,02/03/2024,12.0,INACTIVE,N,www.example.co.uk/,04567,004\n1005,Eve​ Adams,eve adams@example.com,2025550105,not a date,,INACTIVE,yes,https://example.com,05678,AC-005\n1006,Frank Li,frank.li@example.com,5550106,2024-02-30,abc,INACTIVE,no,https://example.com/a,06789,AC-006\n1007,Gina Rossi – Ltd,,442079460007,05/03/2024,7.5,PENDING,y,https://example.org/b,07890,AC-007\n1008,-,henry@example.org,,,,PENDING,n,,08901,\n1007,Ivy Chen,ivy.chen@example.com,442079460009,09/03/2024,18.0,ACTIVE,yes,https://example.net/c,09012,AC-009\n1010,Jo Hart,jo.hart@example.com,442079461010,01/01/2024,10.0,ACTIVE,no,https://example.com/p/0,00000,AC-1010\n1011,Kim Khan,kim.khan@example.com,442079461011,08/06/2024,47.13,ACTIVE,yes,https://example.com/p/1,00811,AC-1011\n1012,Lee Novak,lee.novak@example.com,442079461012,15/11/2024,84.26,INACTIVE,yes,https://example.com/p/2,01622,AC-1012\n1013,Max Quinn,max.quinn@example.com,442079461013,22/04/2024,121.39,PENDING,no,https://example.com/p/3,02433,AC-1013\n1014,Nia Jones,nia.jones@example.com,442079461014,01/09/2024,158.52,ACTIVE,yes,https://example.com/p/4,03244,AC-1014\n1015,Oli Moss,oli.moss@example.com,442079461015,08/02/2024,195.65,ACTIVE,yes,https://example.com/p/5,04055,AC-1015\n1016,Pat Price,pat.price@example.com,442079461016,15/07/2024,232.78,INACTIVE,no,https://example.com/p/6,04866,AC-1016\n1017,Quin Iqbal,quin.iqbal@example.com,442079461017,22/12/2024,269.91,PENDING,yes,https://example.com/p/7,05677,AC-1017\n1018,Ravi Lopez,ravi.lopez@example.com,442079461018,01/05/2024,306.04,ACTIVE,yes,https://example.com/p/8,06488,AC-1018\n1019,Sam Okafor,sam.okafor@example.com,442079461019,08/10/2024,343.17,ACTIVE,no,https://example.com/p/9,07299,AC-1019\n1020,Tara Hart,tara.hart@example.com,442079461020,15/03/2024,380.3,INACTIVE,yes,https://example.com/p/10,08110,AC-1020\n,,,,,,,,,,\n1021,Uma Khan,uma.khan@example.com,442079461021,22/08/2024,417.43,PENDING,yes,https://example.com/p/11,08921,AC-1021\n1022,Vic Novak,vic.novak@example.com,442079461022,01/01/2024,454.56,ACTIVE,no,https://example.com/p/12,09732,AC-1022\n1023,Jo Quinn,jo.quinn@example.com,442079461023,08/06/2024,491.69,ACTIVE,yes,https://example.com/p/13,10543,AC-1023\n1024,Kim Jones,kim.jones@example.com,442079461024,15/11/2024,28.82,INACTIVE,yes,https://example.com/p/14,11354,AC-1024\n1025,Lee Moss,lee.moss@example.com,442079461025,22/04/2024,65.95,PENDING,no,https://example.com/p/15,12165,AC-1025\n1026,Max Price,max.price@example.com,442079461026,01/09/2024,102.08,ACTIVE,yes,https://example.com/p/16,12976,AC-1026\n1027,Nia Iqbal,nia.iqbal@example.com,442079461027,08/02/2024,139.21,ACTIVE,yes,https://example.com/p/17,13787,AC-1027\n1028,Oli Lopez,oli.lopez@example.com,442079461028,15/07/2024,176.34,INACTIVE,no,https://example.com/p/18,14598,AC-1028\n1029,Pat Okafor,pat.okafor@example.com,442079461029,22/12/2024,213.47,PENDING,yes,https://example.com/p/19,15409,AC-1029\n1030,Quin Hart,quin.hart@example.com,442079461030,01/05/2024,250.6,ACTIVE,yes,https://example.com/p/20,16220,AC-1030\n1031,Ravi Khan,ravi.khan@example.com,442079461031,08/10/2024,287.73,ACTIVE,no,https://example.com/p/21,17031,AC-1031\n1032,Sam Novak,sam.novak@example.com,442079461032,15/03/2024,324.86,INACTIVE,yes,https://example.com/p/22,17842,AC-1032\n1033,Tara Quinn,tara.quinn@example.com,442079461033,22/08/2024,361.99,PENDING,yes,https://example.com/p/23,18653,AC-1033\n1034,Uma Jones,uma.jones@example.com,442079461034,01/01/2024,398.12,ACTIVE,no,https://example.com/p/24,19464,AC-1034\n1035,Vic Moss,vic.moss@example.com,442079461035,08/06/2024,435.25,ACTIVE,yes,https://example.com/p/25,20275,AC-1035\n1036,Jo Price,jo.price@example.com,442079461036,15/11/2024,472.38,INACTIVE,yes,https://example.com/p/26,21086,AC-1036\n1037,Kim Iqbal,kim.iqbal@example.com,442079461037,22/04/2024,509.51,PENDING,no,https://example.com/p/27,21897,AC-1037\n1038,Lee Lopez,lee.lopez@example.com,442079461038,01/09/2024,46.64,ACTIVE,yes,https://example.com/p/28,22708,AC-1038\n1039,Max Okafor,max.okafor@example.com,442079461039,08/02/2024,83.77,ACTIVE,yes,https://example.com/p/29,23519,AC-1039\n1040,Nia Hart,nia.hart@example.com,442079461040,15/07/2024,120.9,INACTIVE,no,https://example.com/p/30,24330,AC-1040\n1041,Oli Khan,oli.khan@example.com,442079461041,22/12/2024,157.03,PENDING,yes,https://example.com/p/31,25141,AC-1041\n1042,Pat Novak,pat.novak@example.com,442079461042,01/05/2024,194.16,ACTIVE,yes,https://example.com/p/32,25952,AC-1042\n",
+  "dropped_csv": "source_row,reason\n43,duplicate (keep-first)\n44,duplicate (keep-first)\n",
+  "summary": {
+    "cells_changed": 137,
+    "dedup_method": "keep-first",
+    "default_rule_changes": [],
+    "duplicates_removed": 2,
+    "mode": "custom",
+    "preview": true,
+    "rows_after": 43,
+    "rows_before": 45,
+    "rows_dropped": 2,
+    "rules": [
+      {
+        "column": "loyalty_tier",
+        "detail": "column not found in data",
+        "method": "skipped",
+        "rows_changed": 0,
+        "rule": "trim spaces"
+      },
+      {
+        "column": "name",
+        "detail": "",
+        "llm_code": null,
+        "method": "fallback",
+        "rows_changed": 1,
+        "rule": "convert to title case"
+      },
+      {
+        "column": "status",
+        "detail": "",
+        "llm_code": null,
+        "method": "fallback",
+        "rows_changed": 42,
+        "rule": "make upper case"
+      },
+      {
+        "column": "amount",
+        "detail": "",
+        "llm_code": null,
+        "method": "fallback",
+        "rows_changed": 10,
+        "rule": "round to 2 decimals"
+      },
+      {
+        "column": "signup_date",
+        "detail": "",
+        "llm_code": null,
+        "method": "fallback",
+        "rows_changed": 40,
+        "rule": "format as dd/mm/yyyy"
+      },
+      {
+        "column": "phone",
+        "detail": "",
+        "llm_code": null,
+        "method": "fallback",
+        "rows_changed": 44,
+        "rule": "digits only"
+      },
+      {
+        "column": "website",
+        "detail": "rule could not be interpreted",
+        "llm_code": null,
+        "method": "not applied",
+        "rows_changed": 0,
+        "rule": "do something sensible"
+      }
+    ]
+  }
+}

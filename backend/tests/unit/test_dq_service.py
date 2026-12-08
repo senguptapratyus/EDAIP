@@ -1,0 +1,49 @@
+import json
+
+import pandas as pd
+import pytest
+
+import edaip_dq
+from app.core.settings import REPO_ROOT
+from app.services import dq
+
+FIXTURE = REPO_ROOT / "tests" / "fixtures" / "dq" / "customers_messy.csv"
+
+
+@pytest.fixture(scope="module")
+def df() -> pd.DataFrame:
+    return edaip_dq.load_table(FIXTURE)
+
+
+def test_every_change_and_drop_becomes_a_g5_proposal(df):
+    proposal = dq.propose_cleaning(df)
+    items = dq.review_proposals(proposal)
+    assert items and all(i.gate == "G5" and i.stage == "cleaning" for i in items)
+    cells = [i for i in items if i.kind == "cleaning.cell_changes"]
+    drops = [i for i in items if i.kind == "cleaning.row_drops"]
+    assert sum(i.affected_row_count or 0 for i in cells) == proposal.summary["cells_changed"]
+    assert sum(i.affected_row_count or 0 for i in drops) == proposal.summary["rows_dropped"]
+
+
+def test_row_removal_is_high_risk_and_nothing_is_auto_approvable(df):
+    items = dq.review_proposals(dq.propose_cleaning(df, dedup_method="remove-all"))
+    assert {i.risk for i in items if i.kind == "cleaning.row_drops"} == {"high"}
+    assert {i.risk for i in items if i.kind == "cleaning.cell_changes"} == {"low"}
+    assert all(i.confidence is None for i in items)
+
+
+def test_affected_rows_are_json_safe_and_capped(df):
+    items = dq.review_proposals(dq.propose_cleaning(df), max_rows=3)
+    for item in items:
+        assert len(item.affected_rows) <= 3
+        json.dumps(item.affected_rows)
+        json.dumps(item.payload)
+    phone = next(i for i in items if i.payload.get("column") == "phone")
+    assert set(phone.affected_rows[0]) == {"row", "column", "before", "after"}
+
+
+def test_assessment_does_not_modify_input(df):
+    snapshot = df.copy(deep=True)
+    report = dq.assess(df, {"customer_id": "must be unique"})
+    pd.testing.assert_frame_equal(df, snapshot)
+    assert report["summary"]["total_records"] == len(df)

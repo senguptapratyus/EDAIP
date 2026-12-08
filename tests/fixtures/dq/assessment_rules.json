@@ -1,0 +1,10 @@
+{
+  "customer_id": "must be unique",
+  "Email": "must be a valid email address",
+  "name": "must not be empty",
+  "account code": "must start with AC",
+  "amount": "must be numeric",
+  "signup_date": "must be a valid date",
+  "status": "should be one of the approved labels",
+  "loyalty_tier": "must not be empty"
+}

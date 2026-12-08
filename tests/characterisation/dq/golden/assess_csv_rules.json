@@ -1,0 +1,495 @@
+{
+  "assessment_rule_results": [
+    {
+      "column": "loyalty_tier",
+      "detail": "column not found in data",
+      "rule": "must not be empty",
+      "status": "skipped"
+    },
+    {
+      "check": "lambda v: True",
+      "check_name": "Must be unique",
+      "column": "customer_id",
+      "dimension": "Uniqueness",
+      "method": "heuristic",
+      "rule": "must be unique",
+      "status": "evaluated",
+      "violations": 6
+    },
+    {
+      "check": "lambda v: re.match(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$', str(v).strip()) is not None",
+      "check_name": "must be a valid email address",
+      "column": "email",
+      "dimension": "Validity",
+      "method": "heuristic",
+      "rule": "must be a valid email address",
+      "status": "evaluated",
+      "violations": 2
+    },
+    {
+      "check": "lambda v: str(v).strip() != ''",
+      "check_name": "Must not be empty",
+      "column": "name",
+      "dimension": "Completeness",
+      "method": "heuristic",
+      "rule": "must not be empty",
+      "status": "evaluated",
+      "violations": 1
+    },
+    {
+      "check": "lambda v: str(v).startswith('AC')",
+      "check_name": "Starts with AC",
+      "column": "account_code",
+      "dimension": "Validity",
+      "method": "heuristic",
+      "rule": "must start with AC",
+      "status": "evaluated",
+      "violations": 1
+    },
+    {
+      "check": "lambda v: str(v).replace(',', '').replace('.', '', 1).lstrip('-').isdigit()",
+      "check_name": "must be numeric",
+      "column": "amount",
+      "dimension": "Validity",
+      "method": "heuristic",
+      "rule": "must be numeric",
+      "status": "evaluated",
+      "violations": 4
+    },
+    {
+      "check": "lambda v: bool(date_parser.parse(str(v)))",
+      "check_name": "must be a valid date",
+      "column": "signup_date",
+      "dimension": "Validity",
+      "method": "heuristic",
+      "rule": "must be a valid date",
+      "status": "evaluated",
+      "violations": 2
+    },
+    {
+      "column": "status",
+      "detail": "could not interpret rule (LLM unavailable)",
+      "rule": "should be one of the approved labels",
+      "status": "skipped"
+    }
+  ],
+  "column_profiles": {
+    "account_code": {
+      "data_type": "object",
+      "name": "account_code",
+      "non_null_count": 43,
+      "null_count": 2,
+      "null_percentage": 4.444444444,
+      "sample_values": [
+        "AC-001",
+        "AC-002",
+        "AC-003"
+      ],
+      "unique_values": 41
+    },
+    "amount": {
+      "data_type": "object",
+      "name": "amount",
+      "non_null_count": 42,
+      "null_count": 3,
+      "null_percentage": 6.666666667,
+      "sample_values": [
+        "1,234.50",
+        "$99",
+        "(45)"
+      ],
+      "unique_values": 40
+    },
+    "customer_id": {
+      "data_type": "object",
+      "name": "customer_id",
+      "non_null_count": 44,
+      "null_count": 1,
+      "null_percentage": 2.222222222,
+      "sample_values": [
+        "1001",
+        "1002",
+        "1003"
+      ],
+      "unique_values": 41
+    },
+    "email": {
+      "data_type": "object",
+      "name": "email",
+      "non_null_count": 43,
+      "null_count": 2,
+      "null_percentage": 4.444444444,
+      "sample_values": [
+        "alice.martin@example.com",
+        "BOB.STONE@EXAMPLE.COM",
+        "mailto:carla@example.net"
+      ],
+      "unique_values": 41
+    },
+    "is_member": {
+      "data_type": "object",
+      "name": "is_member",
+      "non_null_count": 44,
+      "null_count": 1,
+      "null_percentage": 2.222222222,
+      "sample_values": [
+        "yes",
+        "no",
+        "Y"
+      ],
+      "unique_values": 6
+    },
+    "name": {
+      "data_type": "object",
+      "name": "name",
+      "non_null_count": 44,
+      "null_count": 1,
+      "null_percentage": 2.222222222,
+      "sample_values": [
+        "Alice Martin",
+        "  bob   stone ",
+        "\"Carla Diaz\""
+      ],
+      "unique_values": 42
+    },
+    "phone": {
+      "data_type": "object",
+      "name": "phone",
+      "non_null_count": 44,
+      "null_count": 1,
+      "null_percentage": 2.222222222,
+      "sample_values": [
+        "+44 20 7946 0001",
+        "(020) 7946-0002",
+        "020 7946 0003"
+      ],
+      "unique_values": 42
+    },
+    "postcode": {
+      "data_type": "object",
+      "name": "postcode",
+      "non_null_count": 44,
+      "null_count": 1,
+      "null_percentage": 2.222222222,
+      "sample_values": [
+        "01234",
+        "02345",
+        "03456"
+      ],
+      "unique_values": 42
+    },
+    "signup_date": {
+      "data_type": "object",
+      "name": "signup_date",
+      "non_null_count": 43,
+      "null_count": 2,
+      "null_percentage": 4.444444444,
+      "sample_values": [
+        "2024-01-15",
+        "15/01/2024",
+        "2024/02/01"
+      ],
+      "unique_values": 20
+    },
+    "status": {
+      "data_type": "object",
+      "name": "status",
+      "non_null_count": 44,
+      "null_count": 1,
+      "null_percentage": 2.222222222,
+      "sample_values": [
+        "active",
+        "Active",
+        "ACTIVE "
+      ],
+      "unique_values": 7
+    },
+    "website": {
+      "data_type": "object",
+      "name": "website",
+      "non_null_count": 43,
+      "null_count": 2,
+      "null_percentage": 4.444444444,
+      "sample_values": [
+        "www.example.com",
+        "https://Example.org/",
+        "HTTP://EXAMPLE.NET/path"
+      ],
+      "unique_values": 41
+    }
+  },
+  "column_types": {
+    "account_code": "text",
+    "amount": "numeric",
+    "customer_id": "numeric",
+    "email": "email",
+    "is_member": "boolean",
+    "name": "text",
+    "phone": "phone",
+    "postcode": "text",
+    "signup_date": "date",
+    "status": "category",
+    "website": "url"
+  },
+  "summary": {
+    "columns_with_issues": 0,
+    "total_columns": 11,
+    "total_records": 45,
+    "total_violations": 59
+  },
+  "violations_by_column": {
+    "account_code": 5,
+    "amount": 10,
+    "customer_id": 7,
+    "email": 7,
+    "is_member": 3,
+    "name": 5,
+    "phone": 4,
+    "postcode": 3,
+    "signup_date": 6,
+    "status": 5,
+    "website": 4
+  },
+  "violations_by_dimension": {
+    "Accuracy": [],
+    "Completeness": [
+      {
+        "column": "customer_id",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "name",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "name",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Placeholder Values (N/A, null, -, ...)"
+      },
+      {
+        "column": "email",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "phone",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "phone",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Placeholder Values (N/A, null, -, ...)"
+      },
+      {
+        "column": "signup_date",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "amount",
+        "count": 3,
+        "percentage": 6.666666667,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "status",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "is_member",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "website",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "postcode",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "account_code",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "MEDIUM",
+        "type": "Missing Values"
+      },
+      {
+        "column": "name",
+        "count": 1,
+        "percentage": 2.222222222,
+        "rule": "must not be empty",
+        "severity": "HIGH",
+        "type": "Custom rule: Must not be empty"
+      }
+    ],
+    "Consistency": [
+      {
+        "column": "status",
+        "count": 4,
+        "percentage": 8.888888889,
+        "severity": "LOW",
+        "type": "Inconsistent Case/Spacing"
+      },
+      {
+        "column": "is_member",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "LOW",
+        "type": "Inconsistent Case/Spacing"
+      }
+    ],
+    "Timeliness": [],
+    "Uniqueness": [
+      {
+        "column": "name",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "email",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "phone",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "amount",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "website",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "postcode",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "account_code",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Duplicate Values in Near-Unique Column"
+      },
+      {
+        "column": "(entire row)",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "MEDIUM",
+        "type": "Duplicate Rows"
+      },
+      {
+        "column": "customer_id",
+        "count": 6,
+        "percentage": 13.333333333,
+        "rule": "must be unique",
+        "severity": "HIGH",
+        "type": "Custom rule: Must be unique"
+      }
+    ],
+    "Validity": [
+      {
+        "column": "email",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "MEDIUM",
+        "type": "Invalid Email"
+      },
+      {
+        "column": "signup_date",
+        "count": 2,
+        "percentage": 4.444444444,
+        "severity": "HIGH",
+        "type": "Invalid Date"
+      },
+      {
+        "column": "amount",
+        "count": 1,
+        "percentage": 2.222222222,
+        "severity": "HIGH",
+        "type": "Non-numeric Value"
+      },
+      {
+        "column": "email",
+        "count": 2,
+        "percentage": 4.444444444,
+        "rule": "must be a valid email address",
+        "severity": "HIGH",
+        "type": "Custom rule: must be a valid email address"
+      },
+      {
+        "column": "account_code",
+        "count": 1,
+        "percentage": 2.222222222,
+        "rule": "must start with AC",
+        "severity": "HIGH",
+        "type": "Custom rule: Starts with AC"
+      },
+      {
+        "column": "amount",
+        "count": 4,
+        "percentage": 8.888888889,
+        "rule": "must be numeric",
+        "severity": "HIGH",
+        "type": "Custom rule: must be numeric"
+      },
+      {
+        "column": "signup_date",
+        "count": 2,
+        "percentage": 4.444444444,
+        "rule": "must be a valid date",
+        "severity": "HIGH",
+        "type": "Custom rule: must be a valid date"
+      }
+    ]
+  }
+}

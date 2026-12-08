@@ -6,22 +6,22 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 
 | # | Task | Status | Notes |
 |---|------|--------|-------|
-| 1 | git, `.gitignore`, `.env.example`, `CLAUDE.md`, `docs/TASKS.md`, `docs/PROVENANCE.md` | 🔶 | PROVENANCE.md arrives with tasks 13–14 |
+| 1 | git, `.gitignore`, `.env.example`, `CLAUDE.md`, `docs/TASKS.md`, `docs/PROVENANCE.md` | ✅ | |
 | 2 | uv workspace, Python 3.12, pinned deps, ruff, mypy | ✅ | `uv.lock` |
 | 3 | FastAPI app, `/api/v1/health` (DB, MinIO, Redis), settings, JSON logs with redaction | ✅ | |
 | 4 | PostgreSQL + Alembic: `dataset`, `dataset_version`, `review_item`, `audit_event` | ✅ | `source` table moved to Phase 1 task 2, where it is first used |
 | 5 | Review + audit services and API, typed reason for high risk | ✅ | 29 unit + 15 integration tests |
-| 6 | Compose: postgres, minio, redis, backend, worker, frontend; healthchecks | 🔶 | Ollama profile dropped (no local LLM). MinIO built from source |
+| 6 | Compose: postgres, minio, redis, backend, worker, frontend; healthchecks | ✅ | Ollama profile dropped (no local LLM). MinIO built from source |
 | 7 | Frontend shell: tokens, light/dark, Inter, 16 tabs, top bar, Review Center everywhere | ✅ | |
 | 8 | Design-system page `/design-system` | ✅ | **Waiting for approval before more screens** |
 | 9 | OpenAPI → TypeScript client + up-to-date check | ✅ | `scripts/export_openapi.py --check` |
 | 10 | CI: ruff, mypy, pytest, eslint, tsc, vitest, route smoke test | 🔶 | Written; not yet run on GitHub (no remote). Smoke test uses fetch, not Playwright |
-| 11 | Characterisation, DQ: fake fixtures, golden outputs from the original code | ⬜ | |
+| 11 | Characterisation, DQ: fake fixtures, golden outputs from the original code | ✅ | 8 golden files, pandas 2.2.3 |
 | 12 | Characterisation, mapping: golden `score_candidates` output | ⬜ | |
-| 13 | Copy DQ core into `packages/data_quality` with provenance + pandas fix | ⬜ | |
+| 13 | Copy DQ core into `packages/data_quality` with provenance + pandas fix | ✅ | 2 pandas-3 bugs fixed (dtype, ISO date swap); goldens pass on pandas 3.1.2 |
 | 14 | Copy IMAP core into `packages/mapping` with provenance | ⬜ | |
-| 15 | `DQService` / `MappingService` adapters + tests | ⬜ | |
-| 16 | `dq_rules.yaml`, `mapping.yaml` with startup validation | ⬜ | `thresholds.yaml`, `gates.yaml`, `llm.yaml` done |
+| 15 | `DQService` / `MappingService` adapters + tests | 🔶 | DQService done; MappingService waits for task 14 |
+| 16 | `dq_rules.yaml`, `mapping.yaml` with startup validation | ⬜ | `thresholds.yaml`, `gates.yaml`, `llm.yaml` done. `dq_rules.yaml` moves to Phase 2 (custom assessment settings): the thresholds are module constants in the copied code |
 
 ## Phase 1: ingestion to Bronze
 
