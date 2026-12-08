@@ -161,3 +161,12 @@ are untouched.
 | File | SHA-256 |
 |---|---|
 | `vendored/csv_typing.py` | `47aac5b59316808e06d3d362e823b4dc49abdcc35c776ac861aa91d91882b360` |
+
+## External test data (downloaded, never committed)
+
+| Dataset | Where it comes from | Licence | Local path | Used by |
+|---|---|---|---|---|
+| Olist Brazilian E-Commerce | https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce (Kaggle API, `olistbr/brazilian-ecommerce`) | CC BY-NC-SA 4.0 (non-commercial; attribution; share-alike) | `data/external/olist/` (git-ignored) | `edaip_synth.olist`, `tests/mapping/test_olist.py` (marker `kaggle`) |
+
+The answer key `tests/fixtures/olist/answer_key.csv` and the target warehouse schema it implies are
+written for EDAIP; they contain column names only, no Olist rows.

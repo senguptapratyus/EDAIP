@@ -98,3 +98,15 @@ def test_model_with_other_features_is_refused():
     with pytest.raises(ValueError):
         score(p.source, p.target, bad, SETTINGS)
     assert m.feature_names == FEATURES
+
+
+def test_scoring_accepts_typed_frames():
+    """Frames read with dtype inference (ints, floats, NaN) are scored like their text form."""
+    import pandas as pd
+
+    src = {"s": pd.DataFrame({"qty": [1, 2, 3, np.nan], "price": [1.5, 2.0, 9.99, 3.0]})}
+    tgt = {"t": pd.DataFrame({"quantity": ["4", "5", "6", "7"], "unit_price": ["2.5", "1.0", "3.3", "8.0"]})}
+    typed = score(src, tgt, load_prior(), SETTINGS)
+    text = score({"s": src["s"].astype("string")}, tgt, load_prior(), SETTINGS)
+    assert len(typed) == len(text) == 4
+    assert typed.confidence.max() < 1.0

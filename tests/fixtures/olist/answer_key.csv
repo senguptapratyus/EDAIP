@@ -1,0 +1,53 @@
+source_table,source_column,target_table,target_column,ambiguous,note
+customers,customer_id,dim_customer,customer_key,true,same 32-hex format as customer_unique_id and every other id
+customers,customer_unique_id,dim_customer,person_key,true,same format as customer_id
+customers,customer_zip_code_prefix,dim_customer,postal_prefix,true,shares values with seller and geolocation prefixes
+customers,customer_city,dim_customer,city,true,same city names as seller_city and geolocation_city
+customers,customer_state,dim_customer,state_code,true,same state codes as seller_state and geolocation_state
+geolocation,geolocation_zip_code_prefix,dim_geo,geo_postal_prefix,true,shares values with customer and seller prefixes
+geolocation,geolocation_lat,dim_geo,latitude,false,
+geolocation,geolocation_lng,dim_geo,longitude,false,
+geolocation,geolocation_city,dim_geo,geo_city,true,see customer_city
+geolocation,geolocation_state,dim_geo,geo_state,true,see customer_state
+order_items,order_id,fact_order_item,order_ref,true,order_ref exists in four fact tables
+order_items,order_item_id,fact_order_item,line_no,true,small integers like payment_sequential
+order_items,product_id,fact_order_item,sku,true,also dim_product.sku
+order_items,seller_id,fact_order_item,vendor_key,true,also dim_seller.vendor_key
+order_items,shipping_limit_date,fact_order_item,ship_by,true,timestamp like the order timestamps
+order_items,price,fact_order_item,unit_price,false,
+order_items,freight_value,fact_order_item,freight_amount,false,
+order_payments,order_id,fact_payment,order_ref,true,see order_items.order_id
+order_payments,payment_sequential,fact_payment,payment_seq,true,see order_item_id
+order_payments,payment_type,fact_payment,method,false,
+order_payments,payment_installments,fact_payment,instalments,false,
+order_payments,payment_value,fact_payment,amount_paid,false,
+order_reviews,review_id,fact_review,review_ref,true,32-hex id
+order_reviews,order_id,fact_review,order_ref,true,see order_items.order_id
+order_reviews,review_score,fact_review,rating,false,
+order_reviews,review_comment_title,,,false,no target: the warehouse keeps the message only
+order_reviews,review_comment_message,fact_review,comment,false,
+order_reviews,review_creation_date,fact_review,created_on,true,timestamp
+order_reviews,review_answer_timestamp,fact_review,answered_at,true,timestamp
+orders,order_id,fact_order,order_ref,true,see order_items.order_id
+orders,customer_id,fact_order,customer_key,true,also dim_customer.customer_key
+orders,order_status,fact_order,order_state,false,
+orders,order_purchase_timestamp,fact_order,purchased_at,true,within minutes of order_approved_at
+orders,order_approved_at,fact_order,approved_at,true,within minutes of order_purchase_timestamp
+orders,order_delivered_carrier_date,fact_order,handed_to_carrier_at,true,timestamp
+orders,order_delivered_customer_date,fact_order,delivered_at,true,timestamp
+orders,order_estimated_delivery_date,fact_order,promised_by,true,timestamp
+products,product_id,dim_product,sku,true,see order_items.product_id
+products,product_category_name,dim_product,category_pt,true,same values as dim_category.category_pt_name
+products,product_name_lenght,dim_product,title_chars,true,misspelt in the source; small integers
+products,product_description_lenght,dim_product,description_chars,false,
+products,product_photos_qty,dim_product,photo_count,true,small integers
+products,product_weight_g,dim_product,weight_grams,false,
+products,product_length_cm,dim_product,length_cm,true,length/height/width overlap
+products,product_height_cm,dim_product,height_cm,true,length/height/width overlap
+products,product_width_cm,dim_product,width_cm,true,length/height/width overlap
+product_category_name_translation,product_category_name,dim_category,category_pt_name,true,see products.product_category_name
+product_category_name_translation,product_category_name_english,dim_category,category_en,false,
+sellers,seller_id,dim_seller,vendor_key,true,see order_items.seller_id
+sellers,seller_zip_code_prefix,dim_seller,vendor_postal_prefix,true,see customer_zip_code_prefix
+sellers,seller_city,dim_seller,vendor_city,true,see customer_city
+sellers,seller_state,dim_seller,vendor_state,true,see customer_state

@@ -70,8 +70,14 @@ class MappingProposal:
     alternates: list[Candidate] = field(default_factory=list)
 
 
+def _as_text(df: pd.DataFrame) -> pd.DataFrame:
+    """csv_typing expects text cells (as ``read_csv_as_text`` gives). Typed frames (numbers, dates
+    from a database or ``read_csv``) are turned into text first; missing values stay missing."""
+    return df.astype("string").astype(object).where(df.notna(), None)
+
+
 def _declared(tables: Mapping[str, pd.DataFrame]) -> dict[str, str]:
-    _, ddl = frames_from_csv_text({k: v.copy() for k, v in tables.items()})
+    _, ddl = frames_from_csv_text({k: _as_text(v) for k, v in tables.items()})
     return {f"{t}.{c}": typ for t, cols in ddl.items() for c, typ in cols.items()}
 
 

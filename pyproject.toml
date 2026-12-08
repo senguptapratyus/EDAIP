@@ -47,6 +47,8 @@ testpaths = ["backend/tests", "tests"]
 markers = [
     "integration: needs PostgreSQL/MinIO/Redis (docker compose up). Skipped when unavailable.",
     "characterisation: golden-file tests that pin behaviour of code copied from the original projects.",
+    "kaggle: needs the Olist dataset downloaded into data/external/olist (skipped when absent).",
+    "neon: needs NEON_API_KEY (skipped when absent).",
 ]
 addopts = "-ra --import-mode=importlib"
 
