@@ -78,11 +78,18 @@ def seed(session: Session, config: PlatformConfig) -> list[ReviewItem]:
                 kind="mapping.column",
                 proposed_by=DEMO_ACTOR,
                 title="[Demo] Map SRC_CUSTOMER.CUST_EMAIL → customer.email_address",
-                summary="Name similarity 0.71, data agreement 0.88, table similarity 0.80.",
+                summary="Confidence 0.83, margin 0.41 over the runner-up (model client-v3).",
                 payload={
                     "source": "SRC_CUSTOMER.CUST_EMAIL",
                     "target": "customer.email_address",
-                    "breakdown": {"ml": 0.88, "name": 0.71, "table": 0.80},
+                    "margin": 0.41,
+                    "model_version": "client-v3",
+                    "model_kind": "client",
+                    "contributions": {
+                        "value_containment": 2.1,
+                        "semantic_type_match": 1.6,
+                        "name_containment": 0.9,
+                    },
                 },
                 confidence=0.83,
             ),
@@ -95,11 +102,18 @@ def seed(session: Session, config: PlatformConfig) -> list[ReviewItem]:
                 kind="mapping.column",
                 proposed_by=DEMO_ACTOR,
                 title="[Demo] Map SRC_CUSTOMER.CUST_ID → customer.customer_id",
-                summary="Exact normalised name match and matching value patterns.",
+                summary="Confidence 0.93, margin 0.62 over the runner-up (model client-v3).",
                 payload={
                     "source": "SRC_CUSTOMER.CUST_ID",
                     "target": "customer.customer_id",
-                    "breakdown": {"ml": 0.96, "name": 0.93, "table": 0.80},
+                    "margin": 0.62,
+                    "model_version": "client-v3",
+                    "model_kind": "client",
+                    "contributions": {
+                        "cardinality_ratio": 3.4,
+                        "value_containment": 2.8,
+                        "name_containment": 1.1,
+                    },
                 },
                 confidence=0.93,
             ),
@@ -143,9 +157,7 @@ def seed(session: Session, config: PlatformConfig) -> list[ReviewItem]:
     for proposal, threshold in proposals:
         rule = None
         if threshold is not None:
-            rule = (
-                "thresholds.mapping.auto_approve" if proposal.gate == "G6" else "thresholds.ocr.auto_approve"
-            )
+            rule = "mapping.auto_approve" if proposal.gate == "G6" else "ocr.auto_approve"
         items.append(
             review.create(session, proposal, config, auto_approve_threshold=threshold, auto_rule=rule)
         )

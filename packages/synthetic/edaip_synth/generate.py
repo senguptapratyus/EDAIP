@@ -159,6 +159,7 @@ def schema_pair(
     entities: tuple[str, ...] = ENTITIES,
     keep_share: float = 0.9,
     abbrev_p: float = 0.35,
+    empty_target_share: float = 0.0,
 ) -> SchemaPair:
     if kind not in ("clean", "ambiguous"):
         raise ValueError("kind must be 'clean' or 'ambiguous'")
@@ -205,7 +206,8 @@ def schema_pair(
                 s_name = f"{group}_{counters[group]}"
             else:
                 for _ in range(20):
-                    words = c.names[int(rng.integers(1, len(c.names)))] if len(c.names) > 1 else c.names[0]
+                    # Any variant, the canonical one too: exact name matches happen in real data.
+                    words = c.names[int(rng.integers(0, len(c.names)))]
                     s_name = source_name(words, rng, prefix=prefix or None, abbrev_p=abbrev_p)
                     if s_name not in used_src and s_name != tgt_name:
                         break
@@ -241,7 +243,9 @@ def schema_pair(
             if rng.random() < 0.6:
                 tgt_cols[target_name(tuple(extra.split()))] = [str(v) for v in rng.integers(0, 1000, tgt_n)]
         source[s_table] = pd.DataFrame(src_cols, dtype=str)
-        target[t_table] = pd.DataFrame(tgt_cols, dtype=str)
+        tdf = pd.DataFrame(tgt_cols, dtype=str)
+        # Header-only targets (a new warehouse table with no rows yet): only names can be compared.
+        target[t_table] = tdf.head(0) if rng.random() < empty_target_share else tdf
 
     key = pd.DataFrame(
         key_rows,
@@ -250,12 +254,18 @@ def schema_pair(
     return SchemaPair(seed=seed, kind=kind, source=source, target=target, answer_key=key, concepts=kinds)
 
 
-def corpus(seeds: range | list[int], *, rows: int = 120, ambiguous_share: float = 0.3) -> list[SchemaPair]:
+def corpus(
+    seeds: range | list[int],
+    *,
+    rows: int = 120,
+    ambiguous_share: float = 0.3,
+    empty_target_share: float = 0.15,
+) -> list[SchemaPair]:
     """Prior-training corpus: many pairs from seeds that the test sets don't use."""
     out = []
     for s in seeds:
         kind = "ambiguous" if np.random.default_rng(s).random() < ambiguous_share else "clean"
-        out.append(schema_pair(int(s), kind, rows=rows))
+        out.append(schema_pair(int(s), kind, rows=rows, empty_target_share=empty_target_share))
     return out
 
 

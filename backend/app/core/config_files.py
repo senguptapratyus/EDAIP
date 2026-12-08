@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.core.config_store import DEFAULTS_DIR, Lookup, SeedLookup
 from app.core.settings import get_settings
@@ -92,36 +92,24 @@ class LlmConfig(BaseModel):
         return self.enabled and self.api_key_present
 
 
-class MappingWeights(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    ml: float = Field(ge=0)
-    name: float = Field(ge=0)
-    table: float = Field(ge=0)
-
-    @model_validator(mode="after")
-    def _positive_total(self) -> MappingWeights:
-        if self.ml + self.name + self.table <= 0:
-            raise ValueError("mapping weights must not all be zero")
-        return self
-
-
 class MappingConfig(BaseModel):
+    """Platform-level mapping settings shown in the API. Scoring settings are built per client
+    with ``edaip_mapping.scoring.MappingSettings.from_lookup``."""
+
     model_config = ConfigDict(extra="forbid")
-    top_k: int = Field(ge=1, le=100)
-    weights: MappingWeights
-    name_only_cap: float = Field(ge=0, le=1)
     max_rows: int = Field(ge=1)
     alternates: int = Field(ge=0, le=20)
+    confidence_ceiling: float = Field(gt=0, lt=1)
+    min_margin: float = Field(ge=0, le=1)
 
     @classmethod
     def from_lookup(cls, get: Lookup) -> MappingConfig:
         return cls.model_validate(
             {
-                "top_k": get("mapping.v1.top_k"),
-                "weights": get("mapping.v1.weights"),
-                "name_only_cap": get("mapping.v1.name_only_cap"),
                 "max_rows": get("mapping.max_rows"),
                 "alternates": get("mapping.alternates"),
+                "confidence_ceiling": get("mapping.confidence_ceiling"),
+                "min_margin": get("mapping.min_margin"),
             }
         )
 

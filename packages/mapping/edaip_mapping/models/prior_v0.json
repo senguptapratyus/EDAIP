@@ -1,0 +1,81 @@
+{
+  "version": "prior-v0",
+  "kind": "prior",
+  "parent_version": null,
+  "feature_names": [
+    "name_levenshtein",
+    "name_token_jaccard",
+    "name_char_ngram_cosine",
+    "name_exact_norm",
+    "name_containment",
+    "table_name_similarity",
+    "declared_type_match",
+    "semantic_type_match",
+    "value_jaccard",
+    "value_containment",
+    "cardinality_ratio",
+    "null_rate_similarity",
+    "numeric_distribution_similarity",
+    "length_similarity",
+    "shape_similarity",
+    "top_values_jaccard",
+    "has_data"
+  ],
+  "coefficients": {
+    "name_levenshtein": 2.933677798046795,
+    "name_token_jaccard": -0.13366871027192392,
+    "name_char_ngram_cosine": 2.229091378406741,
+    "name_exact_norm": -1.0481994626602384,
+    "name_containment": 1.5425454801806853,
+    "table_name_similarity": 6.448876608641469,
+    "declared_type_match": -2.3670593241545954,
+    "semantic_type_match": 3.2047137532384746,
+    "value_jaccard": 5.822141992119691,
+    "value_containment": 4.382606569087696,
+    "cardinality_ratio": 7.021057823288386,
+    "null_rate_similarity": -6.893933050138801,
+    "numeric_distribution_similarity": -1.358029336611689,
+    "length_similarity": 5.098175873441058,
+    "shape_similarity": 1.3864798593361651,
+    "top_values_jaccard": 0.2808572195533438,
+    "has_data": -6.893933050138778
+  },
+  "intercept": -8.371153423801966,
+  "metrics": {
+    "train": {
+      "n": 71128,
+      "positives": 1304,
+      "negatives": 69824,
+      "brier": 0.00508737500386388,
+      "log_loss": 0.017979063039386622,
+      "ece": 0.0017212534607235243,
+      "roc_auc": 0.9965516662314503
+    },
+    "holdout": {
+      "n": 17924,
+      "positives": 329,
+      "negatives": 17595,
+      "brier": 0.005690796134489962,
+      "log_loss": 0.0215546214193617,
+      "ece": 0.0011390895470453194,
+      "roc_auc": 0.9919695167613761
+    }
+  },
+  "training_snapshot": {
+    "source": "edaip_synth.corpus (synthetic, Faker)",
+    "train_seeds": [
+      10000,
+      10047
+    ],
+    "holdout_seeds": [
+      10048,
+      10059
+    ],
+    "rows_per_table": 120,
+    "rows": 71128,
+    "positives": 1304,
+    "negatives": 69824,
+    "rows_sha256": "c71803d2ffb0506b645911eefdbd3a1e9e5969640cb841fc5a306e48dd045608",
+    "C": 1.0
+  }
+}

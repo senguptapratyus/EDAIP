@@ -1,4 +1,4 @@
-# Platform-level seeds: review routing, OCR, and the current (v1) mapping scorer.
+# Platform-level seeds: review routing, OCR, and mapping v2 (docs/DQ_IMAP_PLAN.md section 2).
 # Same format as quality.yaml: every entry has value, reason and source; numbers have bounds.
 # Replaces configs/thresholds.yaml and configs/mapping.yaml (removed in phase 2, step 1).
 # These seeds are copied into the control plane's config_default table; per-client overrides live
@@ -13,27 +13,6 @@ mapping.auto_approve:
     A mapping proposal at or above this confidence (and passing the other routing checks) is approved
     by a fixed rule; it is still queued and audited and can be reopened. Below it, a person decides.
   source: configs/thresholds.yaml (EDAIP phase 1), user decision in docs/INTEGRATION_NOTES.md
-
-mapping.v1.top_k:
-  value: 10
-  min: 1
-  max: 100
-  reason: Target columns scored per source column, pre-filtered by name similarity.
-  source: IMAP-clean neon_training.yaml (dashboard.top_k), copied to configs/mapping.yaml
-
-mapping.v1.weights:
-  value: {ml: 0.6, name: 0.25, table: 0.15}
-  reason: >-
-    Blend of the v1 match score. Hand-set in IMAP; replaced by the learned classifier in mapping v2
-    (docs/DQ_IMAP_PLAN.md section 2), kept only while the v1 scorer exists.
-  source: IMAP-clean neon_training.yaml (dashboard.weights)
-
-mapping.v1.name_only_cap:
-  value: 0.6
-  min: 0.0
-  max: 1.0
-  reason: Cap on a v1 score when no data was available, so a name-only match is never auto-approved.
-  source: IMAP-clean neon_training.yaml (dashboard.name_only_cap)
 
 mapping.max_rows:
   value: 1000
@@ -77,3 +56,128 @@ review.never_auto_approve:
     Review item kinds that always go to a person, whatever their confidence. Inferred rules
     (plan section 3.3) and row removals (section 3.4) are never approved by a rule.
   source: new (plan sections 3.3, 3.4)
+
+# ---------------------------------------------------------------- mapping v2 (plan section 2)
+
+mapping.confidence_ceiling:
+  value: 0.97
+  min: 0.5
+  exclusive_max: 1.0
+  client_override: lower_only
+  reason: >-
+    No mapping confidence ever exceeds this (never 1.0). Two independently written schemas can always
+    disagree in ways a data sample does not show; 0.03 is that unobservable risk. Leaves room above
+    the 0.90 auto-approve threshold. Enforced in code (edaip_mapping.confidence.finalise) and by a DB CHECK.
+  source: user brief 2026-12-08 (cap 0.97); plan section 2.3
+
+mapping.min_margin:
+  value: 0.08
+  min: 0.0
+  max: 1.0
+  reason: >-
+    Auto-approval also needs this gap between the best target and the runner-up for the same source
+    column, so near-ties always go to a person.
+  source: IMAP-clean src/agent.py:21 (best_vs_second_margin)
+
+mapping.name_ngram_n:
+  value: 3
+  min: 2
+  max: 5
+  reason: Character n-gram length for the name_char_ngram_cosine signal.
+  source: IMAP-clean src/utils/text_sim.py (n=3)
+
+mapping.top_values_n:
+  value: 10
+  min: 1
+  max: 1000
+  reason: Most frequent values compared by the top_values_jaccard signal.
+  source: IMAP-clean src/profiler.py (top 10 values)
+
+mapping.cardinality_sample:
+  value: 50
+  min: 10
+  max: 100000
+  reason: >-
+    Values per column used for the cardinality_ratio signal. Both sides are measured on the same
+    number of values, so the signal does not change with table size.
+  source: new (plan section 2.1, scale-free signals)
+
+mapping.type_vocabulary:
+  value:
+    integer: [BIGINT, INTEGER, INT, SMALLINT]
+    decimal: [NUMERIC, DECIMAL, DOUBLE, REAL, FLOAT]
+    date: [DATE, TIMESTAMP]
+    boolean: [BOOLEAN, BOOL]
+    text: [TEXT, VARCHAR, CHAR, CHARACTER]
+  reason: >-
+    Declared SQL type prefixes grouped into families for the declared_type_match signal.
+    Replaces IMAP's all-or-nothing dtype_compat and its word lists.
+  source: IMAP-clean src/features.py:23-27 (word lists), regrouped; plan section 2.1
+
+mapping.compatible_types:
+  value: [[integer, decimal]]
+  reason: Type families that can hold the same data (scored 0.5 by declared_type_match).
+  source: new (plan section 2.1)
+
+mapping.lr.C:
+  value: 1.0
+  min: 0.0001
+  max: 10000
+  reason: Inverse L2 penalty of the logistic regression (smaller = stronger shrinkage toward the prior intercept).
+  source: scikit-learn LogisticRegression default, as IMAP used; plan section 2.2
+
+mapping.calibration.bins:
+  value: 10
+  min: 2
+  max: 100
+  reason: Equal-width bins for the expected calibration error recorded with every model version.
+  source: new (plan section 2.2)
+
+mapping.retrain.prior_strength:
+  value: 50
+  min: 0
+  max: 100000
+  reason: >-
+    k in the prior-row weight k / (k + n), n = the client's feedback count. With no feedback the client
+    model is the prior; the client's own decisions take over as they accumulate.
+  source: new (plan section 2.2)
+
+mapping.retrain.holdout_share:
+  value: 0.2
+  min: 0.05
+  max: 0.5
+  reason: Newest share of feedback held out (time-ordered) to evaluate and compare model versions.
+  source: IMAP-clean neon_training.yaml (test_size 0.2)
+
+mapping.retrain.min_new_feedback:
+  value: 20
+  min: 1
+  max: 100000
+  reason: Retraining is triggered once this many new feedback rows exist since the last version.
+  source: new (plan section 2.6)
+
+mapping.retrain.min_per_class:
+  value: 10
+  min: 1
+  max: 100000
+  reason: Fewest labels of each class (correct / wrong) needed before a client model is trained.
+  source: new (plan section 2.6)
+
+mapping.retrain.schedule:
+  value: nightly
+  reason: When the retraining job also runs regardless of the feedback count (worker schedule name).
+  source: new (plan section 2.6)
+
+mapping.promotion.max_logloss_increase:
+  value: 0.0
+  min: 0.0
+  max: 1.0
+  reason: A new version is promoted only if its hold-out log loss is at most this much worse than the active one's.
+  source: new (plan section 2.6)
+
+mapping.promotion.max_ece:
+  value: 0.1
+  min: 0.0
+  max: 1.0
+  reason: A new version is promoted only if its hold-out expected calibration error is at most this.
+  source: new (plan section 2.6)

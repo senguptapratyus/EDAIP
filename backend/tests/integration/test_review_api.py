@@ -23,7 +23,7 @@ def test_threshold_rule_auto_approves_only_at_or_above_threshold(client):
         expected = "auto_approved" if m["confidence"] >= 0.90 else "pending"
         assert m["status"] == expected, m
     auto = next(m for m in mappings if m["status"] == "auto_approved")
-    assert auto["decided_by"] == "rule:thresholds.mapping.auto_approve"
+    assert auto["decided_by"] == "rule:mapping.auto_approve"
 
 
 def test_approve_low_risk_and_audit_records_reviewer(client):

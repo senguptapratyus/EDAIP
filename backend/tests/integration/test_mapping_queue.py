@@ -1,40 +1,36 @@
-"""Mapping proposals go through the shared review queue with the YAML threshold rule."""
+"""Mapping proposals go through the shared review queue with the routing rule of plan section 2.5."""
 
 import edaip_mapping
 from app.core.config_files import get_config
+from app.core.config_store import SeedLookup
 from app.core.settings import REPO_ROOT
 from app.services import audit, mapping
 
 FIXTURES = REPO_ROOT / "tests" / "fixtures" / "mapping"
 
 
-def _proposals(config):
+def _proposals(get):
     source = edaip_mapping.read_tables(sorted((FIXTURES / "source").glob("*.csv")))
     target = edaip_mapping.read_tables(sorted((FIXTURES / "target").glob("*.csv")))
-    return mapping.propose(source, target, config)
+    return mapping.propose(source, target, get)
 
 
-def test_threshold_routes_mappings_and_everything_is_audited(session):
-    base = get_config()
-    # The fixture's best score is about 0.84, so use a lower threshold to exercise both routes.
-    thresholds = base.thresholds.model_copy(
-        update={"mapping": base.thresholds.mapping.model_copy(update={"auto_approve": 0.80})}
-    )
-    config = base.model_copy(update={"thresholds": thresholds})
-    proposals = _proposals(config)
-    items = mapping.queue(session, proposals, config)
+def test_with_the_prior_model_nothing_is_auto_approved(session):
+    get = SeedLookup()
+    items = mapping.queue(session, _proposals(get), get_config(), get)
     session.commit()
-
-    auto = [i for i in items if i.status == "auto_approved"]
-    pending = [i for i in items if i.status == "pending"]
-    assert auto and pending and len(auto) + len(pending) == len(items)
-    assert all((i.confidence or 0) >= 0.80 and i.decided_by == f"rule:{mapping.AUTO_RULE}" for i in auto)
-    assert all((i.confidence or 0) < 0.80 and i.decided_by is None for i in pending)
+    assert {i.status for i in items} == {"pending"}
     assert audit.verify_chain(session).ok
 
 
-def test_with_the_real_threshold_nothing_in_the_fixture_is_auto_approved(session):
-    config = get_config()
-    items = mapping.queue(session, _proposals(config), config)
+def test_evaluated_model_routes_by_the_clients_threshold_and_margin(session):
+    get = SeedLookup({"mapping.auto_approve": 0.8})
+    proposals = _proposals(get)
+    items = mapping.queue(session, proposals, get_config(), get, model_evaluated=True)
     session.commit()
-    assert {i.status for i in items} == {"pending"}
+    min_margin = get("mapping.min_margin")
+    for p, i in zip(proposals, items, strict=True):
+        expected = (p.confidence or 0) >= 0.8 and p.payload["margin"] >= min_margin
+        assert (i.status == "auto_approved") == expected, (p.title, p.confidence, p.payload["margin"])
+    assert any(i.status == "auto_approved" for i in items) and any(i.status == "pending" for i in items)
+    assert all(i.decided_by == f"rule:{mapping.AUTO_RULE}" for i in items if i.status == "auto_approved")
