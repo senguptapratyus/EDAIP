@@ -14,7 +14,7 @@ export function ConfidenceMeter({
   className?: string;
 }) {
   if (value === null || value === undefined) {
-    return <span className="text-sm text-muted-foreground">No score</span>;
+    return <span className="text-body text-muted-foreground">No score</span>;
   }
   const pct = Math.max(0, Math.min(1, value)) * 100;
   const above = threshold !== undefined && value >= threshold;
@@ -40,7 +40,7 @@ export function ConfidenceMeter({
           />
         ) : null}
       </div>
-      <span className="text-sm font-medium tabular">{value.toFixed(2)}</span>
+      <span className="text-body font-medium tabular">{value.toFixed(2)}</span>
     </div>
   );
 }

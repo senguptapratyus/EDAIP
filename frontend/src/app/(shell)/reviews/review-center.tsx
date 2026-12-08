@@ -11,9 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Time } from "@/components/ui/time";
 import type { ReviewItem, ReviewStatus } from "@/lib/api/client";
 import { useReviews, useReviewSummary, useSeedDemo, useSystemInfo } from "@/lib/api/hooks";
-import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const STATUS_TABS: { value: ReviewStatus | "all"; label: string }[] = [
@@ -32,24 +32,24 @@ function ReviewRow({ item, selected, onSelect }: { item: ReviewItem; selected: b
         onClick={onSelect}
         aria-current={selected ? "true" : undefined}
         className={cn(
-          "w-full rounded-xl border bg-surface p-4 text-left shadow-soft outline-none",
+          "w-full rounded-lg border bg-surface p-4 text-left outline-none",
           "hover:border-input/60 focus-visible:ring-2 focus-visible:ring-ring",
           selected ? "border-primary/60 ring-1 ring-primary/30" : "border-border",
         )}
       >
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <p className="line-clamp-2 text-sm font-medium">{item.title}</p>
+            <p className="line-clamp-2 text-body font-medium">{item.title}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <GateBadge gate={item.gate} />
               {item.risk === "high" ? <RiskBadge risk="high" /> : null}
-              <span className="text-xs text-muted-foreground">{formatRelative(item.created_at)}</span>
+              <Time relative value={item.created_at} className="text-caption text-muted-foreground" />
             </div>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-2">
             <ReviewStatusBadge status={item.status} />
             {item.confidence !== null && item.confidence !== undefined ? (
-              <span className="text-xs text-muted-foreground tabular">conf. {item.confidence.toFixed(2)}</span>
+              <span className="text-caption text-muted-foreground tabular">conf. {item.confidence.toFixed(2)}</span>
             ) : null}
           </div>
         </div>
@@ -106,7 +106,7 @@ export function ReviewCenter() {
               return (
                 <TabsTrigger key={t.value} value={t.value}>
                   {t.label}
-                  {count ? <span className="ml-1.5 text-xs text-muted-foreground tabular">{count}</span> : null}
+                  {count ? <span className="ml-1.5 font-mono text-caption text-muted-foreground tabular">{count}</span> : null}
                 </TabsTrigger>
               );
             })}
@@ -151,7 +151,7 @@ export function ReviewCenter() {
           </ul>
           <div className="hidden xl:block">
             {selected ? (
-              <div className="sticky top-24 rounded-xl border border-border bg-surface p-6 shadow-soft">
+              <div className="sticky top-24 rounded-lg border border-border bg-surface p-6">
                 <ReviewDetail item={selected} info={info.data} />
               </div>
             ) : null}

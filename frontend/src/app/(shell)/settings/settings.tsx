@@ -25,8 +25,8 @@ const COMPONENT_LABELS: Record<string, string> = {
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-border/70 py-3 last:border-0">
-      <dt className="text-sm text-muted-foreground">{label}</dt>
-      <dd className="text-right text-sm">{children}</dd>
+      <dt className="text-body text-muted-foreground">{label}</dt>
+      <dd className="text-right text-body">{children}</dd>
     </div>
   );
 }
@@ -58,7 +58,7 @@ function Preferences() {
             <Input id={nameId} value={value} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. Ana Silva" />
             <Button type="submit" variant="outline" disabled={!value.trim() || value.trim() === reviewer}>Save</Button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-caption text-muted-foreground">
             There is no sign-in yet (planned). This name is what the audit log records for your decisions.
           </p>
         </form>
@@ -78,7 +78,7 @@ function Preferences() {
   );
 }
 
-export function AdminPage() {
+export function SettingsPage() {
   const health = useHealth();
   const info = useSystemInfo();
   const seed = useSeedDemo();
@@ -89,7 +89,7 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader icon={Settings2} title="Admin" description="System health, the optional LLM, review thresholds and gates, and your preferences." />
+      <PageHeader icon={Settings2} title="Settings" description="System health, the optional LLM, review thresholds and gates, and your preferences." />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -108,7 +108,7 @@ export function AdminPage() {
                   <Row key={name} label={COMPONENT_LABELS[name] ?? name}>
                     <div className="flex flex-col items-end gap-1">
                       <StatusBadge tone={c.status === "ok" ? "success" : "danger"} label={c.status === "ok" ? "Running" : "Error"} />
-                      <span className="text-xs text-muted-foreground tabular">{c.detail} · {c.latency_ms} ms</span>
+                      <span className="text-caption text-muted-foreground tabular">{c.detail} · {c.latency_ms} ms</span>
                     </div>
                   </Row>
                 ))}
@@ -137,10 +137,10 @@ export function AdminPage() {
                     )}
                   </Row>
                   <Row label="Provider"><span className="break-all">{llm.base_url}</span></Row>
-                  <Row label="Model"><span className="font-mono text-xs">{llm.model}</span></Row>
-                  <Row label="API key variable"><span className="font-mono text-xs">{llm.api_key_env}</span></Row>
+                  <Row label="Model"><span className="font-mono text-caption">{llm.model}</span></Row>
+                  <Row label="API key variable"><span className="font-mono text-caption">{llm.api_key_env}</span></Row>
                 </dl>
-                <div className="mt-4 rounded-lg bg-info-soft p-3 text-xs text-foreground/90">
+                <div className="mt-4 rounded-lg bg-info-soft p-3 text-caption text-foreground/90">
                   <p className="font-medium text-info">What is shared with the provider</p>
                   <p className="mt-1">
                     Column names and types{llm.send_sample_values ? `, plus up to ${llm.max_sample_values} sample values per column` : " only (sample values are off)"}.
@@ -183,10 +183,10 @@ export function AdminPage() {
             <ol className="grid gap-3 sm:grid-cols-2">
               {info.data?.gates.map((g) => (
                 <li key={g.id} className="flex gap-3 rounded-lg border border-border p-3">
-                  <span className="flex h-7 min-w-9 items-center justify-center rounded-md bg-primary-soft text-xs font-semibold text-primary tabular">{g.id}</span>
+                  <span className="flex h-7 min-w-9 items-center justify-center rounded-md bg-primary-soft text-caption font-semibold text-primary tabular">{g.id}</span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium">{g.name}</p>
-                    <p className="text-xs text-muted-foreground">{g.description}</p>
+                    <p className="text-body font-medium">{g.name}</p>
+                    <p className="text-caption text-muted-foreground">{g.description}</p>
                   </div>
                 </li>
               ))}

@@ -1,0 +1,17 @@
+# Git hooks (https://lefthook.dev). Installed by `npm install` in frontend/ (lefthook postinstall),
+# or manually: cd frontend && npx lefthook install
+# Prettier joins once the codebase has been formatted with it in one separate commit (TASKS.md).
+pre-commit:
+  parallel: true
+  jobs:
+    - name: ruff
+      glob: "*.py"
+      run: uv run ruff check {staged_files} && uv run ruff format --check {staged_files}
+    - name: eslint
+      root: "frontend/"
+      glob: "*.{ts,tsx,mjs}"
+      run: npx eslint {staged_files}
+    - name: contrast
+      root: "frontend/"
+      glob: "src/styles/tokens.css"
+      run: node scripts/check-contrast.mjs

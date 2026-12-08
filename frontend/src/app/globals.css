@@ -1,128 +1,58 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../styles/tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/* =============================================================================================
-   EDAIP design tokens. Every colour in the UI comes from these variables, so a theme is changed
-   here and nowhere else. Contrast was measured (WCAG 2.x), not eyeballed:
-   - all text tokens >= 4.5:1 on background, surface and surface-2, in both themes
-   - input borders and the focus ring >= 3:1 (non-text UI)
-   - chart series validated for colour-vision deficiency with the dataviz validator
-   Status colours are never used alone: every status shows an icon and a label too.
-   ============================================================================================= */
-
-:root {
-  color-scheme: light;
-  /* Surfaces: warm off-white, never pure white */
-  --background: #f6f4ef;
-  --surface: #fbfaf7;
-  --surface-2: #efece5;
-  --foreground: #1f2933;          /* deep slate, never pure black   13.4:1 */
-  --muted-foreground: #5b6673;    /*                                5.3:1 */
-  --border: #e2ddd3;              /* decorative dividers and cards */
-  --input: #8c8578;               /* form-control borders           3.5:1 */
-
-  /* One muted accent: teal */
-  --primary: #1d6b66;             /* 6.0:1 on surface */
-  --primary-foreground: #ffffff;  /* 6.3:1 on primary */
-  --primary-soft: #e2efec;
-  --ring: #1d6b66;
-
-  /* Desaturated status colours (text >= 5:1 on surface and on their soft background) */
-  --success: #2f6e48;  --success-soft: #e5f0e8;
-  --warning: #8a5a14;  --warning-soft: #f5ecdb;
-  --danger: #a0433a;   --danger-soft: #f6e4e1;
-  --info: #41599e;     --info-soft: #e5e9f4;
-
-  /* Chart series (fixed order, CVD-validated on #fbfaf7): teal, ochre, indigo, rose, olive */
-  --chart-1: #0a8c80;
-  --chart-2: #b07a26;
-  --chart-3: #5a64c2;
-  --chart-4: #b34e7e;
-  --chart-5: #7a8f2e;
-  --chart-grid: #e7e3da;
-
-  /* shadcn/ui aliases */
-  --card: var(--surface);
-  --card-foreground: var(--foreground);
-  --popover: var(--surface);
-  --popover-foreground: var(--foreground);
-  --secondary: var(--surface-2);
-  --secondary-foreground: var(--foreground);
-  --muted: var(--surface-2);
-  --accent: #ebe7df;              /* hover/selected background, not the brand accent */
-  --accent-foreground: var(--foreground);
-  --destructive: var(--danger);
-
-  --sidebar: #f1eee8;
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: #e6e2d9;
-  --sidebar-accent-foreground: var(--foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-
-  /* Shape, depth, motion */
-  --radius: 0.75rem;              /* 12px */
-  --shadow-soft: 0 1px 2px rgb(31 41 51 / 0.04), 0 2px 8px rgb(31 41 51 / 0.04);
-  --shadow-raised: 0 2px 4px rgb(31 41 51 / 0.05), 0 8px 24px rgb(31 41 51 / 0.07);
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-  --duration: 160ms;
-}
-
-.dark {
-  color-scheme: dark;
-  /* Surfaces: dark blue-grey, never pure black */
-  --background: #141a21;
-  --surface: #1a222b;
-  --surface-2: #222c37;
-  --foreground: #e4e8ee;          /* soft off-white                 14.2:1 */
-  --muted-foreground: #9ba7b4;    /*                                7.2:1 */
-  --border: #2c3845;
-  --input: #6e7f92;               /*                                3.9:1 */
-
-  --primary: #5db5ab;
-  --primary-foreground: #0e1c1b;  /* 7.2:1 */
-  --primary-soft: #1c3532;
-  --ring: #5db5ab;
-
-  --success: #7dbf94;  --success-soft: #1c3127;
-  --warning: #d9ab60;  --warning-soft: #372c1a;
-  --danger: #e58e84;   --danger-soft: #3a2422;
-  --info: #97aae8;     --info-soft: #212b44;
-
-  /* Same five hues stepped for the dark surface (validated on #1a222b) */
-  --chart-1: #2fa597;
-  --chart-2: #c48f3a;
-  --chart-3: #7f8bdc;
-  --chart-4: #cf7499;
-  --chart-5: #8aa144;
-  --chart-grid: #2a3540;
-
-  --accent: #26313d;
-  --sidebar: #171e26;
-  --sidebar-accent: #222c37;
-
-  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.25), 0 2px 8px rgb(0 0 0 / 0.18);
-  --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.3), 0 10px 28px rgb(0 0 0 / 0.3);
-}
-
+/* Tailwind theme: exposes the tokens in src/styles/tokens.css as utilities. Values live in the
+   tokens file; this block only names them. */
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-code);
+  --font-heading: var(--font-ui);
+
+  /* Type scale by role. Use these instead of text-sm/text-lg in product code. */
+  --text-page: 1.5rem;            /* 24/32 page title */
+  --text-page--line-height: 2rem;
+  --text-page--letter-spacing: -0.015em;
+  --text-page--font-weight: 600;
+  --text-section: 1.125rem;       /* 18/28 section heading */
+  --text-section--line-height: 1.75rem;
+  --text-section--letter-spacing: -0.01em;
+  --text-section--font-weight: 600;
+  --text-subsection: 0.9375rem;   /* 15/22 panel and card heading */
+  --text-subsection--line-height: 1.375rem;
+  --text-subsection--font-weight: 600;
+  --text-body: 0.875rem;          /* 14/22 default UI text */
+  --text-body--line-height: 1.375rem;
+  --text-small: 0.8125rem;        /* 13/20 table cells, secondary text */
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;        /* 12/16 captions, hints, axis labels */
+  --text-caption--line-height: 1rem;
+  --text-overline: 0.6875rem;     /* 11/16 uppercase group labels */
+  --text-overline--line-height: 1rem;
+  --text-overline--letter-spacing: 0.07em;
+  --text-overline--font-weight: 500;
+  --text-data: 0.8125rem;         /* 13/20 identifiers and numbers (with font-mono) */
+  --text-data--line-height: 1.25rem;
+  --text-figure: 2rem;            /* 32/40 the one headline number on a screen */
+  --text-figure--line-height: 2.5rem;
+  --text-figure--letter-spacing: -0.02em;
+  --text-figure--font-weight: 600;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-hover: var(--hover);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
@@ -134,6 +64,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
@@ -145,6 +76,17 @@
   --color-danger-soft: var(--danger-soft);
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
+
+  --color-bronze: var(--bronze);
+  --color-silver: var(--silver);
+  --color-gold: var(--gold);
+  --color-bronze-mark: var(--bronze-mark);
+  --color-silver-mark: var(--silver-mark);
+  --color-gold-mark: var(--gold-mark);
+
+  --color-diff-added: var(--diff-added);
+  --color-diff-removed: var(--diff-removed);
+  --color-diff-changed: var(--diff-changed);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -162,15 +104,21 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* cards and dialogs use rounded-xl = 12px; controls use rounded-lg = 9px */
-  --radius-sm: calc(var(--radius) * 0.42);
-  --radius-md: calc(var(--radius) * 0.6);
-  --radius-lg: calc(var(--radius) * 0.75);
-  --radius-xl: var(--radius);
-  --radius-2xl: calc(var(--radius) * 1.33);
+  /* Radii from one token: chips 2px, controls 4px, panels 6px, dialogs 8px */
+  --radius-xs: calc(var(--radius) * 0.34);
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.67);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.34);
+  --radius-2xl: calc(var(--radius) * 1.67);
+  --radius-4xl: calc(var(--radius) * 1.67);
 
-  --shadow-soft: var(--shadow-soft);
-  --shadow-raised: var(--shadow-raised);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-dialog: var(--shadow-dialog);
+
+  --ease-standard: var(--ease-standard);
+  --ease-enter: var(--ease-enter);
+  --ease-exit: var(--ease-exit);
 }
 
 @layer base {
@@ -179,43 +127,103 @@
   }
   html {
     @apply font-sans;
-    font-feature-settings: "cv11", "ss01";
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-background text-foreground;
-    line-height: 1.6;
+    @apply bg-background text-body text-foreground;
   }
-  h1, h2, h3, h4 {
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+  /* One icon family (Lucide) at one stroke weight */
+  svg.lucide {
+    stroke-width: 1.75;
   }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+  ::selection {
+    background: var(--brand-soft);
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  /* Visible focus for keyboard users everywhere (2px accent ring with offset) */
+  /* One focus style everywhere: a 2px accent outline with a 2px gap */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  /* Gentle, short transitions by default */
-  a, button, [role="button"], input, select, textarea {
-    transition-property: color, background-color, border-color, box-shadow, opacity;
-    transition-duration: var(--duration);
-    transition-timing-function: var(--ease);
+  a,
+  button,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    transition-property: color, background-color, border-color, outline-color, opacity;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
   }
 }
 
+/* Numbers that line up in columns */
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Respect the user's reduced-motion setting */
+/* Focus ring for components that set outline-none (inputs inside groups, cmdk) */
+@utility focus-ring {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Motion helpers bound to the motion tokens */
+@utility transition-quick {
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+@utility transition-base {
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* Route change: short fade and a small upward shift */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@utility animate-page-enter {
+  animation: page-enter var(--duration-base) var(--ease-enter) both;
+}
+
+/* A one-off highlight for changed cells and new rows: starts stronger, settles to the element's
+   own background, then stays still */
+@keyframes settle-highlight {
+  from {
+    background-color: color-mix(in srgb, var(--warning) 34%, var(--surface));
+  }
+}
+@utility animate-settle {
+  animation: settle-highlight 1200ms var(--ease-standard) both;
+}
+
+/* Reduced motion: movement becomes a simple fade. Slides, zooms and shifts are neutralised
+   (tw-animate's enter/exit variables), fades keep running, nothing scrolls smoothly. Components
+   animated with Motion use <MotionConfig reducedMotion="user">, which does the same. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  *,
+  *::before,
+  *::after {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-enter-rotate: 0 !important;
+    --tw-exit-rotate: 0 !important;
     scroll-behavior: auto !important;
+  }
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+    }
   }
 }

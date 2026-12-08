@@ -47,7 +47,8 @@ uv run pytest -m "not integration"         # unit
 uv run python scripts/test_integration.py  # integration, against the compose Postgres/Redis (uses .env)
 uv run python scripts/export_openapi.py    # then: cd frontend && npm run gen:api
 
-cd frontend && npm run lint && npm run typecheck && npm test && npm run build && npm run smoke
+cd frontend && npm run lint && npm run typecheck && npm test && npm run tokens:check && npm run build && npm run smoke
+cd frontend && npm run storybook            # :6006; npm run build-storybook for a static build
 ```
 
 ## Gotchas
@@ -55,6 +56,11 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build &&
 - Windows: use `127.0.0.1`, not `localhost`, for local services. `localhost` resolves to `::1` first, Docker binds
   IPv4 only, and psycopg's connect wait on Windows never notices the refusal (hangs).
 - MinIO is built from source (`infrastructure/docker/minio.Dockerfile`); public images are no longer published.
+- UI: tokens only in `frontend/src/styles/tokens.css` (no hex in components); brief in `docs/design/BRIEF.md`;
+  sample data for every screen in `src/lib/sample/harbour-mutual.ts`; tabs ready/planned in `src/lib/feature-flags.ts`.
+- `.gitignore` patterns without a leading `/` match at any depth, and Tailwind skips git-ignored files.
+- Next dev on 127.0.0.1 needs `allowedDevOrigins` (set); without it the client never hydrates.
+- Hydration: use `useQuery` from `lib/api/hooks` (pending until hydrated), `<Time>` for dates, `APP_LOCALE` for Intl.
 - TanStack Table is v9: register features with `tableFeatures(...)`, use `useTable`, column type `TableColumn<T>`
   from `components/data/data-table.tsx`.
 - `npm run typecheck` runs `next typegen` first (global `LayoutProps`/`PageProps` types).

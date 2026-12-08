@@ -1,6 +1,6 @@
 "use client";
 
-import { Layers, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,41 +9,53 @@ import { useHealth, useReviewSummary } from "@/lib/api/hooks";
 import { DESIGN_SYSTEM_TAB, GROUPS, type Tab, TABS, tabForPath } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
+import { BrandMark } from "./brand-mark";
+
 function NavItem({ tab, active, collapsed, badge }: { tab: Tab; active: boolean; collapsed: boolean; badge?: number }) {
   const planned = tab.status === "planned";
   const Icon = tab.icon;
+  const lead =
+    tab.stage !== undefined ? (
+      <span
+        aria-hidden
+        className={cn(
+          "w-5 shrink-0 text-center font-mono text-caption tabular",
+          active ? "text-brand" : "text-muted-foreground",
+        )}
+      >
+        {String(tab.stage).padStart(2, "0")}
+      </span>
+    ) : (
+      <Icon aria-hidden className={cn("size-4 shrink-0", active ? "text-brand" : "text-muted-foreground")} />
+    );
   const link = (
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
-      aria-label={collapsed ? `${tab.label}${planned ? " (planned)" : ""}` : undefined}
+      aria-label={collapsed ? `${tab.label}${planned ? " (planned)" : ""}${badge ? `, ${badge} pending` : ""}` : undefined}
       className={cn(
-        "group relative flex h-8 items-center gap-3 rounded-lg px-3 text-sm outline-none",
-        "focus-visible:ring-2 focus-visible:ring-ring",
-        active
-          ? "bg-sidebar-accent font-medium text-foreground"
-          : "text-sidebar-foreground/80 hover:bg-sidebar-accent/70 hover:text-foreground",
+        "relative flex h-8 items-center gap-2.5 rounded-md px-2.5 text-body",
+        active ? "bg-sidebar-accent font-medium text-foreground" : "text-foreground hover:bg-sidebar-accent",
         planned && !active && "text-muted-foreground",
         collapsed && "justify-center px-0",
       )}
     >
-      {active ? <span aria-hidden className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" /> : null}
-      <Icon aria-hidden className={cn("size-4 shrink-0", active ? "text-primary" : planned ? "opacity-60" : "")} />
+      {active ? <span aria-hidden className="absolute inset-y-1.5 left-0 w-0.5 rounded-full bg-brand" /> : null}
+      {lead}
       {!collapsed ? (
         <>
           <span className="truncate">{tab.label}</span>
-          {planned ? (
-            <span className="ml-auto rounded-full border border-border px-1.5 py-px text-[0.6875rem] font-medium text-muted-foreground">
-              Planned
-            </span>
-          ) : badge ? (
-            <span className="ml-auto min-w-5 rounded-full bg-primary px-1.5 text-center text-[0.6875rem] font-semibold leading-5 text-primary-foreground tabular">
+          {badge ? (
+            <span className="ml-auto min-w-5 rounded-sm bg-brand px-1.5 text-center font-mono text-caption leading-5 text-brand-ink tabular">
               {badge > 99 ? "99+" : badge}
+              <span className="sr-only"> pending</span>
             </span>
+          ) : planned ? (
+            <span className="ml-auto text-overline text-muted-foreground">Planned</span>
           ) : null}
         </>
       ) : badge ? (
-        <span aria-hidden className="absolute top-1.5 right-2 size-2 rounded-full bg-primary" />
+        <span aria-hidden className="absolute top-1 right-1.5 size-2 rounded-full bg-brand" />
       ) : null}
     </Link>
   );
@@ -52,7 +64,9 @@ function NavItem({ tab, active, collapsed, badge }: { tab: Tab; active: boolean;
       <TooltipTrigger asChild>{link}</TooltipTrigger>
       <TooltipContent side="right" className="max-w-64">
         <p className="font-medium">
+          {tab.stage !== undefined ? `${tab.stage}. ` : ""}
           {tab.label}
+          {tab.gates.length === 1 ? ` · ${tab.gates[0]}` : ""}
           {planned ? ` · Planned (phase ${tab.phase})` : ""}
         </p>
         <p className="opacity-80">{tab.description}</p>
@@ -73,10 +87,10 @@ function HealthIndicator({ collapsed }: { collapsed: boolean }) {
   const dot = { checking: "bg-muted-foreground", offline: "bg-danger", ok: "bg-success", degraded: "bg-warning" }[state];
   return (
     <Link
-      href="/admin"
+      href="/settings"
       className={cn(
-        "flex h-8 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 text-xs text-muted-foreground outline-none",
-        "hover:bg-sidebar-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2.5 text-caption text-muted-foreground",
+        "hover:bg-sidebar-accent hover:text-foreground",
         collapsed && "w-full flex-none justify-center px-0",
       )}
       aria-label={`Service status: ${label}`}
@@ -92,15 +106,15 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNa
   const active = tabForPath(pathname);
   const { data: summary } = useReviewSummary();
   return (
-    <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3 py-2" onClick={onNavigate}>
+    <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2.5 py-2" onClick={onNavigate}>
       {GROUPS.map((group) => (
-        <div key={group} className="flex flex-col gap-0.5">
-          {!collapsed ? (
-            <p className="px-3 pb-0.5 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">
+        <div key={group} className="flex flex-col gap-px" role="group" aria-label={group}>
+          {group === "Overview" ? null : !collapsed ? (
+            <p aria-hidden className="px-2.5 pb-1 text-overline text-muted-foreground uppercase">
               {group}
             </p>
           ) : (
-            <div aria-hidden className="mx-3 mb-1 h-px bg-sidebar-border first:hidden" />
+            <div aria-hidden className="mx-2 mb-1 h-px bg-sidebar-border" />
           )}
           {TABS.filter((t) => t.group === group).map((tab) => (
             <NavItem
@@ -118,7 +132,7 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNa
 }
 
 const FOOTER_ICON =
-  "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-sidebar-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-sidebar-accent hover:text-foreground";
 
 export function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const pathname = usePathname();
@@ -126,20 +140,18 @@ export function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onTogg
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex",
-        "transition-[width] duration-200 ease-out motion-reduce:transition-none",
-        collapsed ? "w-[4.5rem]" : "w-64",
+        "sticky top-0 z-(--z-sidebar) hidden h-dvh shrink-0 flex-col border-r border-sidebar-border bg-sidebar lg:flex",
+        "transition-[width] duration-200 ease-standard motion-reduce:transition-none",
+        collapsed ? "w-16" : "w-64",
       )}
     >
-      <div className={cn("flex h-16 items-center gap-2.5 px-5", collapsed && "justify-center px-0")}>
-        <Link href="/" className="flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Layers aria-hidden className="size-4" />
-          </span>
+      <div className={cn("flex h-14 items-center px-4", collapsed && "justify-center px-0")}>
+        <Link href="/" className="flex items-center gap-2.5 rounded-md">
+          <BrandMark />
           {!collapsed ? (
             <span className="leading-tight">
-              <span className="block text-sm font-semibold">EDAIP</span>
-              <span className="block text-[0.6875rem] text-muted-foreground">Data &amp; AI Intelligence</span>
+              <span className="block text-body font-semibold tracking-wide">EDAIP</span>
+              <span className="block text-caption text-muted-foreground">Data you can trust</span>
             </span>
           ) : (
             <span className="sr-only">EDAIP home</span>
@@ -170,7 +182,11 @@ export function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onTogg
               className={FOOTER_ICON}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {collapsed ? <PanelLeftOpen aria-hidden className="size-4" /> : <PanelLeftClose aria-hidden className="size-4" />}
+              {collapsed ? (
+                <PanelLeftOpen aria-hidden className="size-4" />
+              ) : (
+                <PanelLeftClose aria-hidden className="size-4" />
+              )}
             </button>
           </TooltipTrigger>
           <TooltipContent side={collapsed ? "right" : "top"}>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</TooltipContent>

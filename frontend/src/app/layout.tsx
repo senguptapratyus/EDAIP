@@ -1,4 +1,7 @@
-import "@fontsource-variable/inter";
+// Self-hosted IBM Plex (OFL). Changing fonts: swap these imports and --font-ui/--font-code in tokens.css.
+import "@fontsource-variable/ibm-plex-sans/wght.css";
+import "@fontsource/ibm-plex-mono/400.css";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
@@ -12,8 +15,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f4ef" },
-    { media: "(prefers-color-scheme: dark)", color: "#141a21" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f3ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#12181f" },
   ],
 };
 

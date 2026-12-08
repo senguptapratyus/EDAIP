@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { TABS, tabForPath } from "./nav";
+import { nextStage, STAGE_TABS, TABS, tabForPath } from "./nav";
 
+// Sidebar order approved in docs/design/BRIEF.md §4 (2026-12-08).
 const REQUIRED = [
-  "Home", "Discover", "Ingestion", "OCR", "Conversion", "Quality", "Cleaning", "Mapping",
-  "Pipelines", "Warehouse", "Reports", "Dashboard", "Chat", "Review Center", "Audit Log", "Admin",
+  "Home", "Review Center", "Discover", "Ingest", "Read scans", "Quality", "Cleaning", "Mapping",
+  "Pipelines", "Warehouse", "Reports & dashboards", "Chat", "Audit log", "Settings",
 ];
 
 describe("navigation", () => {
@@ -17,6 +18,16 @@ describe("navigation", () => {
       expect(t.phase, t.label).toBeGreaterThan(0);
       expect(t.plannedFeatures?.length ?? 0, t.label).toBeGreaterThan(0);
     }
+  });
+
+  it("numbers the ten stages 1-10, one gate each, in path order", () => {
+    expect(STAGE_TABS.map((t) => t.stage)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(STAGE_TABS.map((t) => t.gates[0])).toEqual(["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"]);
+  });
+
+  it("points each stage to the next", () => {
+    expect(nextStage("quality")?.id).toBe("cleaning");
+    expect(nextStage("chat")).toBeUndefined();
   });
 
   it("finds the tab for nested paths", () => {

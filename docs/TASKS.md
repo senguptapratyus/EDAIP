@@ -12,7 +12,7 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 | 4 | PostgreSQL + Alembic: `dataset`, `dataset_version`, `review_item`, `audit_event` | ✅ | `source` table moved to Phase 1 task 2, where it is first used |
 | 5 | Review + audit services and API, typed reason for high risk | ✅ | 29 unit + 15 integration tests |
 | 6 | Compose: postgres, minio, redis, backend, worker, frontend; healthchecks | ✅ | Ollama profile dropped (no local LLM). MinIO built from source |
-| 7 | Frontend shell: tokens, light/dark, Inter, 16 tabs, top bar, Review Center everywhere | ✅ | |
+| 7 | Frontend shell: tokens, light/dark, 16 tabs, top bar, Review Center everywhere | ✅ | Superseded by the UI design track below |
 | 8 | Design-system page `/design-system` | ✅ | **Waiting for approval before more screens** |
 | 9 | OpenAPI → TypeScript client + up-to-date check | ✅ | `scripts/export_openapi.py --check` |
 | 10 | CI: ruff, mypy, pytest, eslint, tsc, vitest, route smoke test | 🔶 | Written; not yet run on GitHub (no remote). Smoke test uses fetch, not Playwright |
@@ -22,6 +22,23 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 | 14 | Copy IMAP core into `packages/mapping` with provenance | ✅ | Scores match to 1e-9; model hash-checked; Linux check in the backend image |
 | 15 | `DQService` / `MappingService` adapters + tests | ✅ | Proposals for G5/G6; mapping routed by `thresholds.mapping.auto_approve` |
 | 16 | `dq_rules.yaml`, `mapping.yaml` with startup validation | 🔶 | `mapping.yaml` done and validated. `dq_rules.yaml` moves to Phase 2 (custom assessment settings): the DQ thresholds are module constants in the copied code |
+
+## UI design track (docs/design/BRIEF.md)
+
+| # | Task | Status | Notes |
+|---|---|---|---|
+| D0 | Design brief | ✅ | Approved 2026-12-08 with recommended options (sidebar regroup, IBM Plex, teal, Harbour Mutual sample) |
+| D1 | Tokens in `src/styles/tokens.css`; contrast checker | ✅ | 120 pairs pass AA in both themes (`npm run tokens:check`, `docs/design/contrast.md`) |
+| D2 | shadcn/ui restyled through tokens (focus ring, radii, density, z-index, shadows) | ✅ | Fixed: components imported an unrelated npm package `cn` |
+| D3 | New components: layer chip, stepper, score gauge, dimension bars, sparkline, diff viewer, SQL block, drawer, kbd, time, states | ✅ | |
+| D4 | Sidebar regrouped (14 entries, numbered stages), feature flags, redirects for old routes | ✅ | `/admin`→`/settings`, `/dashboard`→`/reports`, `/conversion`→`/cleaning` |
+| D5 | Design-system page rebuilt on Harbour Mutual sample data | ✅ | **Waiting for approval** (screenshots light + dark) |
+| D6 | Storybook with stories for every component state, a11y addon | 🔶 | Builds; stories written. Story-level a11y/interaction runs not yet in CI |
+| D7 | Prettier, pre-commit hook | 🔶 | lefthook installed (ruff, eslint, contrast). Prettier adoption pending as one formatting commit |
+| D8 | Playwright e2e + axe + visual regression; Lighthouse CI budgets | ⏳ | Screenshot script exists (`npm run screenshots`); comparison and budgets not set up |
+| D9 | Docs: TOKENS, COMPONENTS, MOTION, COPY, ADRs, CHANGELOG | ⏳ | Only BRIEF.md and contrast.md so far |
+| D10 | Reference screen: Quality tab | ⏳ | After design-system approval |
+| D11 | Demo mode, command palette over datasets, shortcuts help overlay | ⏳ | Flag `demoMode` exists; palette lists pages only |
 
 ## Phase 1: ingestion to Bronze
 
@@ -34,4 +51,6 @@ Not started. See `docs/INTEGRATION_NOTES.md` §6.
 
 - No authentication yet: the reviewer name is typed in the UI and stored in the browser. Planned before any
   shared deployment.
+- Fixed 2026-12-08: the root `.gitignore` rule `data/` also hid `frontend/src/components/data/`, so the
+  data table was never committed in Phase 0 and Tailwind skipped scanning it. Now `/data/`.
 - Review gates G1–G10 are provisional (the plan document with the official gate list was not provided).

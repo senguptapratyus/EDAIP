@@ -1,8 +1,42 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type DefaultError,
+  type QueryKey,
+  useMutation,
+  useQuery as useTanstackQuery,
+  useQueryClient,
+  type UseQueryOptions,
+  type UseQueryResult,
+} from "@tanstack/react-query";
+
+import { useHydrated } from "@/lib/use-hydrated";
 
 import { api, unwrap, type ReviewStatus } from "./client";
+
+/**
+ * useQuery that reports "pending" until this component has hydrated. Without it, data that
+ * arrives while a later part of the page is still hydrating renders differently from the server
+ * HTML (a hydration mismatch). After hydration it is the plain TanStack result.
+ */
+function useQuery<TData, TError = DefaultError, TKey extends QueryKey = QueryKey>(
+  options: UseQueryOptions<TData, TError, TData, TKey>,
+): UseQueryResult<TData, TError> {
+  const hydrated = useHydrated();
+  const result = useTanstackQuery(options);
+  if (hydrated) return result;
+  return {
+    ...result,
+    data: undefined,
+    error: null,
+    status: "pending",
+    fetchStatus: "idle",
+    isPending: true,
+    isLoading: true,
+    isSuccess: false,
+    isError: false,
+  } as UseQueryResult<TData, TError>;
+}
 
 export const keys = {
   health: ["health"] as const,

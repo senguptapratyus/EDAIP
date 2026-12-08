@@ -28,7 +28,7 @@ frontend/playwright-report/
 *.tsbuildinfo
 
 # Local runtime data
-data/
+/data/
 var/
 *.log
 

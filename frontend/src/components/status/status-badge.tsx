@@ -11,18 +11,18 @@ import {
   TriangleAlert,
 } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 
 export type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "accent";
 
-const TONE_CLASSES: Record<Tone, string> = {
-  success: "bg-success-soft text-success",
-  warning: "bg-warning-soft text-warning",
-  danger: "bg-danger-soft text-danger",
-  info: "bg-info-soft text-info",
-  neutral: "bg-surface-2 text-muted-foreground",
-  accent: "bg-primary-soft text-primary",
-};
+const TONE_VARIANT = {
+  success: "success",
+  warning: "warning",
+  danger: "danger",
+  info: "info",
+  neutral: "neutral",
+  accent: "brand",
+} as const satisfies Record<Tone, string>;
 
 const TONE_ICONS: Record<Tone, LucideIcon> = {
   success: CircleCheck,
@@ -49,16 +49,10 @@ export function StatusBadge({
 }) {
   const Icon = icon ?? TONE_ICONS[tone];
   return (
-    <span
-      className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium whitespace-nowrap",
-        TONE_CLASSES[tone],
-        className,
-      )}
-    >
-      <Icon aria-hidden className="size-3.5" />
+    <Badge variant={TONE_VARIANT[tone]} size="md" className={className}>
+      <Icon aria-hidden data-icon="inline-start" />
       {label}
-    </span>
+    </Badge>
   );
 }
 
@@ -86,7 +80,7 @@ export function RiskBadge({ risk }: { risk: "low" | "high" }) {
 export function GateBadge({ gate, name }: { gate: string; name?: string }) {
   return (
     <span
-      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border bg-surface px-2 text-xs font-medium tabular text-muted-foreground"
+      className="inline-flex h-6 shrink-0 items-center gap-1 rounded-sm border border-border bg-surface px-1.5 font-mono text-caption text-muted-foreground"
       title={name ? `${gate}: ${name}` : gate}
     >
       <span className="text-foreground">{gate}</span>

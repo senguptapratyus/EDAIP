@@ -9,9 +9,10 @@ import { StatusBadge } from "@/components/status/status-badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Time } from "@/components/ui/time";
 import type { AuditEvent } from "@/lib/api/client";
 import { useAudit, useVerifyAudit } from "@/lib/api/hooks";
-import { formatDateTime, formatInt } from "@/lib/format";
+import { formatInt } from "@/lib/format";
 
 const ACTIONS = ["review.proposed", "review.approved", "review.rejected", "review.auto_approved"];
 
@@ -31,7 +32,7 @@ export function AuditLog() {
   const columns = useMemo<TableColumn<AuditEvent>[]>(
     () => [
       { accessorKey: "id", header: "#", meta: { numeric: true }, size: 70 },
-      { accessorKey: "occurred_at", header: "When", cell: (c) => formatDateTime(c.getValue() as string) },
+      { accessorKey: "occurred_at", header: "When", cell: (c) => <Time value={c.getValue() as string} /> },
       { accessorKey: "actor", header: "Who" },
       {
         accessorKey: "action",
@@ -74,8 +75,8 @@ export function AuditLog() {
           role="status"
           className={
             verify.data.ok
-              ? "mb-6 flex items-start gap-3 rounded-xl border border-success/30 bg-success-soft p-4 text-sm"
-              : "mb-6 flex items-start gap-3 rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm"
+              ? "mb-6 flex items-start gap-3 rounded-lg border border-success/30 bg-success-soft p-4 text-body"
+              : "mb-6 flex items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4 text-body"
           }
         >
           {verify.data.ok ? (
@@ -136,16 +137,16 @@ export function AuditLog() {
           <SheetHeader>
             <SheetTitle>Event #{open?.id}</SheetTitle>
             <SheetDescription>
-              {open?.action} by {open?.actor} · {formatDateTime(open?.occurred_at)}
+              {open?.action} by {open?.actor} · <Time value={open?.occurred_at} />
             </SheetDescription>
           </SheetHeader>
           {open ? (
-            <div className="space-y-4 px-4 pb-6 text-sm">
+            <div className="space-y-4 px-4 pb-6 text-body">
               <div>
-                <p className="mb-1 text-xs text-muted-foreground">Details (secrets are removed before storage)</p>
-                <pre className="overflow-auto rounded-lg bg-surface-2 p-3 font-mono text-xs">{JSON.stringify(open.details, null, 2)}</pre>
+                <p className="mb-1 text-caption text-muted-foreground">Details (secrets are removed before storage)</p>
+                <pre className="overflow-auto rounded-lg bg-surface-2 p-3 font-mono text-caption">{JSON.stringify(open.details, null, 2)}</pre>
               </div>
-              <div className="space-y-1 font-mono text-xs break-all text-muted-foreground">
+              <div className="space-y-1 font-mono text-caption break-all text-muted-foreground">
                 <p><span className="font-sans text-foreground">Entity:</span> {open.entity_type} {open.entity_id}</p>
                 <p><span className="font-sans text-foreground">Hash:</span> {open.hash}</p>
                 <p><span className="font-sans text-foreground">Previous:</span> {open.prev_hash}</p>

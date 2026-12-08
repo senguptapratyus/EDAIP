@@ -49,7 +49,7 @@ export function ReasonField({
           Reason {required ? <span className="text-muted-foreground">(required)</span> : <span className="text-muted-foreground">(optional)</span>}
         </Label>
         {required ? (
-          <span id={`${id}-count`} className="text-xs text-muted-foreground tabular" aria-live="polite">
+          <span id={`${id}-count`} className="text-caption text-muted-foreground tabular" aria-live="polite">
             {length} / {minChars} characters minimum
           </span>
         ) : null}
@@ -100,10 +100,10 @@ export function DecisionPanel({ item, minChars }: { item: ReviewItem; minChars: 
   const reasonReady = !highRisk || reason.trim().length >= minChars;
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-surface-2/50 p-5">
+    <div className="space-y-4 rounded-lg border border-border bg-surface-2/50 p-5">
       <div>
-        <h3 className="text-sm font-semibold">Your decision</h3>
-        <p className="mt-0.5 text-sm text-muted-foreground">
+        <h3 className="text-body font-semibold">Your decision</h3>
+        <p className="mt-0.5 text-body text-muted-foreground">
           {highRisk
             ? "This is a high-risk action. You'll confirm the affected rows and give a reason."
             : "Approving lets the platform apply this change. Rejecting means it is never applied."}
@@ -116,7 +116,7 @@ export function DecisionPanel({ item, minChars }: { item: ReviewItem; minChars: 
           <Input id={nameId} value={draftName} onChange={(e) => setDraftName(e.target.value)} placeholder="Recorded with your decision" />
         </div>
       ) : (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-caption text-muted-foreground">
           Deciding as <span className="font-medium text-foreground">{reviewer}</span>
         </p>
       )}

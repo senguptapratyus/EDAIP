@@ -47,7 +47,7 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
                   <Icon aria-hidden />
                   <span>{tab.label}</span>
                   {tab.status === "planned" ? (
-                    <span className="ml-auto text-xs text-muted-foreground">Planned</span>
+                    <span className="ml-auto text-caption text-muted-foreground">Planned</span>
                   ) : null}
                 </CommandItem>
               );
