@@ -41,9 +41,20 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 | D11 | Demo mode, command palette over datasets, shortcuts help overlay | ✅ | Harbour Mutual workspace store (`src/lib/workspace.ts`), TopBar dataset switcher, `Ctrl+K` dataset/action search, `?` shortcuts dialog, Review Center `J`/`K`/`A`/`R` |
 | D12 | Stage workspaces 1–10 (Discover through Chat) | 🔶 | Full interactive UI across all 10 stages backed by Harbour Mutual demo workspace; live DB/MinIO persistence arrives with backend Phases 1–9 |
 
-## Phase 1: ingestion to Bronze
+## Phase 1: topic planning, ingestion to Bronze, OCR (branch `phase-1`)
 
-Not started. See `docs/INTEGRATION_NOTES.md` §6.
+Plan stages 1–3, gates G1–G3. Task list in `docs/INTEGRATION_NOTES.md` §6.
+
+| # | Task | Status | Notes |
+|---|------|--------|-------|
+| 0 | Align with the plan: plan saved, gates from §7, UI gates renumbered, RQ kept | ✅ | Approved 2026-12-08 |
+| 1 | Migration 0002: topic_request, source, ingestion_run, bronze_object, ingestion_run_object, ocr_document, ocr_field | ✅ | DB triggers guard Bronze identity and OCR readings; model/migration drift test |
+| 2 | Bronze object store (write-once, content-addressed) | ⬜ | |
+| 3 | Stage 1 topic planner + G1 | ⬜ | |
+| 4 | Stage 2 connectors, polite fetch, PII flags, G2 | ⬜ | |
+| 5 | Stage 3 OCR + G3 | ⬜ | |
+| 6 | API, TS client, Discover/Ingest/OCR wired to the API | ⬜ | |
+| 7 | Remaining tests and acceptance run | ⬜ | |
 
 ## Known gaps
 
