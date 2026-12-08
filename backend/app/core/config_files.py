@@ -109,11 +109,69 @@ class MappingConfig(BaseModel):
     alternates: int = Field(ge=0, le=20)
 
 
+SourceType = Literal["upload", "db", "portal", "api", "wikipedia", "wikidata", "web_page"]
+
+
+class ConnectorInfo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(pattern=r"^[a-z][a-z0-9_]{1,39}$")
+    name: str
+    type: SourceType
+    implemented: bool
+    base_url: str = Field(pattern=r"^https://")
+    licence: str
+    terms_url: str = Field(pattern=r"^https://")
+    terms_note: str
+    # False when the source's terms forbid automated collection: it is never proposed or fetched.
+    collection_allowed: bool
+
+
+class FetchSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    user_agent: str = Field(min_length=5)
+    timeout_seconds: float = Field(gt=0, le=120)
+    max_response_bytes: int = Field(gt=0)
+    min_seconds_between_requests: float = Field(ge=0.1)
+    robots_cache_seconds: int = Field(ge=0)
+
+
+class UploadSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    max_file_bytes: int = Field(gt=0)
+
+
+class CollectionConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    connectors: list[ConnectorInfo]
+    default_source_types: list[SourceType] = Field(min_length=1)
+    fetch: FetchSettings
+    upload: UploadSettings
+
+    @field_validator("connectors")
+    @classmethod
+    def _unique_ids(cls, connectors: list[ConnectorInfo]) -> list[ConnectorInfo]:
+        ids = [c.id for c in connectors]
+        if len(ids) != len(set(ids)):
+            raise ValueError("duplicate connector id")
+        return connectors
+
+    def usable(self) -> list[ConnectorInfo]:
+        """Connectors the planner may propose: implemented and allowed by their terms."""
+        return [c for c in self.connectors if c.implemented and c.collection_allowed]
+
+    def get(self, connector_id: str) -> ConnectorInfo | None:
+        return next((c for c in self.connectors if c.id == connector_id), None)
+
+
 class PlatformConfig(BaseModel):
     thresholds: Thresholds
     gates: Gates
     llm: LlmConfig
     mapping: MappingConfig
+    collection: CollectionConfig
+
+    def gate(self, gate_id: str) -> Gate | None:
+        return next((g for g in self.gates.gates if g.id == gate_id), None)
 
 
 def _read(path: Path) -> dict:
@@ -130,6 +188,7 @@ def load_config(config_dir: Path) -> PlatformConfig:
         gates=Gates.model_validate(_read(config_dir / "gates.yaml")),
         llm=LlmConfig.model_validate(_read(config_dir / "llm.yaml")),
         mapping=MappingConfig.model_validate(_read(config_dir / "mapping.yaml")),
+        collection=CollectionConfig.model_validate(_read(config_dir / "collection.yaml")),
     )
 
 

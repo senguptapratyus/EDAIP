@@ -52,7 +52,7 @@ def _all_gates() -> list[dict]:
 
 
 def _write_with_gates(tmp: Path, gates: list[dict]) -> None:
-    for name in ("thresholds.yaml", "llm.yaml", "mapping.yaml"):
+    for name in ("thresholds.yaml", "llm.yaml", "mapping.yaml", "collection.yaml"):
         (tmp / name).write_text((CONFIG_DIR / name).read_text(encoding="utf-8"), encoding="utf-8")
     _write(tmp, "gates.yaml", {"gates": gates})
 

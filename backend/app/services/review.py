@@ -88,12 +88,13 @@ def create(
 ) -> ReviewItem:
     """Queue a proposal. If a threshold rule is given and the confidence meets it, the fixed rule
     approves it (status auto_approved). High-risk items are never auto-approved."""
-    known_gates = {g.id for g in config.gates.gates}
-    if proposal.gate not in known_gates:
+    gate = config.gate(proposal.gate)
+    if gate is None:
         raise ReviewError(f"unknown gate {proposal.gate!r}")
     cap = config.thresholds.review.max_affected_rows_in_item
     auto = (
-        auto_approve_threshold is not None
+        gate.auto_approve == "rule"  # plan section 7: G1, G7, G9 always need a person
+        and auto_approve_threshold is not None
         and proposal.confidence is not None
         and proposal.risk == "low"
         and proposal.confidence >= auto_approve_threshold
