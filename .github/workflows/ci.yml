@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "phase-*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      # Throwaway containers that live only for this job; the password is not a secret.
+      postgres:
+        image: postgres:16.10-alpine
+        env:
+          POSTGRES_USER: edaip
+          POSTGRES_PASSWORD: ci-throwaway
+          POSTGRES_DB: edaip
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U edaip" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.4-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      EDAIP_TEST_DATABASE_URL: postgresql+psycopg://edaip:ci-throwaway@127.0.0.1:5432/edaip_test
+      EDAIP_TEST_REDIS_URL: redis://127.0.0.1:6379/1
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.17"
+          python-version: "3.12"
+      - name: Install (locked)
+        run: uv sync --frozen --all-packages
+      - name: Lint
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Type check
+        run: uv run mypy backend/app scripts
+      - name: Unit tests
+        run: uv run pytest -m "not integration"
+      - name: Integration tests (PostgreSQL, Redis)
+        run: uv run pytest -m integration
+      - name: OpenAPI schema is current
+        run: uv run python scripts/export_openapi.py --check
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.23.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Every route answers
+        run: |
+          cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/
+          PORT=3000 HOSTNAME=127.0.0.1 node .next/standalone/server.js &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3000/ >/dev/null && break; sleep 1; done
+          npm run smoke
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Compose file is valid
+        run: |
+          python scripts/init_env.py
+          docker compose config --quiet

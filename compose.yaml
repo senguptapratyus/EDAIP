@@ -1,0 +1,7 @@
+# Entry point so `docker compose up` works from the repository root.
+# The stack itself is defined in infrastructure/docker-compose.yml.
+name: edaip
+
+include:
+  - path: infrastructure/docker-compose.yml
+    env_file: .env
