@@ -124,6 +124,8 @@ class BronzeObject(Base):
     row_count: Mapped[int | None] = mapped_column(BigInteger)
     column_count: Mapped[int | None]
     pii_flags: Mapped[list[Any]] = mapped_column(default=list)
+    # How it was obtained when first landed: URL or query, licence, connector version. No secrets.
+    meta: Mapped[dict[str, Any]] = mapped_column(default=dict)
     needs_ocr: Mapped[bool] = mapped_column(Boolean, default=False)
     # G2 "drop": excluded from the pipeline. The object itself is kept.
     excluded: Mapped[bool] = mapped_column(Boolean, default=False)
