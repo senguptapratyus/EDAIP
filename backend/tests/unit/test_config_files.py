@@ -45,3 +45,44 @@ def test_duplicate_gate_is_rejected(tmp_path):
     _write(tmp_path, "gates.yaml", {"gates": [gate, gate]})
     with pytest.raises(ValidationError):
         load_config(tmp_path)
+
+
+def _all_gates() -> list[dict]:
+    return [{"id": f"G{i}", "name": "a", "stage": "s", "description": "d"} for i in range(1, 11)]
+
+
+def _write_with_gates(tmp: Path, gates: list[dict]) -> None:
+    for name in ("thresholds.yaml", "llm.yaml", "mapping.yaml"):
+        (tmp / name).write_text((CONFIG_DIR / name).read_text(encoding="utf-8"), encoding="utf-8")
+    _write(tmp, "gates.yaml", {"gates": gates})
+
+
+def test_gates_follow_plan_section_7():
+    gates = {g.id: g for g in load_config(CONFIG_DIR).gates.gates}
+    # Plan section 7: these gates are never approved by a rule.
+    assert {gid for gid, g in gates.items() if g.auto_approve == "never"} == {"G1", "G7", "G9"}
+    assert gates["G10"].auto_approve == "n/a"
+    assert gates["G7"].name == "Warehouse load"
+    assert gates["G9"].name == "Dashboard publishing"
+
+
+def test_missing_gate_is_rejected(tmp_path):
+    _write_with_gates(tmp_path, _all_gates()[:-1])
+    with pytest.raises(ValidationError, match="missing gates: G10"):
+        load_config(tmp_path)
+
+
+def test_rule_gate_needs_a_condition(tmp_path):
+    gates = _all_gates()
+    gates[1]["auto_approve"] = "rule"
+    _write_with_gates(tmp_path, gates)
+    with pytest.raises(ValidationError, match="auto_approved_when"):
+        load_config(tmp_path)
+
+
+def test_unknown_gate_field_is_rejected(tmp_path):
+    gates = _all_gates()
+    gates[0]["auto_aprove"] = "never"
+    _write_with_gates(tmp_path, gates)
+    with pytest.raises(ValidationError):
+        load_config(tmp_path)

@@ -126,7 +126,7 @@ def seed(session: Session, config: PlatformConfig) -> list[ReviewItem]:
         ),
         (
             review.Proposal(
-                gate="G8",
+                gate="G7",
                 stage="warehouse",
                 kind="warehouse.load",
                 proposed_by=DEMO_ACTOR,

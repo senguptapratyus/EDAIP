@@ -33,10 +33,23 @@ class Thresholds(BaseModel):
 
 
 class Gate(BaseModel):
+    """One review gate, as defined in the plan (docs/EDAIP_v2_Project_Plan.md section 7)."""
+
+    model_config = ConfigDict(extra="forbid")
     id: str = Field(pattern=r"^G([1-9]|10)$")
     name: str
     stage: str
     description: str
+    # never: only a person decides. rule: a fixed rule may approve. n/a: nothing is approved here.
+    auto_approve: Literal["never", "rule", "n/a"] = "never"
+    auto_approved_when: str | None = None
+    needs_person: str = "Always."
+
+    @model_validator(mode="after")
+    def _rule_needs_condition(self) -> Gate:
+        if (self.auto_approve == "rule") != (self.auto_approved_when is not None):
+            raise ValueError(f"{self.id}: auto_approved_when goes with auto_approve: rule, and only with it")
+        return self
 
 
 class Gates(BaseModel):
@@ -48,6 +61,9 @@ class Gates(BaseModel):
         ids = [g.id for g in gates]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate gate id")
+        missing = {f"G{n}" for n in range(1, 11)} - set(ids)
+        if missing:
+            raise ValueError(f"missing gates: {', '.join(sorted(missing, key=lambda g: int(g[1:])))}")
         return gates
 
 
