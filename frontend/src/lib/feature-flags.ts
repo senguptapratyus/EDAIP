@@ -5,16 +5,16 @@
 export const TAB_FLAGS = {
   home: "ready",
   reviews: "ready",
-  discover: "planned",
-  ingestion: "planned",
-  ocr: "planned",
-  quality: "planned",
-  cleaning: "planned",
-  mapping: "planned",
-  pipelines: "planned",
-  warehouse: "planned",
-  reports: "planned",
-  chat: "planned",
+  discover: "ready",
+  ingestion: "ready",
+  ocr: "ready",
+  quality: "ready",
+  cleaning: "ready",
+  mapping: "ready",
+  pipelines: "ready",
+  warehouse: "ready",
+  reports: "ready",
+  chat: "ready",
   audit: "ready",
   settings: "ready",
 } as const satisfies Record<string, "ready" | "planned">;
@@ -24,5 +24,5 @@ export type TabId = keyof typeof TAB_FLAGS;
 /** Product features that are not tabs. */
 export const FEATURE_FLAGS = {
   /** Demo mode: loads the Harbour Mutual sample and walks the full path. */
-  demoMode: false,
+  demoMode: true,
 } as const;

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { PlannedPage } from "@/components/planned-page";
+import { QualityView } from "./quality-view";
 
 export const metadata: Metadata = { title: "Quality" };
 
 export default function Page() {
-  return <PlannedPage id="quality" />;
+  return <QualityView />;
 }

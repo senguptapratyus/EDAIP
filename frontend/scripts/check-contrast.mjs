@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Measures WCAG 2.x contrast for every token pair the UI relies on, in both themes.
-// Usage: node scripts/check-contrast.mjs            → prints a table, exits 1 on any failure
-//        node scripts/check-contrast.mjs --markdown → also writes ../docs/design/contrast.md
+// Usage: node scripts/check-contrast.mjs            -> prints a table, exits 1 on any failure
+//        node scripts/check-contrast.mjs --markdown -> also writes ../docs/design/contrast.md
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -60,25 +60,28 @@ const ratio = (a, b) => {
 };
 
 const TEXT = 4.5;
-const UI = 3; // non-text: borders of controls, focus ring, layer marks, chart marks
+const UI = 3;
 const surfaces = ["--background", "--surface", "--surface-2"];
 
 /** [foreground, background, minimum, what it is] */
 const pairs = [];
 for (const s of surfaces) {
-  for (const t of ["--foreground", "--muted-foreground", "--brand", "--success", "--warning", "--danger", "--info",
-    "--bronze", "--silver", "--gold"]) pairs.push([t, s, TEXT, "text"]);
-  pairs.push(["--input", s, UI, "control border"], ["--ring", s, UI, "focus ring"]);
+  for (const t of ["--foreground", "--muted-foreground", "--brand", "--stamp", "--approved", "--rejected"]) {
+    pairs.push([t, s, TEXT, "text"]);
+  }
+  pairs.push(["--held", s, UI, "held mark"], ["--input", s, UI, "control border"], ["--ring", s, UI, "focus ring"]);
 }
 pairs.push(["--foreground", "--hover", TEXT, "text on hover row"]);
 pairs.push(["--muted-foreground", "--hover", TEXT, "secondary text on hover row"]);
 pairs.push(["--foreground", "--sidebar", TEXT, "sidebar text"], ["--muted-foreground", "--sidebar", TEXT, "sidebar secondary"]);
 pairs.push(["--brand-ink", "--brand", TEXT, "primary button text"]);
-pairs.push(["--brand", "--brand-soft", TEXT, "selected item text"]);
-for (const s of ["success", "warning", "danger", "info"]) pairs.push([`--${s}`, `--${s}-soft`, TEXT, "status badge text"]);
+pairs.push(["--stamp-ink", "--stamp", TEXT, "stamp badge text"]);
+pairs.push(["--stamp", "--stamp-soft", TEXT, "stamp text on soft fill"]);
+for (const s of ["success", "danger"]) pairs.push([`--${s}`, `--${s}-soft`, TEXT, "status text"]);
+pairs.push(["--foreground", "--warning-soft", TEXT, "held text on soft fill"]);
 for (const d of ["added", "removed", "changed"]) pairs.push(["--foreground", `--diff-${d}`, TEXT, "diff cell text"]);
 for (const l of ["bronze", "silver", "gold"]) {
-  pairs.push([`--${l}-mark`, "--surface", UI, "layer mark"], [`--${l}-mark`, "--background", UI, "layer mark"]);
+  pairs.push([`--${l}-mark`, "--surface", UI, "layer square mark"]);
 }
 for (let i = 1; i <= 5; i++) pairs.push([`--chart-${i}`, "--surface", UI, "chart mark"]);
 

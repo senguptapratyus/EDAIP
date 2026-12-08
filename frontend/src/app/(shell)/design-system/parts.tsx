@@ -4,35 +4,32 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** A section of the design-system page: overline number, title, one line of purpose. */
+/** A section of the design-system page: sentence-case heading and a 1px rule. */
 export function Section({
   id,
-  index,
   title,
   description,
   children,
 }: {
   id: string;
-  index: string;
   title: string;
   description?: string;
   children: ReactNode;
 }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-20 space-y-5">
-      <div className="border-b border-border-strong pb-2">
-        <p className="font-mono text-caption text-muted-foreground">{index}</p>
+      <div className="border-b border-border-strong pb-2.5">
         <h2 id={`${id}-title`} className="text-section">
           {title}
         </h2>
-        {description ? <p className="mt-0.5 max-w-3xl text-muted-foreground">{description}</p> : null}
+        {description ? <p className="mt-1 max-w-3xl text-muted-foreground">{description}</p> : null}
       </div>
       {children}
     </section>
   );
 }
 
-/** A labelled specimen: what it is on the left, the thing itself on the right. */
+/** A labelled specimen: what it is on the left, the example on the right, separated by 1px rules. */
 export function Specimen({ label, note, children, className }: { label: string; note?: string; children: ReactNode; className?: string }) {
   return (
     <div className={cn("grid gap-3 border-b border-border py-4 last:border-b-0 md:grid-cols-[12rem_1fr]", className)}>
@@ -45,11 +42,12 @@ export function Specimen({ label, note, children, className }: { label: string; 
   );
 }
 
+/** Ruled surface block without heavy card borders around every section. */
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-lg border border-border bg-surface p-5", className)}>{children}</div>;
+  return <div className={cn("border-t border-b border-border py-4", className)}>{children}</div>;
 }
 
-/* ---- live contrast: measured from the rendered colours, so it is right in both themes ---- */
+/* ---- live contrast: measured from the rendered colours in both themes ---- */
 
 function parseRgb(css: string): [number, number, number] | null {
   const m = css.match(/rgba?\(([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)/);
@@ -72,7 +70,6 @@ export function contrast(a: [number, number, number], b: [number, number, number
   return (x + 0.05) / (y + 0.05);
 }
 
-/** Resolve a CSS variable to rgb by letting the browser compute it. */
 function useResolved(token: string, deps: unknown[]) {
   const ref = useRef<HTMLSpanElement>(null);
   const [rgb, setRgb] = useState<[number, number, number] | null>(null);
@@ -97,7 +94,6 @@ export function useThemeKey() {
   return key;
 }
 
-/** A colour swatch with its token name and the contrast it achieves against a background. */
 export function Swatch({
   token,
   name,
@@ -108,7 +104,6 @@ export function Swatch({
   token: string;
   name: string;
   against?: string;
-  /** Minimum ratio this token must meet against `against`; omitted for surfaces. */
   min?: number;
   kind?: "text" | "mark" | "surface";
 }) {
@@ -118,12 +113,12 @@ export function Swatch({
   const ratio = fg.rgb && bg.rgb ? contrast(fg.rgb, bg.rgb) : null;
   const pass = ratio !== null && min !== undefined ? ratio >= min : undefined;
   return (
-    <div className="flex items-center gap-3 py-1.5">
+    <div className="flex items-center gap-3 border-b border-border py-2 last:border-b-0">
       {fg.probe}
       {bg.probe}
       <span
         aria-hidden
-        className={cn("size-9 shrink-0 border border-border", kind === "mark" ? "rounded-full" : "rounded-sm")}
+        className={cn("shrink-0 rounded-sm border border-border", kind === "mark" ? "size-4" : "size-8")}
         style={{ background: `var(${token})` }}
       />
       <div className="min-w-0 flex-1">
@@ -132,9 +127,9 @@ export function Swatch({
       </div>
       {min !== undefined ? (
         <p className="text-right font-mono text-caption tabular">
-          <span className={pass ? "text-foreground" : "text-danger"}>{ratio ? ratio.toFixed(2) : "…"}:1</span>
+          <span className={pass ? "text-foreground" : "text-danger"}>{ratio ? ratio.toFixed(2) : "..."}:1</span>
           <span className="block text-muted-foreground">
-            {pass === false ? "fails" : "≥"} {min} on {against.replace("--", "")}
+            {pass === false ? "fails" : ">="} {min} on {against.replace("--", "")}
           </span>
         </p>
       ) : null}

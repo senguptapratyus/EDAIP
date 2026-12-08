@@ -5,123 +5,99 @@ Minimums: 4.5:1 for text, 3:1 for control borders, focus ring, layer marks and c
 
 | Theme | Foreground | Background | Use | Ratio | Min | |
 |---|---|---|---|---:|---:|---|
-| light | `--foreground` | `--background` | text | 13.48 | 4.5 | pass |
-| light | `--muted-foreground` | `--background` | text | 5.59 | 4.5 | pass |
-| light | `--brand` | `--background` | text | 5.66 | 4.5 | pass |
-| light | `--success` | `--background` | text | 5.66 | 4.5 | pass |
-| light | `--warning` | `--background` | text | 5.71 | 4.5 | pass |
-| light | `--danger` | `--background` | text | 6.13 | 4.5 | pass |
-| light | `--info` | `--background` | text | 6.06 | 4.5 | pass |
-| light | `--bronze` | `--background` | text | 5.56 | 4.5 | pass |
-| light | `--silver` | `--background` | text | 5.14 | 4.5 | pass |
-| light | `--gold` | `--background` | text | 5.17 | 4.5 | pass |
-| light | `--input` | `--background` | control border | 3.53 | 3 | pass |
-| light | `--ring` | `--background` | focus ring | 5.66 | 3 | pass |
-| light | `--foreground` | `--surface` | text | 14.32 | 4.5 | pass |
-| light | `--muted-foreground` | `--surface` | text | 5.94 | 4.5 | pass |
-| light | `--brand` | `--surface` | text | 6.01 | 4.5 | pass |
-| light | `--success` | `--surface` | text | 6.01 | 4.5 | pass |
-| light | `--warning` | `--surface` | text | 6.06 | 4.5 | pass |
-| light | `--danger` | `--surface` | text | 6.52 | 4.5 | pass |
-| light | `--info` | `--surface` | text | 6.44 | 4.5 | pass |
-| light | `--bronze` | `--surface` | text | 5.90 | 4.5 | pass |
-| light | `--silver` | `--surface` | text | 5.46 | 4.5 | pass |
-| light | `--gold` | `--surface` | text | 5.49 | 4.5 | pass |
-| light | `--input` | `--surface` | control border | 3.75 | 3 | pass |
-| light | `--ring` | `--surface` | focus ring | 6.01 | 3 | pass |
-| light | `--foreground` | `--surface-2` | text | 12.67 | 4.5 | pass |
-| light | `--muted-foreground` | `--surface-2` | text | 5.26 | 4.5 | pass |
-| light | `--brand` | `--surface-2` | text | 5.32 | 4.5 | pass |
-| light | `--success` | `--surface-2` | text | 5.32 | 4.5 | pass |
-| light | `--warning` | `--surface-2` | text | 5.36 | 4.5 | pass |
-| light | `--danger` | `--surface-2` | text | 5.76 | 4.5 | pass |
-| light | `--info` | `--surface-2` | text | 5.70 | 4.5 | pass |
-| light | `--bronze` | `--surface-2` | text | 5.22 | 4.5 | pass |
-| light | `--silver` | `--surface-2` | text | 4.83 | 4.5 | pass |
-| light | `--gold` | `--surface-2` | text | 4.86 | 4.5 | pass |
-| light | `--input` | `--surface-2` | control border | 3.32 | 3 | pass |
-| light | `--ring` | `--surface-2` | focus ring | 5.32 | 3 | pass |
-| light | `--foreground` | `--hover` | text on hover row | 12.12 | 4.5 | pass |
-| light | `--muted-foreground` | `--hover` | secondary text on hover row | 5.03 | 4.5 | pass |
-| light | `--foreground` | `--sidebar` | sidebar text | 12.79 | 4.5 | pass |
-| light | `--muted-foreground` | `--sidebar` | sidebar secondary | 5.30 | 4.5 | pass |
-| light | `--brand-ink` | `--brand` | primary button text | 6.27 | 4.5 | pass |
-| light | `--brand` | `--brand-soft` | selected item text | 5.07 | 4.5 | pass |
-| light | `--success` | `--success-soft` | status badge text | 5.10 | 4.5 | pass |
-| light | `--warning` | `--warning-soft` | status badge text | 5.09 | 4.5 | pass |
-| light | `--danger` | `--danger-soft` | status badge text | 5.42 | 4.5 | pass |
-| light | `--info` | `--info-soft` | status badge text | 5.43 | 4.5 | pass |
-| light | `--foreground` | `--diff-added` | diff cell text | 11.44 | 4.5 | pass |
-| light | `--foreground` | `--diff-removed` | diff cell text | 11.55 | 4.5 | pass |
-| light | `--foreground` | `--diff-changed` | diff cell text | 11.07 | 4.5 | pass |
-| light | `--bronze-mark` | `--surface` | layer mark | 4.41 | 3 | pass |
-| light | `--bronze-mark` | `--background` | layer mark | 4.15 | 3 | pass |
-| light | `--silver-mark` | `--surface` | layer mark | 3.46 | 3 | pass |
-| light | `--silver-mark` | `--background` | layer mark | 3.25 | 3 | pass |
-| light | `--gold-mark` | `--surface` | layer mark | 3.34 | 3 | pass |
-| light | `--gold-mark` | `--background` | layer mark | 3.14 | 3 | pass |
-| light | `--chart-1` | `--surface` | chart mark | 3.96 | 3 | pass |
-| light | `--chart-2` | `--surface` | chart mark | 3.56 | 3 | pass |
-| light | `--chart-3` | `--surface` | chart mark | 4.98 | 3 | pass |
-| light | `--chart-4` | `--surface` | chart mark | 4.67 | 3 | pass |
-| light | `--chart-5` | `--surface` | chart mark | 3.47 | 3 | pass |
-| dark | `--foreground` | `--background` | text | 14.24 | 4.5 | pass |
-| dark | `--muted-foreground` | `--background` | text | 7.13 | 4.5 | pass |
-| dark | `--brand` | `--background` | text | 7.26 | 4.5 | pass |
-| dark | `--success` | `--background` | text | 8.41 | 4.5 | pass |
-| dark | `--warning` | `--background` | text | 8.35 | 4.5 | pass |
-| dark | `--danger` | `--background` | text | 7.47 | 4.5 | pass |
-| dark | `--info` | `--background` | text | 8.34 | 4.5 | pass |
-| dark | `--bronze` | `--background` | text | 7.28 | 4.5 | pass |
-| dark | `--silver` | `--background` | text | 9.46 | 4.5 | pass |
-| dark | `--gold` | `--background` | text | 8.85 | 4.5 | pass |
-| dark | `--input` | `--background` | control border | 4.06 | 3 | pass |
-| dark | `--ring` | `--background` | focus ring | 7.26 | 3 | pass |
-| dark | `--foreground` | `--surface` | text | 13.11 | 4.5 | pass |
-| dark | `--muted-foreground` | `--surface` | text | 6.57 | 4.5 | pass |
-| dark | `--brand` | `--surface` | text | 6.69 | 4.5 | pass |
-| dark | `--success` | `--surface` | text | 7.74 | 4.5 | pass |
-| dark | `--warning` | `--surface` | text | 7.69 | 4.5 | pass |
-| dark | `--danger` | `--surface` | text | 6.87 | 4.5 | pass |
-| dark | `--info` | `--surface` | text | 7.68 | 4.5 | pass |
-| dark | `--bronze` | `--surface` | text | 6.70 | 4.5 | pass |
-| dark | `--silver` | `--surface` | text | 8.71 | 4.5 | pass |
-| dark | `--gold` | `--surface` | text | 8.15 | 4.5 | pass |
-| dark | `--input` | `--surface` | control border | 3.74 | 3 | pass |
-| dark | `--ring` | `--surface` | focus ring | 6.69 | 3 | pass |
-| dark | `--foreground` | `--surface-2` | text | 11.90 | 4.5 | pass |
-| dark | `--muted-foreground` | `--surface-2` | text | 5.96 | 4.5 | pass |
-| dark | `--brand` | `--surface-2` | text | 6.07 | 4.5 | pass |
-| dark | `--success` | `--surface-2` | text | 7.02 | 4.5 | pass |
-| dark | `--warning` | `--surface-2` | text | 6.98 | 4.5 | pass |
-| dark | `--danger` | `--surface-2` | text | 6.24 | 4.5 | pass |
-| dark | `--info` | `--surface-2` | text | 6.97 | 4.5 | pass |
-| dark | `--bronze` | `--surface-2` | text | 6.08 | 4.5 | pass |
-| dark | `--silver` | `--surface-2` | text | 7.90 | 4.5 | pass |
-| dark | `--gold` | `--surface-2` | text | 7.40 | 4.5 | pass |
-| dark | `--input` | `--surface-2` | control border | 3.39 | 3 | pass |
-| dark | `--ring` | `--surface-2` | focus ring | 6.07 | 3 | pass |
-| dark | `--foreground` | `--hover` | text on hover row | 11.42 | 4.5 | pass |
-| dark | `--muted-foreground` | `--hover` | secondary text on hover row | 5.72 | 4.5 | pass |
-| dark | `--foreground` | `--sidebar` | sidebar text | 13.69 | 4.5 | pass |
-| dark | `--muted-foreground` | `--sidebar` | sidebar secondary | 6.86 | 4.5 | pass |
-| dark | `--brand-ink` | `--brand` | primary button text | 7.18 | 4.5 | pass |
-| dark | `--brand` | `--brand-soft` | selected item text | 5.41 | 4.5 | pass |
-| dark | `--success` | `--success-soft` | status badge text | 6.16 | 4.5 | pass |
-| dark | `--warning` | `--warning-soft` | status badge text | 6.14 | 4.5 | pass |
-| dark | `--danger` | `--danger-soft` | status badge text | 5.58 | 4.5 | pass |
-| dark | `--info` | `--info-soft` | status badge text | 6.12 | 4.5 | pass |
-| dark | `--foreground` | `--diff-added` | diff cell text | 9.61 | 4.5 | pass |
-| dark | `--foreground` | `--diff-removed` | diff cell text | 10.28 | 4.5 | pass |
-| dark | `--foreground` | `--diff-changed` | diff cell text | 9.22 | 4.5 | pass |
-| dark | `--bronze-mark` | `--surface` | layer mark | 5.07 | 3 | pass |
-| dark | `--bronze-mark` | `--background` | layer mark | 5.51 | 3 | pass |
-| dark | `--silver-mark` | `--surface` | layer mark | 6.32 | 3 | pass |
-| dark | `--silver-mark` | `--background` | layer mark | 6.87 | 3 | pass |
-| dark | `--gold-mark` | `--surface` | layer mark | 6.61 | 3 | pass |
-| dark | `--gold-mark` | `--background` | layer mark | 7.18 | 3 | pass |
-| dark | `--chart-1` | `--surface` | chart mark | 5.44 | 3 | pass |
-| dark | `--chart-2` | `--surface` | chart mark | 5.74 | 3 | pass |
-| dark | `--chart-3` | `--surface` | chart mark | 5.19 | 3 | pass |
-| dark | `--chart-4` | `--surface` | chart mark | 5.18 | 3 | pass |
-| dark | `--chart-5` | `--surface` | chart mark | 5.68 | 3 | pass |
+| light | `--foreground` | `--background` | text | 15.70 | 4.5 | pass |
+| light | `--muted-foreground` | `--background` | text | 5.08 | 4.5 | pass |
+| light | `--brand` | `--background` | text | 15.70 | 4.5 | pass |
+| light | `--stamp` | `--background` | text | 4.69 | 4.5 | pass |
+| light | `--approved` | `--background` | text | 5.55 | 4.5 | pass |
+| light | `--rejected` | `--background` | text | 6.95 | 4.5 | pass |
+| light | `--held` | `--background` | held mark | 3.63 | 3 | pass |
+| light | `--input` | `--background` | control border | 4.14 | 3 | pass |
+| light | `--ring` | `--background` | focus ring | 15.70 | 3 | pass |
+| light | `--foreground` | `--surface` | text | 16.66 | 4.5 | pass |
+| light | `--muted-foreground` | `--surface` | text | 5.40 | 4.5 | pass |
+| light | `--brand` | `--surface` | text | 16.66 | 4.5 | pass |
+| light | `--stamp` | `--surface` | text | 4.98 | 4.5 | pass |
+| light | `--approved` | `--surface` | text | 5.89 | 4.5 | pass |
+| light | `--rejected` | `--surface` | text | 7.38 | 4.5 | pass |
+| light | `--held` | `--surface` | held mark | 3.85 | 3 | pass |
+| light | `--input` | `--surface` | control border | 4.39 | 3 | pass |
+| light | `--ring` | `--surface` | focus ring | 16.66 | 3 | pass |
+| light | `--foreground` | `--surface-2` | text | 15.14 | 4.5 | pass |
+| light | `--muted-foreground` | `--surface-2` | text | 4.90 | 4.5 | pass |
+| light | `--brand` | `--surface-2` | text | 15.14 | 4.5 | pass |
+| light | `--stamp` | `--surface-2` | text | 4.53 | 4.5 | pass |
+| light | `--approved` | `--surface-2` | text | 5.35 | 4.5 | pass |
+| light | `--rejected` | `--surface-2` | text | 6.71 | 4.5 | pass |
+| light | `--held` | `--surface-2` | held mark | 3.50 | 3 | pass |
+| light | `--input` | `--surface-2` | control border | 3.99 | 3 | pass |
+| light | `--ring` | `--surface-2` | focus ring | 15.14 | 3 | pass |
+| light | `--foreground` | `--hover` | text on hover row | 14.73 | 4.5 | pass |
+| light | `--muted-foreground` | `--hover` | secondary text on hover row | 4.77 | 4.5 | pass |
+| light | `--foreground` | `--sidebar` | sidebar text | 15.14 | 4.5 | pass |
+| light | `--muted-foreground` | `--sidebar` | sidebar secondary | 4.90 | 4.5 | pass |
+| light | `--brand-ink` | `--brand` | primary button text | 15.70 | 4.5 | pass |
+| light | `--stamp-ink` | `--stamp` | stamp badge text | 5.20 | 4.5 | pass |
+| light | `--stamp` | `--stamp-soft` | stamp text on soft fill | 4.70 | 4.5 | pass |
+| light | `--success` | `--success-soft` | status text | 5.30 | 4.5 | pass |
+| light | `--danger` | `--danger-soft` | status text | 7.15 | 4.5 | pass |
+| light | `--foreground` | `--warning-soft` | held text on soft fill | 14.92 | 4.5 | pass |
+| light | `--foreground` | `--diff-added` | diff cell text | 13.74 | 4.5 | pass |
+| light | `--foreground` | `--diff-removed` | diff cell text | 13.34 | 4.5 | pass |
+| light | `--foreground` | `--diff-changed` | diff cell text | 13.91 | 4.5 | pass |
+| light | `--bronze-mark` | `--surface` | layer square mark | 4.43 | 3 | pass |
+| light | `--silver-mark` | `--surface` | layer square mark | 3.80 | 3 | pass |
+| light | `--gold-mark` | `--surface` | layer square mark | 3.09 | 3 | pass |
+| light | `--chart-1` | `--surface` | chart mark | 16.66 | 3 | pass |
+| light | `--chart-2` | `--surface` | chart mark | 3.85 | 3 | pass |
+| light | `--chart-3` | `--surface` | chart mark | 5.89 | 3 | pass |
+| light | `--chart-4` | `--surface` | chart mark | 4.43 | 3 | pass |
+| light | `--chart-5` | `--surface` | chart mark | 7.38 | 3 | pass |
+| dark | `--foreground` | `--background` | text | 14.78 | 4.5 | pass |
+| dark | `--muted-foreground` | `--background` | text | 6.07 | 4.5 | pass |
+| dark | `--brand` | `--background` | text | 14.78 | 4.5 | pass |
+| dark | `--stamp` | `--background` | text | 5.02 | 4.5 | pass |
+| dark | `--approved` | `--background` | text | 6.33 | 4.5 | pass |
+| dark | `--rejected` | `--background` | text | 4.98 | 4.5 | pass |
+| dark | `--held` | `--background` | held mark | 7.81 | 3 | pass |
+| dark | `--input` | `--background` | control border | 3.66 | 3 | pass |
+| dark | `--ring` | `--background` | focus ring | 14.78 | 3 | pass |
+| dark | `--foreground` | `--surface` | text | 13.78 | 4.5 | pass |
+| dark | `--muted-foreground` | `--surface` | text | 5.65 | 4.5 | pass |
+| dark | `--brand` | `--surface` | text | 13.78 | 4.5 | pass |
+| dark | `--stamp` | `--surface` | text | 4.68 | 4.5 | pass |
+| dark | `--approved` | `--surface` | text | 5.90 | 4.5 | pass |
+| dark | `--rejected` | `--surface` | text | 4.64 | 4.5 | pass |
+| dark | `--held` | `--surface` | held mark | 7.28 | 3 | pass |
+| dark | `--input` | `--surface` | control border | 3.42 | 3 | pass |
+| dark | `--ring` | `--surface` | focus ring | 13.78 | 3 | pass |
+| dark | `--foreground` | `--surface-2` | text | 13.48 | 4.5 | pass |
+| dark | `--muted-foreground` | `--surface-2` | text | 5.53 | 4.5 | pass |
+| dark | `--brand` | `--surface-2` | text | 13.48 | 4.5 | pass |
+| dark | `--stamp` | `--surface-2` | text | 4.58 | 4.5 | pass |
+| dark | `--approved` | `--surface-2` | text | 5.78 | 4.5 | pass |
+| dark | `--rejected` | `--surface-2` | text | 4.54 | 4.5 | pass |
+| dark | `--held` | `--surface-2` | held mark | 7.13 | 3 | pass |
+| dark | `--input` | `--surface-2` | control border | 3.34 | 3 | pass |
+| dark | `--ring` | `--surface-2` | focus ring | 13.48 | 3 | pass |
+| dark | `--foreground` | `--hover` | text on hover row | 12.04 | 4.5 | pass |
+| dark | `--muted-foreground` | `--hover` | secondary text on hover row | 4.94 | 4.5 | pass |
+| dark | `--foreground` | `--sidebar` | sidebar text | 14.22 | 4.5 | pass |
+| dark | `--muted-foreground` | `--sidebar` | sidebar secondary | 5.84 | 4.5 | pass |
+| dark | `--brand-ink` | `--brand` | primary button text | 14.78 | 4.5 | pass |
+| dark | `--stamp-ink` | `--stamp` | stamp badge text | 5.02 | 4.5 | pass |
+| dark | `--stamp` | `--stamp-soft` | stamp text on soft fill | 4.50 | 4.5 | pass |
+| dark | `--success` | `--success-soft` | status text | 5.25 | 4.5 | pass |
+| dark | `--danger` | `--danger-soft` | status text | 4.53 | 4.5 | pass |
+| dark | `--foreground` | `--warning-soft` | held text on soft fill | 11.62 | 4.5 | pass |
+| dark | `--foreground` | `--diff-added` | diff cell text | 11.09 | 4.5 | pass |
+| dark | `--foreground` | `--diff-removed` | diff cell text | 11.49 | 4.5 | pass |
+| dark | `--foreground` | `--diff-changed` | diff cell text | 10.31 | 4.5 | pass |
+| dark | `--bronze-mark` | `--surface` | layer square mark | 3.65 | 3 | pass |
+| dark | `--silver-mark` | `--surface` | layer square mark | 4.25 | 3 | pass |
+| dark | `--gold-mark` | `--surface` | layer square mark | 5.22 | 3 | pass |
+| dark | `--chart-1` | `--surface` | chart mark | 13.78 | 3 | pass |
+| dark | `--chart-2` | `--surface` | chart mark | 7.28 | 3 | pass |
+| dark | `--chart-3` | `--surface` | chart mark | 5.90 | 3 | pass |
+| dark | `--chart-4` | `--surface` | chart mark | 3.65 | 3 | pass |
+| dark | `--chart-5` | `--surface` | chart mark | 4.64 | 3 | pass |

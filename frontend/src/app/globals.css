@@ -5,23 +5,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Tailwind theme: exposes the tokens in src/styles/tokens.css as utilities. Values live in the
-   tokens file; this block only names them. */
 @theme inline {
   --font-sans: var(--font-ui);
   --font-mono: var(--font-code);
-  --font-heading: var(--font-ui);
+  --font-serif: var(--font-serif-ui);
+  --font-heading: var(--font-serif-ui);
 
-  /* Type scale by role. Use these instead of text-sm/text-lg in product code. */
-  --text-page: 1.5rem;            /* 24/32 page title */
-  --text-page--line-height: 2rem;
-  --text-page--letter-spacing: -0.015em;
-  --text-page--font-weight: 600;
-  --text-section: 1.125rem;       /* 18/28 section heading */
-  --text-section--line-height: 1.75rem;
-  --text-section--letter-spacing: -0.01em;
+  /* Type scale by role */
+  --text-page: 1.75rem;           /* 28/34 page & report title (Newsreader) */
+  --text-page--line-height: 2.125rem;
+  --text-page--letter-spacing: -0.01em;
+  --text-page--font-weight: 500;
+  --text-section: 1.125rem;       /* 18/26 section heading */
+  --text-section--line-height: 1.625rem;
+  --text-section--letter-spacing: 0em;
   --text-section--font-weight: 600;
-  --text-subsection: 0.9375rem;   /* 15/22 panel and card heading */
+  --text-subsection: 0.9375rem;   /* 15/22 panel heading */
   --text-subsection--line-height: 1.375rem;
   --text-subsection--font-weight: 600;
   --text-body: 0.875rem;          /* 14/22 default UI text */
@@ -30,16 +29,16 @@
   --text-small--line-height: 1.25rem;
   --text-caption: 0.75rem;        /* 12/16 captions, hints, axis labels */
   --text-caption--line-height: 1rem;
-  --text-overline: 0.6875rem;     /* 11/16 uppercase group labels */
+  --text-overline: 0.75rem;       /* 12/16 sentence-case group label */
   --text-overline--line-height: 1rem;
-  --text-overline--letter-spacing: 0.07em;
+  --text-overline--letter-spacing: 0em;
   --text-overline--font-weight: 500;
   --text-data: 0.8125rem;         /* 13/20 identifiers and numbers (with font-mono) */
   --text-data--line-height: 1.25rem;
-  --text-figure: 2rem;            /* 32/40 the one headline number on a screen */
-  --text-figure--line-height: 2.5rem;
-  --text-figure--letter-spacing: -0.02em;
-  --text-figure--font-weight: 600;
+  --text-figure: 1.75rem;         /* 28/34 key metric in mono */
+  --text-figure--line-height: 2.125rem;
+  --text-figure--letter-spacing: -0.01em;
+  --text-figure--font-weight: 500;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -53,6 +52,12 @@
   --color-brand: var(--brand);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-stamp: var(--stamp);
+  --color-stamp-ink: var(--stamp-ink);
+  --color-stamp-soft: var(--stamp-soft);
+  --color-approved: var(--approved);
+  --color-held: var(--held);
+  --color-rejected: var(--rejected);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
@@ -104,14 +109,14 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Radii from one token: chips 2px, controls 4px, panels 6px, dialogs 8px */
-  --radius-xs: calc(var(--radius) * 0.34);
-  --radius-sm: calc(var(--radius) * 0.5);
-  --radius-md: calc(var(--radius) * 0.67);
+  /* Radii: 4px everywhere */
+  --radius-xs: var(--radius);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.34);
-  --radius-2xl: calc(var(--radius) * 1.67);
-  --radius-4xl: calc(var(--radius) * 1.67);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-4xl: var(--radius);
 
   --shadow-popover: var(--shadow-popover);
   --shadow-dialog: var(--shadow-dialog);
@@ -133,18 +138,16 @@
   body {
     @apply bg-background text-body text-foreground;
   }
-  /* One icon family (Lucide) at one stroke weight */
   svg.lucide {
     stroke-width: 1.75;
   }
   ::selection {
-    background: var(--brand-soft);
+    background: var(--surface-2);
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
-  /* One focus style everywhere: a 2px accent outline with a 2px gap */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -161,18 +164,21 @@
   }
 }
 
-/* Numbers that line up in columns */
+/* Page titles and report titles use Newsreader */
+.text-page,
+.text-report {
+  font-family: var(--font-serif);
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-/* Focus ring for components that set outline-none (inputs inside groups, cmdk) */
 @utility focus-ring {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 
-/* Motion helpers bound to the motion tokens */
 @utility transition-quick {
   transition-duration: var(--duration-fast);
   transition-timing-function: var(--ease-standard);
@@ -182,31 +188,15 @@
   transition-timing-function: var(--ease-standard);
 }
 
-/* Route change: short fade and a small upward shift */
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
+/* No animation on page load */
 @utility animate-page-enter {
-  animation: page-enter var(--duration-base) var(--ease-enter) both;
+  animation: none;
 }
 
-/* A one-off highlight for changed cells and new rows: starts stronger, settles to the element's
-   own background, then stays still */
-@keyframes settle-highlight {
-  from {
-    background-color: color-mix(in srgb, var(--warning) 34%, var(--surface));
-  }
-}
 @utility animate-settle {
-  animation: settle-highlight 1200ms var(--ease-standard) both;
+  animation: none;
 }
 
-/* Reduced motion: movement becomes a simple fade. Slides, zooms and shifts are neutralised
-   (tw-animate's enter/exit variables), fades keep running, nothing scrolls smoothly. Components
-   animated with Motion use <MotionConfig reducedMotion="user">, which does the same. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -220,10 +210,5 @@
     --tw-enter-rotate: 0 !important;
     --tw-exit-rotate: 0 !important;
     scroll-behavior: auto !important;
-  }
-  @keyframes page-enter {
-    from {
-      opacity: 0;
-    }
   }
 }

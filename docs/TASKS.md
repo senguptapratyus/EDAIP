@@ -37,8 +37,9 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 | D7 | Prettier, pre-commit hook | 🔶 | lefthook installed (ruff, eslint, contrast). Prettier adoption pending as one formatting commit |
 | D8 | Playwright e2e + axe + visual regression; Lighthouse CI budgets | ⏳ | Screenshot script exists (`npm run screenshots`); comparison and budgets not set up |
 | D9 | Docs: TOKENS, COMPONENTS, MOTION, COPY, ADRs, CHANGELOG | ⏳ | Only BRIEF.md and contrast.md so far |
-| D10 | Reference screen: Quality tab | ⏳ | After design-system approval |
-| D11 | Demo mode, command palette over datasets, shortcuts help overlay | ⏳ | Flag `demoMode` exists; palette lists pages only |
+| D10 | Reference screen: Quality tab | ✅ | Built with ScoreGauge, DimensionBars, TrendLine, failed-rules DataTable + rule drawer, plain-English rule tester, and G4 proposal flow |
+| D11 | Demo mode, command palette over datasets, shortcuts help overlay | ✅ | Harbour Mutual workspace store (`src/lib/workspace.ts`), TopBar dataset switcher, `Ctrl+K` dataset/action search, `?` shortcuts dialog, Review Center `J`/`K`/`A`/`R` |
+| D12 | Stage workspaces 1–10 (Discover through Chat) | 🔶 | Full interactive UI across all 10 stages backed by Harbour Mutual demo workspace; live DB/MinIO persistence arrives with backend Phases 1–9 |
 
 ## Phase 1: ingestion to Bronze
 

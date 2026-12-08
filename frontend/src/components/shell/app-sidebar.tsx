@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useHealth, useReviewSummary } from "@/lib/api/hooks";
 import { DESIGN_SYSTEM_TAB, GROUPS, type Tab, TABS, tabForPath } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { useWorkspace } from "@/lib/workspace";
 
 import { BrandMark } from "./brand-mark";
 
@@ -105,6 +106,8 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNa
   const pathname = usePathname();
   const active = tabForPath(pathname);
   const { data: summary } = useReviewSummary();
+  const { demoMode, pendingDemoCount } = useWorkspace();
+  const pendingCount = (summary?.pending ?? 0) + (demoMode ? pendingDemoCount : 0);
   return (
     <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2.5 py-2" onClick={onNavigate}>
       {GROUPS.map((group) => (
@@ -122,7 +125,7 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNa
               tab={tab}
               active={active?.id === tab.id}
               collapsed={collapsed}
-              badge={tab.id === "reviews" ? summary?.pending : undefined}
+              badge={tab.id === "reviews" ? pendingCount : undefined}
             />
           ))}
         </div>

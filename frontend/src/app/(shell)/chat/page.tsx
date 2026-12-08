@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { PlannedPage } from "@/components/planned-page";
+import { ChatView } from "./chat-view";
 
 export const metadata: Metadata = { title: "Chat" };
 
 export default function Page() {
-  return <PlannedPage id="chat" />;
+  return <ChatView />;
 }

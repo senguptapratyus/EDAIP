@@ -1,13 +1,14 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { type ReactNode, useCallback, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 import { AppSidebar, SidebarNav } from "./app-sidebar";
 import { BrandMark } from "./brand-mark";
 import { CommandMenu } from "./command-menu";
+import { ShortcutsDialog } from "./shortcuts-dialog";
 import { TopBar } from "./top-bar";
 
 const COLLAPSE_KEY = "edaip.sidebar-collapsed";
@@ -16,6 +17,14 @@ const subscribeCollapse = (cb: () => void) => {
   collapseListeners.add(cb);
   return () => collapseListeners.delete(cb);
 };
+
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest('[role="dialog"], [role="alertdialog"]'));
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const collapsed = useSyncExternalStore(
@@ -30,6 +39,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "?" && !e.ctrlKey && !e.metaKey && !e.altKey && !isTypingTarget(e.target)) {
+        e.preventDefault();
+        setShortcutsOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <div className="flex min-h-dvh">
@@ -53,7 +74,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar onOpenMenu={() => setMobileOpen(true)} onOpenCommand={() => setCommandOpen(true)} />
+        <TopBar
+          onOpenMenu={() => setMobileOpen(true)}
+          onOpenCommand={() => setCommandOpen(true)}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+        />
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 outline-none sm:px-8">
           {/* Route change: a short fade and a 4px rise (fade only with reduced motion). */}
           <div key={pathname} className="animate-page-enter">
@@ -61,7 +86,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </main>
       </div>
-      <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} />
+      <CommandMenu open={commandOpen} onOpenChange={setCommandOpen} onOpenShortcuts={() => setShortcutsOpen(true)} />
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { PlannedPage } from "@/components/planned-page";
+import { IngestView } from "./ingestion-view";
 
-export const metadata: Metadata = { title: "Ingestion" };
+export const metadata: Metadata = { title: "Ingest" };
 
 export default function Page() {
-  return <PlannedPage id="ingestion" />;
+  return <IngestView />;
 }

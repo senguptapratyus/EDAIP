@@ -95,9 +95,11 @@ export function DataTable<T extends RowData>({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
     estimateSize: () => ROW_HEIGHT[density],
+    initialRect: { width: 800, height },
     overscan: 12,
   });
   const items = virtualizer.getVirtualItems();
+  const renderedRows = items.length ? items.map((vi) => rows[vi.index]) : rows.slice(0, 20);
   const padTop = items.length ? items[0].start : 0;
   const padBottom = items.length ? virtualizer.getTotalSize() - items[items.length - 1].end : 0;
   const colCount = table.getAllLeafColumns().length;
@@ -168,8 +170,7 @@ export function DataTable<T extends RowData>({
                 <td colSpan={colCount} style={{ height: padTop }} />
               </tr>
             ) : null}
-            {items.map((vi) => {
-              const row = rows[vi.index];
+            {renderedRows.map((row) => {
               const clickable = Boolean(onRowClick);
               return (
                 <tr

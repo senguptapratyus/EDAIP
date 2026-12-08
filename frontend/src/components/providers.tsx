@@ -18,8 +18,8 @@ export function Providers({ children }: { children: ReactNode }) {
       }),
   );
   return (
-    // Follows the system theme until the user picks one; the choice is remembered (localStorage).
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+    // Light theme is the default; the user's choice is remembered in localStorage.
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
       <QueryClientProvider client={queryClient}>
         {/* reducedMotion="user": with the OS setting on, Motion drops movement and keeps fades. */}
         <MotionConfig reducedMotion="user">

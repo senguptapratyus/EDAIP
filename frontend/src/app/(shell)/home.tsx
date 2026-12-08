@@ -1,18 +1,21 @@
 "use client";
 
-import { Activity, ArrowRight, ClipboardCheck } from "lucide-react";
+import { Activity, ArrowRight, ClipboardCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from "@/components/feedback/states";
+import { LayerChip, layerRule } from "@/components/status/layer-chip";
 import { GateBadge, ReviewStatusBadge, StatusBadge } from "@/components/status/status-badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Time } from "@/components/ui/time";
 import { useAudit, useDatasets, useHealth, useReviews, useReviewSummary } from "@/lib/api/hooks";
-import { formatInt } from "@/lib/format";
+import { formatInt, formatNumber } from "@/lib/format";
 import { STAGE_TABS } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { useWorkspace } from "@/lib/workspace";
 
 /** One cell of the summary ledger: label above, figure below. The first cell is the headline. */
 function Figure({
@@ -68,14 +71,33 @@ function SectionHead({ id, title, link }: { id: string; title: string; link?: { 
 }
 
 export function Home() {
+  const router = useRouter();
   const summary = useReviewSummary();
   const pending = useReviews("pending");
   const audit = useAudit();
   const datasets = useDatasets();
   const health = useHealth();
+  const {
+    demoMode,
+    setDemoMode,
+    datasets: demoDatasets,
+    activeDataset,
+    setActiveDatasetId,
+    datasetStages,
+    demoReviews,
+    pendingDemoCount,
+    demoAudit,
+  } = useWorkspace();
 
   const healthTone = health.isError ? "danger" : health.data?.status === "ok" ? "success" : "warning";
   const healthLabel = health.isError ? "Unreachable" : health.data?.status === "ok" ? "All running" : "Degraded";
+
+  const liveDatasetsCount = datasets.data?.total ?? 0;
+  const shownDatasetsCount = liveDatasetsCount > 0 ? liveDatasetsCount : demoMode ? demoDatasets.length : 0;
+  const shownPendingCount = (summary.data?.pending ?? 0) + (demoMode ? pendingDemoCount : 0);
+  const shownAuditCount = (audit.data?.total ?? 0) || (demoMode ? demoAudit.length : 0);
+
+  const pendingDemoItems = demoReviews.filter((r) => r.status === "pending");
 
   return (
     <div className="space-y-8">
@@ -83,11 +105,18 @@ export function Home() {
         title="Home"
         description="Where your data stands and what is waiting for a decision."
         actions={
-          <Button asChild>
-            <Link href="/reviews">
-              Open Review Center <ArrowRight aria-hidden />
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {!demoMode ? (
+              <Button variant="outline" onClick={() => setDemoMode(true)}>
+                <Sparkles aria-hidden /> Load Harbour Mutual demo
+              </Button>
+            ) : null}
+            <Button asChild>
+              <Link href="/reviews">
+                Open Review Center <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </div>
         }
       />
 
@@ -98,13 +127,29 @@ export function Home() {
         <Figure
           primary
           label="Waiting for review"
-          value={formatInt(summary.data?.pending)}
-          loading={summary.isLoading}
+          value={formatInt(shownPendingCount)}
+          loading={summary.isLoading && !demoMode}
           href="/reviews"
-          hint="Proposals from every stage"
+          hint={
+            demoMode && pendingDemoCount
+              ? `${formatInt(summary.data?.pending ?? 0)} API · ${formatInt(pendingDemoCount)} demo`
+              : "Proposals from every stage"
+          }
         />
-        <Figure label="Datasets" value={formatInt(datasets.data?.total)} loading={datasets.isLoading} hint="Ingest arrives in phase 1" />
-        <Figure label="Audit entries" value={formatInt(audit.data?.total)} loading={audit.isLoading} href="/audit" hint="Append-only, hash-chained" />
+        <Figure
+          label="Datasets"
+          value={formatInt(shownDatasetsCount)}
+          loading={datasets.isLoading && !demoMode}
+          href="/quality"
+          hint={liveDatasetsCount > 0 ? "From platform database" : demoMode ? "Harbour Mutual workspace" : "No datasets yet"}
+        />
+        <Figure
+          label="Audit entries"
+          value={formatInt(shownAuditCount)}
+          loading={audit.isLoading && !demoMode}
+          href="/audit"
+          hint="Append-only, hash-chained"
+        />
         <Figure
           label="Services"
           value={<StatusBadge tone={healthTone} label={healthLabel} />}
@@ -114,16 +159,100 @@ export function Home() {
         />
       </dl>
 
+      {demoMode ? (
+        <section aria-labelledby="datasets-heading">
+          <SectionHead
+            id="datasets-heading"
+            title="Datasets · Harbour Mutual workspace"
+            link={{ href: "/quality", label: "Assess quality" }}
+          />
+          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+            <table className="w-full border-collapse text-small">
+              <thead>
+                <tr className="border-b border-border bg-surface-2 text-left text-caption font-medium text-muted-foreground">
+                  <th scope="col" className="px-4 py-2.5">Dataset</th>
+                  <th scope="col" className="px-4 py-2.5">Layer</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Rows</th>
+                  <th scope="col" className="px-4 py-2.5 text-right">Quality</th>
+                  <th scope="col" className="px-4 py-2.5">Current stage</th>
+                  <th scope="col" className="px-4 py-2.5">Updated</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {demoDatasets.map((d) => {
+                  const stageId = datasetStages[d.id] ?? "quality";
+                  const stage = STAGE_TABS.find((t) => t.id === stageId);
+                  const isActive = d.id === activeDataset.id;
+                  return (
+                    <tr
+                      key={d.id}
+                      className={cn(
+                        "cursor-pointer transition-colors hover:bg-hover",
+                        layerRule(d.layer),
+                        isActive && "bg-brand-soft/40",
+                      )}
+                      onClick={() => {
+                        setActiveDatasetId(d.id);
+                        router.push(stage?.href ?? "/quality");
+                      }}
+                    >
+                      <td className="px-4 py-2.5">
+                        <p className="font-medium text-foreground">{d.name}</p>
+                        <p className="font-mono text-caption text-muted-foreground">{d.table}</p>
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <LayerChip layer={d.layer} version={d.version} />
+                      </td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular">{formatInt(d.rows)}</td>
+                      <td className="px-4 py-2.5 text-right font-mono tabular">
+                        {d.qualityScore !== null ? `${formatNumber(d.qualityScore, 1)} / 100` : "—"}
+                      </td>
+                      <td className="px-4 py-2.5">
+                        <Link
+                          href={stage?.href ?? "/quality"}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveDatasetId(d.id);
+                          }}
+                          className="font-medium text-brand hover:underline"
+                        >
+                          {stage ? `${stage.stage}. ${stage.label}` : stageId}
+                        </Link>
+                      </td>
+                      <td className="px-4 py-2.5 text-caption text-muted-foreground">
+                        <Time relative value={d.updatedAt} />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
       <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <section aria-labelledby="attention">
           <SectionHead id="attention" title="Needs your attention" link={{ href: "/reviews", label: "All reviews" }} />
-          {pending.isError ? (
+          {pending.isError && !demoMode ? (
             <ErrorState title="Reviews could not be loaded" error={pending.error} onRetry={() => pending.refetch()} />
-          ) : pending.isLoading ? (
+          ) : pending.isLoading && !demoMode ? (
             <ListSkeleton rows={3} />
           ) : pending.data?.items.length ? (
             <ul className="divide-y divide-border">
               {pending.data.items.slice(0, 6).map((i) => (
+                <li key={i.id} className="flex items-center gap-3 py-2.5">
+                  <GateBadge gate={i.gate} />
+                  <Link href="/reviews" className="min-w-0 flex-1 truncate hover:underline">
+                    {i.title}
+                  </Link>
+                  <ReviewStatusBadge status={i.status} />
+                </li>
+              ))}
+            </ul>
+          ) : demoMode && pendingDemoItems.length ? (
+            <ul className="divide-y divide-border">
+              {pendingDemoItems.slice(0, 6).map((i) => (
                 <li key={i.id} className="flex items-center gap-3 py-2.5">
                   <GateBadge gate={i.gate} />
                   <Link href="/reviews" className="min-w-0 flex-1 truncate hover:underline">
@@ -144,9 +273,9 @@ export function Home() {
 
         <section aria-labelledby="recent">
           <SectionHead id="recent" title="Recent activity" link={{ href: "/audit", label: "Audit log" }} />
-          {audit.isError ? (
+          {audit.isError && !demoMode ? (
             <ErrorState title="Activity could not be loaded" error={audit.error} onRetry={() => audit.refetch()} />
-          ) : audit.isLoading ? (
+          ) : audit.isLoading && !demoMode ? (
             <ListSkeleton rows={3} />
           ) : audit.data?.items.length ? (
             <ul className="divide-y divide-border">
@@ -158,6 +287,18 @@ export function Home() {
                     {String((e.details as Record<string, unknown>).title ?? e.entity_type)}
                   </span>
                   <Time relative value={e.occurred_at} className="text-caption whitespace-nowrap text-muted-foreground" />
+                </li>
+              ))}
+            </ul>
+          ) : demoMode && demoAudit.length ? (
+            <ul className="divide-y divide-border">
+              {demoAudit.slice(0, 6).map((e) => (
+                <li key={e.id} className="grid grid-cols-[auto_1fr_auto] items-baseline gap-3 py-2.5">
+                  <span className="font-medium whitespace-nowrap">{e.actor}</span>
+                  <span className="min-w-0 truncate text-muted-foreground">
+                    {e.action} · {e.subject}
+                  </span>
+                  <Time relative value={e.at} className="text-caption whitespace-nowrap text-muted-foreground" />
                 </li>
               ))}
             </ul>

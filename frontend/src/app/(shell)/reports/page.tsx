@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { PlannedPage } from "@/components/planned-page";
+import { ReportsView } from "./reports-view";
 
-export const metadata: Metadata = { title: "Reports" };
+export const metadata: Metadata = { title: "Reports & dashboards" };
 
 export default function Page() {
-  return <PlannedPage id="reports" />;
+  return <ReportsView />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bot, Boxes, ExternalLink, HeartPulse, ListChecks, Settings2, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
+import { Bot, Boxes, ExternalLink, HeartPulse, ListChecks, RotateCcw, Settings2, SlidersHorizontal, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useId, useState } from "react";
@@ -13,8 +13,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useHealth, useSeedDemo, useSystemInfo } from "@/lib/api/hooks";
 import { useReviewerName } from "@/lib/reviewer";
+import { useWorkspace } from "@/lib/workspace";
 
 const COMPONENT_LABELS: Record<string, string> = {
   database: "Database (PostgreSQL)",
@@ -35,7 +37,9 @@ function Preferences() {
   const [reviewer, setReviewer] = useReviewerName();
   const [draft, setDraft] = useState<string | null>(null);
   const { theme, setTheme } = useTheme();
+  const { demoMode, setDemoMode, density, setDensity, resetDemoWorkspace } = useWorkspace();
   const nameId = useId();
+  const demoId = useId();
   const value = draft ?? reviewer;
   return (
     <Card id="preferences" className="scroll-mt-24">
@@ -55,23 +59,57 @@ function Preferences() {
         >
           <Label htmlFor={nameId}>Reviewer name</Label>
           <div className="flex gap-2">
-            <Input id={nameId} value={value} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. Ana Silva" />
+            <Input id={nameId} value={value} onChange={(e) => setDraft(e.target.value)} placeholder="e.g. Priya Raman" />
             <Button type="submit" variant="outline" disabled={!value.trim() || value.trim() === reviewer}>Save</Button>
           </div>
           <p className="text-caption text-muted-foreground">
             There is no sign-in yet (planned). This name is what the audit log records for your decisions.
           </p>
         </form>
-        <div className="space-y-1.5">
-          <Label>Theme</Label>
-          <Select value={theme ?? "system"} onValueChange={setTheme}>
-            <SelectTrigger className="w-48" aria-label="Theme"><SelectValue /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="system">Follow system</SelectItem>
-              <SelectItem value="light">Light</SelectItem>
-              <SelectItem value="dark">Dark</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="flex flex-wrap gap-6">
+          <div className="space-y-1.5">
+            <Label>Theme</Label>
+            <Select value={theme ?? "system"} onValueChange={setTheme}>
+              <SelectTrigger className="w-44" aria-label="Theme"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="system">Follow system</SelectItem>
+                <SelectItem value="light">Light</SelectItem>
+                <SelectItem value="dark">Dark</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label>Default table density</Label>
+            <Select value={density} onValueChange={(v) => setDensity(v as "comfortable" | "compact")}>
+              <SelectTrigger className="w-44" aria-label="Default table density"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="comfortable">Comfortable (40 px)</SelectItem>
+                <SelectItem value="compact">Compact (32 px)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-border pt-4">
+          <div className="space-y-0.5">
+            <Label htmlFor={demoId}>Harbour Mutual demo workspace</Label>
+            <p className="text-caption text-muted-foreground">
+              Show sample datasets and interactive stage proposals across stages 1–10.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                resetDemoWorkspace();
+                toast.success("Demo workspace reset");
+              }}
+            >
+              <RotateCcw aria-hidden /> Reset
+            </Button>
+            <Switch id={demoId} checked={demoMode} onCheckedChange={setDemoMode} />
+          </div>
         </div>
       </CardContent>
     </Card>
@@ -201,7 +239,7 @@ export function SettingsPage() {
           <CardContent className="flex flex-wrap gap-2">
             <Button variant="outline" asChild><Link href="/design-system"><Boxes aria-hidden /> Design system</Link></Button>
             <Button variant="outline" asChild>
-              <a href="http://localhost:8000/docs" target="_blank" rel="noreferrer"><ExternalLink aria-hidden /> API documentation</a>
+              <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noreferrer"><ExternalLink aria-hidden /> API documentation</a>
             </Button>
             {info.data?.env === "dev" ? (
               <Button

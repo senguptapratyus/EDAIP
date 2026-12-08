@@ -5,29 +5,43 @@ import { useMemo, useState } from "react";
 
 import { DataTable, type Density, DensityToggle, type TableColumn } from "@/components/data/data-table";
 import { EmptyState, ErrorState, ListSkeleton, PageHeader } from "@/components/feedback/states";
-import { StatusBadge } from "@/components/status/status-badge";
+import { StatusBadge, type Tone } from "@/components/status/status-badge";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Time } from "@/components/ui/time";
 import type { AuditEvent } from "@/lib/api/client";
 import { useAudit, useVerifyAudit } from "@/lib/api/hooks";
 import { formatInt } from "@/lib/format";
+import type { AuditSample } from "@/lib/sample/harbour-mutual";
+import { useWorkspace } from "@/lib/workspace";
 
 const ACTIONS = ["review.proposed", "review.approved", "review.rejected", "review.auto_approved"];
 
-const ACTION_TONE: Record<string, "success" | "danger" | "info" | "neutral"> = {
+const ACTION_TONE: Record<string, Tone> = {
   "review.approved": "success",
+  approved: "success",
   "review.rejected": "danger",
+  rejected: "danger",
   "review.auto_approved": "info",
+  ingested: "info",
+  rollback: "warning",
 };
 
 export function AuditLog() {
   const [action, setAction] = useState("all");
-  const [density, setDensity] = useState<Density>("comfortable");
+  const [source, setSource] = useState<"api" | "demo">("api");
+  const { density: defaultDensity, demoMode, demoAudit } = useWorkspace();
+  const [density, setDensity] = useState<Density>(defaultDensity);
   const [open, setOpen] = useState<AuditEvent | null>(null);
   const audit = useAudit(action === "all" ? undefined : action);
   const verify = useVerifyAudit();
+
+  const activeSource: "api" | "demo" =
+    source === "demo" || (demoMode && (audit.isError || (!audit.isLoading && (audit.data?.total ?? 0) === 0 && demoAudit.length > 0 && source === "api")))
+      ? "demo"
+      : "api";
 
   const columns = useMemo<TableColumn<AuditEvent>[]>(
     () => [
@@ -57,6 +71,29 @@ export function AuditLog() {
     [],
   );
 
+  const demoColumns = useMemo<TableColumn<AuditSample>[]>(
+    () => [
+      { accessorKey: "id", header: "#", meta: { numeric: true }, size: 70 },
+      { accessorKey: "at", header: "When", cell: (c) => <Time value={c.getValue() as string} /> },
+      { accessorKey: "actor", header: "Who" },
+      {
+        accessorKey: "action",
+        header: "Action",
+        cell: (c) => {
+          const a = c.getValue() as string;
+          return <StatusBadge tone={ACTION_TONE[a] ?? "neutral"} label={a} />;
+        },
+      },
+      { accessorKey: "subject", header: "Subject" },
+      {
+        accessorKey: "hash",
+        header: "Chain hash",
+        cell: (c) => <span className="font-mono text-caption text-muted-foreground">{c.getValue() as string}</span>,
+      },
+    ],
+    [],
+  );
+
   return (
     <>
       <PageHeader
@@ -64,9 +101,19 @@ export function AuditLog() {
         title="Audit Log"
         description="Every proposal, decision and change, in order. The database refuses edits and deletions, and each entry is chained to the one before it, so tampering is detectable."
         actions={
-          <Button variant="outline" onClick={() => verify.mutate()} disabled={verify.isPending}>
-            <ShieldCheck aria-hidden /> {verify.isPending ? "Checking…" : "Verify integrity"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {demoMode ? (
+              <Tabs value={activeSource} onValueChange={(v) => setSource(v as "api" | "demo")}>
+                <TabsList variant="segmented" aria-label="Audit source">
+                  <TabsTrigger value="api">API log</TabsTrigger>
+                  <TabsTrigger value="demo">Harbour Mutual ({demoAudit.length})</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            ) : null}
+            <Button variant="outline" onClick={() => verify.mutate()} disabled={verify.isPending}>
+              <ShieldCheck aria-hidden /> {verify.isPending ? "Checking…" : "Verify integrity"}
+            </Button>
+          </div>
         }
       />
 
@@ -94,7 +141,21 @@ export function AuditLog() {
         <ErrorState className="mb-6" title="Integrity check failed to run" error={verify.error} />
       ) : null}
 
-      {audit.isError ? (
+      {activeSource === "demo" ? (
+        <DataTable
+          columns={demoColumns}
+          data={demoAudit}
+          density={density}
+          height={560}
+          caption="Harbour Mutual demo audit events"
+          toolbar={
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-small text-muted-foreground">Harbour Mutual workspace · {formatInt(demoAudit.length)} events</span>
+              <DensityToggle value={density} onChange={setDensity} />
+            </div>
+          }
+        />
+      ) : audit.isError ? (
         <ErrorState title="Could not load the audit log" error={audit.error} onRetry={() => audit.refetch()} />
       ) : audit.isLoading ? (
         <ListSkeleton rows={6} />

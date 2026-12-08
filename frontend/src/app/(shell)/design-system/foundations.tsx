@@ -1,21 +1,8 @@
 "use client";
 
-import { Play } from "lucide-react";
-import { useState } from "react";
+import { Check } from "lucide-react";
 
-import { ScoreGauge } from "@/components/charts/score-gauge";
-import { DimensionBars } from "@/components/charts/dimension-bars";
-import { LayerChip, layerRule } from "@/components/status/layer-chip";
-import { Button } from "@/components/ui/button";
-import { Stepper, type StepStatus } from "@/components/ui/stepper";
-import {
-  DATASETS,
-  type Layer,
-  QUALITY_DIMENSIONS,
-  QUALITY_OVERALL,
-  QUALITY_PREVIOUS,
-  STAGES,
-} from "@/lib/sample/harbour-mutual";
+import { DATASETS } from "@/lib/sample/harbour-mutual";
 import { cn } from "@/lib/utils";
 
 import { Panel, Section, Specimen, Swatch } from "./parts";
@@ -24,75 +11,59 @@ export function ColourSection() {
   return (
     <Section
       id="colour"
-      index="01"
-      title="Colour"
-      description="Paper and ink, one accent, muted status colours, and the three layer marks. Ratios are measured live from the rendered theme; switch themes to see the dark values."
+      title="Colour: ledger and stamp"
+      description="Warm paper and ink text. One stamp colour (#C8381A light, #E5593A dark) reserved strictly for items that need a decision."
     >
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <h3 className="mb-2 text-subsection">Paper and ink</h3>
-          <Swatch token="--background" name="Page" kind="surface" />
-          <Swatch token="--surface" name="Panel" kind="surface" />
-          <Swatch token="--surface-2" name="Sunken (headers, code)" kind="surface" />
-          <Swatch token="--foreground" name="Ink" min={4.5} />
-          <Swatch token="--muted-foreground" name="Secondary ink" min={4.5} />
-          <Swatch token="--input" name="Control border" min={3} kind="mark" />
-        </Panel>
-        <Panel>
-          <h3 className="mb-2 text-subsection">Accent and status</h3>
-          <Swatch token="--brand" name="Accent: primary action, focus, links" min={4.5} />
-          <Swatch token="--success" name="Success (sage)" min={4.5} />
-          <Swatch token="--warning" name="Warning (ochre)" min={4.5} />
-          <Swatch token="--danger" name="Danger (brick)" min={4.5} />
-          <Swatch token="--info" name="Info (slate blue)" min={4.5} />
-          <p className="mt-2 text-caption text-muted-foreground">Status colour always comes with an icon and a word.</p>
-        </Panel>
-        <Panel>
-          <h3 className="mb-2 text-subsection">Medallion layers</h3>
-          <Swatch token="--bronze" name="Bronze text" min={4.5} />
-          <Swatch token="--silver" name="Silver text" min={4.5} />
-          <Swatch token="--gold" name="Gold text" min={4.5} />
-          <Swatch token="--bronze-mark" name="Bronze mark" min={3} kind="mark" against="--background" />
-          <Swatch token="--silver-mark" name="Silver mark" min={3} kind="mark" against="--background" />
-          <Swatch token="--gold-mark" name="Gold mark" min={3} kind="mark" against="--background" />
-        </Panel>
-        <Panel>
-          <h3 className="mb-2 text-subsection">Chart series (fixed order)</h3>
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Swatch key={i} token={`--chart-${i}`} name={`Series ${i}`} min={3} kind="mark" />
-          ))}
-          <p className="mt-2 text-caption text-muted-foreground">
-            Checked for colour-vision deficiency. A sixth series folds into “Other”; it never gets a new colour.
-          </p>
-        </Panel>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <div>
+          <h3 className="mb-2 text-subsection">Paper, ink and rules</h3>
+          <Panel className="py-0">
+            <Swatch token="--background" name="Background (paper)" kind="surface" />
+            <Swatch token="--surface" name="Surface" kind="surface" />
+            <Swatch token="--foreground" name="Ink" min={4.5} />
+            <Swatch token="--muted-foreground" name="Muted text" min={4.5} />
+            <Swatch token="--border" name="Rule" kind="surface" />
+          </Panel>
+        </div>
+
+        <div>
+          <h3 className="mb-2 text-subsection">Stamp and decision tones</h3>
+          <Panel className="py-0">
+            <Swatch token="--stamp" name="Stamp (needs a decision)" min={4.5} />
+            <Swatch token="--approved" name="Approved" min={4.5} />
+            <Swatch token="--held" name="Held" min={3} kind="mark" />
+            <Swatch token="--rejected" name="Rejected" min={4.5} />
+            <Swatch token="--bronze-mark" name="Bronze layer square" min={3} kind="mark" />
+            <Swatch token="--silver-mark" name="Silver layer square" min={3} kind="mark" />
+            <Swatch token="--gold-mark" name="Gold layer square" min={3} kind="mark" />
+          </Panel>
+        </div>
       </div>
     </Section>
   );
 }
 
 const TYPE_ROLES = [
-  { cls: "text-page", role: "Page title", spec: "24 / 32 · 600", sample: "Quality" },
-  { cls: "text-section", role: "Section", spec: "18 / 28 · 600", sample: "Failed rules" },
+  { cls: "text-page font-serif", role: "Page title (Newsreader)", spec: "28 / 34 · 500", sample: "Review Center" },
+  { cls: "text-report text-page font-serif", role: "Report title (Newsreader)", spec: "28 / 34 · 500", sample: "Harbour Mutual Gold Summary" },
+  { cls: "text-section", role: "Section heading", spec: "18 / 26 · 600", sample: "Waiting for you" },
   { cls: "text-subsection", role: "Panel heading", spec: "15 / 22 · 600", sample: "Before and after" },
-  { cls: "text-body", role: "Body", spec: "14 / 22 · 400", sample: "Lower-case and trim 2,184 email addresses in Customers v3." },
+  { cls: "text-body", role: "Body (IBM Plex Sans)", spec: "14 / 22 · 400", sample: "5 decisions are waiting. Customers is held at Cleaning." },
   { cls: "text-small", role: "Table cell, secondary", spec: "13 / 20 · 400", sample: "Proposed by rule:edaip_dq at 07:43" },
-  { cls: "text-caption", role: "Caption, hint, axis", spec: "12 / 16 · 400", sample: "Updated 8 Dec 2026, 07:42" },
-  { cls: "text-overline uppercase", role: "Group label", spec: "11 / 16 · 500 · +0.07em", sample: "Prepare data" },
-  { cls: "font-mono text-data", role: "Data (mono)", spec: "IBM Plex Mono 13 / 20", sample: "LEG_CLAIM.CLM_STAT  0.843  48,212" },
-  { cls: "font-mono text-figure", role: "Headline figure", spec: "Plex Mono 32 / 40 · 600", sample: "87.4" },
+  { cls: "text-caption", role: "Caption, hint", spec: "12 / 16 · 400", sample: "Updated 8 Dec 2026, 07:42" },
+  { cls: "font-mono text-data", role: "Data (IBM Plex Mono)", spec: "13 / 20 · tabular", sample: "LEG_CLAIM.CLM_STAT  88.5 -> 92.9  48,212" },
 ];
 
 export function TypeSection() {
   return (
     <Section
       id="type"
-      index="02"
       title="Typography"
-      description="IBM Plex Sans for the interface and IBM Plex Mono for identifiers, SQL and numbers, both self-hosted. Numbers use tabular figures so columns line up."
+      description="Newsreader for page and report titles only. IBM Plex Sans for interface and body. IBM Plex Mono with tabular figures for numbers, SQL, IDs and file paths. Sentence case everywhere."
     >
-      <Panel className="py-1">
+      <Panel className="py-0">
         {TYPE_ROLES.map((t) => (
-          <Specimen key={t.role} label={t.role} note={`${t.spec} · ${t.cls.split(" ")[0]}`}>
+          <Specimen key={t.role} label={t.role} note={t.spec}>
             <p className={cn(t.cls, "truncate tabular")}>{t.sample}</p>
           </Specimen>
         ))}
@@ -105,160 +76,143 @@ export function SpaceSection() {
   return (
     <Section
       id="space"
-      index="03"
-      title="Space, shape and depth"
-      description="An 8px grid (4px half-steps for fine alignment). Small radii from one token. Thin rules instead of shadows; shadows only on things that float."
+      title="Shape, rules and shadows"
+      description="4px radius everywhere, except the pending count pill. No shadows. Things sit directly on the page separated by whitespace and 1px rules; only actionable items use cards."
     >
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel>
-          <h3 className="mb-3 text-subsection">8px grid</h3>
-          <div className="space-y-2">
-            {[1, 2, 3, 4, 6, 8].map((n) => (
-              <div key={n} className="flex items-center gap-3">
-                <span className="w-10 font-mono text-caption text-muted-foreground tabular">{n * 8}px</span>
-                <span className="h-2 rounded-xs bg-brand/70" style={{ width: n * 8 }} />
-              </div>
+      <div className="grid gap-8 lg:grid-cols-3">
+        <div>
+          <h3 className="mb-2 text-subsection">Radius (4px)</h3>
+          <div className="flex items-center gap-4 border-t border-border pt-3">
+            <div className="flex size-12 items-center justify-center rounded-sm border border-border-strong bg-surface font-mono text-caption">
+              4px
+            </div>
+            <span className="inline-flex h-5 items-center rounded-full bg-stamp px-2 font-mono text-caption font-medium text-stamp-ink tabular">
+              5
+            </span>
+            <p className="text-caption text-muted-foreground">Count badge is the only pill.</p>
+          </div>
+        </div>
+
+        <div>
+          <h3 className="mb-2 text-subsection">Layers (8px square + word)</h3>
+          <ul className="divide-y divide-border border-t border-border">
+            {(
+              [
+                ["Bronze", "bg-bronze-mark", "Raw, unchanged"],
+                ["Silver", "bg-silver-mark", "Validated, versioned"],
+                ["Gold", "bg-gold-mark", "Ready for analysis"],
+              ] as const
+            ).map(([label, mark, hint]) => (
+              <li key={label} className="flex items-center justify-between py-2 text-small">
+                <span className="inline-flex items-center gap-2 font-medium text-foreground">
+                  <span aria-hidden className={cn("size-2 shrink-0", mark)} />
+                  {label}
+                </span>
+                <span className="text-caption text-muted-foreground">{hint}</span>
+              </li>
             ))}
+          </ul>
+        </div>
+
+        <div>
+          <h3 className="mb-2 text-subsection">Quality score display</h3>
+          <div className="border-t border-border pt-3">
+            <p className="font-mono text-figure tabular">
+              88.5 <span className="text-muted-foreground">-&gt;</span> 92.9
+            </p>
+            <p className="mt-1 text-caption text-muted-foreground">
+              Plain mono figure with change beside it. No gauges or rings.
+            </p>
           </div>
-        </Panel>
-        <Panel>
-          <h3 className="mb-3 text-subsection">Radius</h3>
-          <div className="flex items-end gap-4">
-            {[
-              ["xs", "chips", "rounded-xs"],
-              ["md", "controls", "rounded-md"],
-              ["lg", "panels", "rounded-lg"],
-              ["xl", "dialogs", "rounded-xl"],
-            ].map(([n, use, cls]) => (
-              <div key={n} className="text-center">
-                <div className={cn("size-12 border border-border-strong bg-surface-2", cls)} />
-                <p className="mt-1.5 font-mono text-caption">{n}</p>
-                <p className="text-caption text-muted-foreground">{use}</p>
-              </div>
-            ))}
-          </div>
-          <p className="mt-3 text-caption text-muted-foreground">All derive from --radius (6px).</p>
-        </Panel>
-        <Panel>
-          <h3 className="mb-3 text-subsection">Depth</h3>
-          <div className="space-y-3">
-            <div className="rounded-lg border border-border bg-surface px-3 py-2 text-small">Panel: 1px rule, no shadow</div>
-            <div className="rounded-lg border border-border bg-popover px-3 py-2 text-small shadow-popover">Menu, popover: shadow-popover</div>
-            <div className="rounded-xl border border-border bg-popover px-3 py-2 text-small shadow-dialog">Dialog, drawer: shadow-dialog</div>
-          </div>
-        </Panel>
+        </div>
       </div>
     </Section>
   );
 }
 
-const MOTION = [
-  ["--duration-fast", "150 ms", "Hover, focus, colour changes"],
-  ["--duration-base", "200 ms", "Chips, rows collapsing, drawers, route change"],
-  ["--duration-slow", "300 ms", "Charts drawing, bars growing, SQL expanding"],
-  ["--duration-count", "700 ms", "The one-off count-up of a score"],
-  ["--ease-standard", "cubic-bezier(.2,0,0,1)", "Most transitions"],
-  ["--ease-enter / --ease-exit", "decelerate / accelerate", "Things arriving / leaving"],
-];
-
-const LAYER_ORDER: Layer[] = ["bronze", "silver", "gold"];
-
-export function MotionSection() {
-  const [run, setRun] = useState(0);
-  const [layerIndex, setLayerIndex] = useState(0);
-  const [doneCount, setDoneCount] = useState(3);
-  const steps = STAGES.map((s, i) => ({
-    id: s.id,
-    label: s.label,
-    hint: s.gate,
-    status: (s.id === "ocr" ? "skipped" : i < doneCount ? "done" : i === doneCount ? "current" : "upcoming") as StepStatus,
-  }));
-
-  return (
-    <Section
-      id="motion"
-      index="04"
-      title="Motion"
-      description="Motion explains a change and then stops. 150–300 ms, gentle easing, nothing loops in the background, input is never blocked. With reduced motion, movement becomes a fade."
-    >
-      <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
-        <Panel className="py-1">
-          {MOTION.map(([token, value, use]) => (
-            <div key={token} className="border-b border-border py-2 last:border-b-0">
-              <p className="font-mono text-data">{token}</p>
-              <p className="text-caption text-muted-foreground">
-                <span className="font-mono text-foreground">{value}</span> · {use}
-              </p>
-            </div>
-          ))}
-        </Panel>
-        <Panel className="space-y-6">
-          <div>
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="text-subsection">Stage finished</h3>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDoneCount((d) => (d >= STAGES.length ? 3 : d + 1))}
-              >
-                <Play aria-hidden /> Finish stage
-              </Button>
-            </div>
-            <Stepper steps={steps} aria-label="Customers: stages (demo)" />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-            <div>
-              <h3 className="text-subsection">Layer change</h3>
-              <p className="text-caption text-muted-foreground">Short cross-fade of the chip; no movement.</p>
-            </div>
-            <div className="flex items-center gap-3">
-              <LayerChip layer={LAYER_ORDER[layerIndex]} version={layerIndex === 1 ? 3 : 1} />
-              <Button variant="outline" size="sm" onClick={() => setLayerIndex((i) => (i + 1) % 3)}>
-                Promote
-              </Button>
-            </div>
-          </div>
-          <div className="border-t border-border pt-4">
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h3 className="text-subsection">Quality score</h3>
-                <p className="text-caption text-muted-foreground">Counts up once on load, bars grow into place, then still.</p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => setRun((r) => r + 1)}>
-                <Play aria-hidden /> Replay
-              </Button>
-            </div>
-            <div key={run} className="grid items-center gap-6 sm:grid-cols-[auto_1fr]">
-              <ScoreGauge value={QUALITY_OVERALL} previous={QUALITY_PREVIOUS} size={148} />
-              <DimensionBars dimensions={QUALITY_DIMENSIONS} target={85} />
-            </div>
-          </div>
-        </Panel>
-      </div>
-    </Section>
-  );
-}
+const STAGE_LINE = [
+  { id: "discover", label: "Discover", state: "done" },
+  { id: "ingest", label: "Ingest", state: "done" },
+  { id: "ocr", label: "OCR", state: "done" },
+  { id: "quality", label: "Quality", state: "done" },
+  { id: "cleaning", label: "Cleaning", state: "current" },
+  { id: "mapping", label: "Mapping", state: "future" },
+  { id: "pipelines", label: "Pipelines", state: "future" },
+  { id: "warehouse", label: "Warehouse", state: "future" },
+  { id: "reports", label: "Reports", state: "future" },
+] as const;
 
 export function LayerSection() {
   return (
     <Section
       id="layers"
-      index="05"
-      title="Layer marks"
-      description="Bronze, silver and gold say which layer a dataset is in: a small chip next to its name and a 2px rule on its row. Never a background, button or chart colour."
+      title="Pipeline stage line and datasets"
+      description="The stage line belongs on the dataset page only, as one quiet non-wrapping line that scrolls horizontally on narrow screens."
     >
-      <Panel className="p-0">
-        <ul className="divide-y divide-border">
-          {DATASETS.map((d) => (
-            <li key={d.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5", layerRule(d.layer))}>
-              <span className="min-w-40 font-medium">{d.name}</span>
-              <LayerChip layer={d.layer} version={d.version} />
-              <span className="font-mono text-caption text-muted-foreground">{d.table}</span>
-              <span className="ml-auto truncate text-caption text-muted-foreground">{d.source}</span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      <div className="space-y-6">
+        <div className="overflow-x-auto border-y border-border py-3">
+          <ol className="flex min-w-max items-center gap-5 whitespace-nowrap text-small" aria-label="Dataset stages">
+            {STAGE_LINE.map((s, idx) => (
+              <li key={s.id} className="flex items-center gap-1.5">
+                {s.state === "done" ? <Check aria-hidden className="size-3.5 text-muted-foreground" /> : null}
+                <span
+                  className={cn(
+                    s.state === "current" ? "font-semibold text-foreground" : "text-muted-foreground",
+                  )}
+                >
+                  {s.label}
+                </span>
+                {idx < STAGE_LINE.length - 1 ? (
+                  <span aria-hidden className="ml-3 text-border-strong">
+                    /
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-small">
+            <thead>
+              <tr className="border-b border-border-strong text-left text-caption font-medium text-muted-foreground">
+                <th scope="col" className="py-2 pr-4">Dataset</th>
+                <th scope="col" className="px-4 py-2">Layer</th>
+                <th scope="col" className="px-4 py-2 text-right">Rows</th>
+                <th scope="col" className="px-4 py-2">Stage</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {DATASETS.map((d) => (
+                <tr key={d.id} className="h-11">
+                  <td className="py-2 pr-4 font-medium text-foreground">{d.name}</td>
+                  <td className="px-4 py-2">
+                    <span className="inline-flex items-center gap-2">
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "size-2 shrink-0",
+                          d.layer === "bronze"
+                            ? "bg-bronze-mark"
+                            : d.layer === "silver"
+                              ? "bg-silver-mark"
+                              : "bg-gold-mark",
+                        )}
+                      />
+                      <span className="capitalize">{d.layer}</span>
+                      <span className="font-mono text-caption text-muted-foreground">v{d.version}</span>
+                    </span>
+                  </td>
+                  <td className="px-4 py-2 text-right font-mono tabular">{d.rows.toLocaleString("en-GB")}</td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    {d.layer === "bronze" ? "Ingest" : d.layer === "silver" ? "Cleaning" : "Reports"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </Section>
   );
 }

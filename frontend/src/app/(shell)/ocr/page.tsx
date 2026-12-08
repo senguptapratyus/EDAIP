@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { PlannedPage } from "@/components/planned-page";
+import { OcrView } from "./ocr-view";
 
-export const metadata: Metadata = { title: "OCR" };
+export const metadata: Metadata = { title: "Read scans" };
 
 export default function Page() {
-  return <PlannedPage id="ocr" />;
+  return <OcrView />;
 }
