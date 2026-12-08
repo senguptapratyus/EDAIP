@@ -49,6 +49,11 @@ def main(argv: list[str]) -> int:
         f"postgresql+psycopg://{quote(user, safe='')}:{quote(password, safe='')}@{host}:{port}/{db}_test",
     )
     env.setdefault("EDAIP_TEST_REDIS_URL", os.environ.get("EDAIP_TEST_REDIS_URL", "redis://127.0.0.1:6380/1"))
+    # MinIO for the Bronze store tests (a separate bucket, see tests/integration/conftest.py).
+    env.setdefault("EDAIP_TEST_S3_ENDPOINT", "http://127.0.0.1:9000")
+    if values.get("MINIO_ROOT_USER"):
+        env.setdefault("EDAIP_TEST_S3_ACCESS_KEY", values["MINIO_ROOT_USER"])
+        env.setdefault("EDAIP_TEST_S3_SECRET_KEY", values.get("MINIO_ROOT_PASSWORD", ""))
     if values.get("EDAIP_SECRET_KEY"):
         env.setdefault("EDAIP_SECRET_KEY", values["EDAIP_SECRET_KEY"])
 
