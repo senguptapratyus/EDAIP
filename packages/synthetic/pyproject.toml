@@ -1,0 +1,17 @@
+[project]
+name = "edaip-synth"
+version = "0.1.0"
+description = "Synthetic test data with answer keys (Faker): mapping pairs, ambiguous pairs, labelled quality issues"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "faker==40.69.0",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["edaip_synth"]

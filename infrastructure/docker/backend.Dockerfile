@@ -18,6 +18,7 @@ COPY pyproject.toml uv.lock ./
 COPY backend/pyproject.toml backend/pyproject.toml
 COPY packages/data_quality/pyproject.toml packages/data_quality/pyproject.toml
 COPY packages/mapping/pyproject.toml packages/mapping/pyproject.toml
+COPY packages/synthetic/pyproject.toml packages/synthetic/pyproject.toml
 RUN uv sync --frozen --all-packages --no-dev --no-install-workspace
 
 # 2) source
