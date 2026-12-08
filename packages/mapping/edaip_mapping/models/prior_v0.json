@@ -22,43 +22,43 @@
     "has_data"
   ],
   "coefficients": {
-    "name_levenshtein": 2.933677798046795,
-    "name_token_jaccard": -0.13366871027192392,
-    "name_char_ngram_cosine": 2.229091378406741,
-    "name_exact_norm": -1.0481994626602384,
-    "name_containment": 1.5425454801806853,
-    "table_name_similarity": 6.448876608641469,
-    "declared_type_match": -2.3670593241545954,
-    "semantic_type_match": 3.2047137532384746,
-    "value_jaccard": 5.822141992119691,
-    "value_containment": 4.382606569087696,
-    "cardinality_ratio": 7.021057823288386,
-    "null_rate_similarity": -6.893933050138801,
-    "numeric_distribution_similarity": -1.358029336611689,
-    "length_similarity": 5.098175873441058,
-    "shape_similarity": 1.3864798593361651,
-    "top_values_jaccard": 0.2808572195533438,
-    "has_data": -6.893933050138778
+    "name_levenshtein": 3.1164111720558036,
+    "name_token_jaccard": -0.09239150173567375,
+    "name_char_ngram_cosine": 2.145280769764121,
+    "name_exact_norm": -1.0460842072030783,
+    "name_containment": 1.5121215743515226,
+    "table_name_similarity": 6.567326841460491,
+    "declared_type_match": -2.1048625821512523,
+    "semantic_type_match": 3.318646407235065,
+    "value_jaccard": 4.006093216932745,
+    "value_containment": 2.52673433411187,
+    "cardinality_ratio": 6.591660681583808,
+    "null_rate_similarity": -6.783121092121575,
+    "numeric_distribution_similarity": -0.6748100300723676,
+    "length_similarity": 5.174053736652458,
+    "shape_similarity": 1.656556307310345,
+    "top_values_jaccard": 2.138381172586614,
+    "has_data": -6.783121092121569
   },
-  "intercept": -8.371153423801966,
+  "intercept": -8.497983009125539,
   "metrics": {
     "train": {
       "n": 71128,
       "positives": 1304,
       "negatives": 69824,
-      "brier": 0.00508737500386388,
-      "log_loss": 0.017979063039386622,
-      "ece": 0.0017212534607235243,
-      "roc_auc": 0.9965516662314503
+      "brier": 0.005623443645842289,
+      "log_loss": 0.019745147431867647,
+      "ece": 0.0015647511256034218,
+      "roc_auc": 0.995700270539987
     },
     "holdout": {
       "n": 17924,
       "positives": 329,
       "negatives": 17595,
-      "brier": 0.005690796134489962,
-      "log_loss": 0.0215546214193617,
-      "ece": 0.0011390895470453194,
-      "roc_auc": 0.9919695167613761
+      "brier": 0.006138052511765603,
+      "log_loss": 0.022797641096301644,
+      "ece": 0.0010352753444935825,
+      "roc_auc": 0.9912932055338324
     }
   },
   "training_snapshot": {
@@ -75,7 +75,7 @@
     "rows": 71128,
     "positives": 1304,
     "negatives": 69824,
-    "rows_sha256": "c71803d2ffb0506b645911eefdbd3a1e9e5969640cb841fc5a306e48dd045608",
+    "rows_sha256": "0519fd664304e41682ec1468363d2d7055405d5441a0ec73fcae518d449879ad",
     "C": 1.0
   }
 }

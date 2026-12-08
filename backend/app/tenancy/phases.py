@@ -10,6 +10,7 @@ governance review queue; nothing is applied without ``review.require_approved``.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import uuid
 from collections.abc import Mapping
@@ -26,6 +27,7 @@ from app.models.ddl import append_only_table_sql, quote_ident
 from app.services import dq, mapping, review
 from app.tenancy.service import TenantHandle, ensure_schema, register_table
 from edaip_mapping.model import LogisticModel
+from edaip_mapping.signals import FEATURES
 
 
 def _ident(name: str) -> str:
@@ -92,6 +94,27 @@ def _read(h: TenantHandle, schema: str, table: str, run_id: uuid.UUID) -> pd.Dat
 # ----------------------------------------------------------------------------- ingestion (Bronze)
 
 
+def _bronze_name(conn: Any, source: str, columns: list[str]) -> str:
+    """raw_<source>; if that table exists with other columns (the source changed shape), a new table
+    raw_<source>_<hash of columns> is used instead. Bronze tables are never altered."""
+    base = _ident(f"raw_{source}")[:50]
+    wanted = ["run_id", "row_no", *(_ident(c) for c in columns)]
+    for name in (base, f"{base}_{hashlib.sha256('|'.join(wanted).encode()).hexdigest()[:8]}"):
+        have = [
+            r[0]
+            for r in conn.execute(
+                text(
+                    "SELECT column_name FROM information_schema.columns WHERE table_schema = 'ingestion' "
+                    "AND table_name = :t ORDER BY ordinal_position"
+                ),
+                {"t": name},
+            )
+        ]
+        if not have or have == wanted:
+            return name
+    raise ValueError(f"cannot find a Bronze table name for {source}")
+
+
 def ingest(
     control: Any, h: TenantHandle, run_id: uuid.UUID, source_name: str, tables: Mapping[str, pd.DataFrame]
 ) -> list[str]:
@@ -99,7 +122,7 @@ def ingest(
     written = []
     with h.engine.begin() as conn:
         for name, df in tables.items():
-            table = _ident(f"raw_{name}")
+            table = _bronze_name(conn, name, [str(c) for c in df.columns])
             cols = _create_text_table(conn, "ingestion", table, [str(c) for c in df.columns])
             for statement in append_only_table_sql("ingestion", table):
                 conn.execute(text(statement))
@@ -295,7 +318,8 @@ def propose_mappings(
     """Score, queue at G6 and record every proposal in mapping.proposals with its model version."""
     ensure_schema(control, h, "mapping", run_id)
     config = platform_config(get)
-    props = mapping.propose(source, target, get, model=model, run_id=run_id)
+    props, scored = mapping.propose_scored(source, target, get, model=model, run_id=run_id)
+    by_source = {k: g for k, g in scored.groupby(["source_table", "source_column"])}
     for p in props:
         p.run_id = run_id
     out = []
@@ -325,6 +349,24 @@ def propose_mappings(
                     "i": item.id,
                     "to": "rule" if item.status == "auto_approved" else "person",
                 },
+            )
+            cands = by_source[(pl["source_table"], pl["source_column"])]
+            s.execute(
+                text(
+                    "INSERT INTO mapping.candidates (proposal_id, run_id, target_table, target_column, "
+                    "features, confidence) VALUES (:p, :r, :tt, :tc, CAST(:f AS jsonb), :c)"
+                ),
+                [
+                    {
+                        "p": pid,
+                        "r": run_id,
+                        "tt": c.target_table,
+                        "tc": c.target_column,
+                        "f": json.dumps({f: float(getattr(c, f)) for f in FEATURES}),
+                        "c": float(c.confidence),
+                    }
+                    for c in cands.itertuples(index=False)
+                ],
             )
             out.append(
                 {

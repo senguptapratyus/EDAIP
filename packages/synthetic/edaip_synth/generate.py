@@ -7,6 +7,8 @@ universe, so value overlap is realistic: partial, never identical.
 * ``kind="clean"``: informative but different names on each side, decoy columns on both sides.
 * ``kind="ambiguous"``: for the groups in ``AMBIGUOUS_GROUPS`` the source names carry no meaning
   (``date_1``, ``amount_2`` ...) while the values overlap. Correct routing is *to a person*.
+* ``naming="opaque"``: every other source column is a coded field name too (``FLD_017``), like a
+  legacy export. The prior corpus never uses it: it is a client the prior has to learn about.
 
 Everything is a deterministic function of the seed (numpy Generator + Faker seeded per call).
 """
@@ -160,9 +162,12 @@ def schema_pair(
     keep_share: float = 0.9,
     abbrev_p: float = 0.35,
     empty_target_share: float = 0.0,
+    naming: str = "mixed",
 ) -> SchemaPair:
     if kind not in ("clean", "ambiguous"):
         raise ValueError("kind must be 'clean' or 'ambiguous'")
+    if naming not in ("mixed", "opaque"):
+        raise ValueError("naming must be 'mixed' or 'opaque'")
     rng = np.random.default_rng(seed)
     fake = Faker()
     fake.seed_instance(seed)
@@ -178,9 +183,12 @@ def schema_pair(
         data = universe[entity]
         n = len(data)
         src_n, tgt_n = min(rows, n), min(rows // 2, n)
-        # Source = newest rows; target = rows loaded earlier, half of them overlapping.
+        # Source = newest rows; target = rows loaded earlier. Clean set: half of the target rows are the
+        # same records (realistic re-loads), so values can identify a column. Ambiguous set: no shared
+        # records, so look-alike columns (net vs gross amount) only share ranges, not values.
         src_idx = np.arange(n - src_n, n)
-        tgt_idx = np.arange(max(0, n - src_n - tgt_n // 2), max(0, n - src_n - tgt_n // 2) + tgt_n)
+        start = n - src_n - (tgt_n if kind == "ambiguous" else tgt_n // 2)
+        tgt_idx = np.arange(max(0, start), max(0, start) + tgt_n)
         s_table = str(rng.choice(SOURCE_TABLES[entity]))
         t_table = TARGET_TABLES[entity]
         prefix = str(rng.choice(["", "", "src", s_table.split("_")[0][:4]]))
@@ -204,6 +212,9 @@ def schema_pair(
                 group = next(g for g, members in AMBIGUOUS_GROUPS.items() if c.name in members)
                 counters[group] = counters.get(group, 0) + 1
                 s_name = f"{group}_{counters[group]}"
+            elif naming == "opaque":
+                # A legacy export with coded field names (FLD_017): only the values say what it is.
+                s_name = f"FLD_{len(used_src) + 1:03d}"
             else:
                 for _ in range(20):
                     # Any variant, the canonical one too: exact name matches happen in real data.

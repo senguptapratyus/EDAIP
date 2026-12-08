@@ -86,3 +86,17 @@ def test_assessment_finds_exactly_the_labelled_problems():
             labels = inj.labels[inj.labels.issue == issue]
             for col, n in labels.groupby("column").size().items():
                 assert found.get((dim, col, ftype), 0) == n, (issue, col)
+
+
+def test_opaque_naming_codes_every_clear_source_column():
+    pair = synth.schema_pair(1001, "clean", naming="opaque")
+    # columns with a correct target are coded; the extra "no target" columns keep their own names
+    key = pair.answer_key.dropna(subset=["target_column"])
+    names = list(key.source_column)
+    assert names and all(n.startswith("FLD_") for n in names)
+    assert not key.duplicated(["source_table", "source_column"]).any()  # unique within a table
+
+
+def test_unknown_naming_is_refused():
+    with pytest.raises(ValueError):
+        synth.schema_pair(1001, "clean", naming="other")

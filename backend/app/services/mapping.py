@@ -58,12 +58,35 @@ def propose(
     run_id: uuid.UUID | None = None,
 ) -> list[Proposal]:
     """Score every source column against the target tables. Read-only: returns proposals."""
+    return propose_scored(
+        source,
+        target,
+        get,
+        model=model,
+        dataset_id=dataset_id,
+        dataset_version_id=dataset_version_id,
+        run_id=run_id,
+    )[0]
+
+
+def propose_scored(
+    source: Mapping[str, pd.DataFrame],
+    target: Mapping[str, pd.DataFrame],
+    get: Lookup,
+    *,
+    model: LogisticModel | None = None,
+    dataset_id: uuid.UUID | None = None,
+    dataset_version_id: uuid.UUID | None = None,
+    run_id: uuid.UUID | None = None,
+) -> tuple[list[Proposal], pd.DataFrame]:
+    """Proposals plus every scored candidate pair (kept so feedback can label the other candidates)."""
     model = model or load_prior()
     ms = settings(get)
     dq = edaip_dq.DQSettings.from_lookup(get)
     sem = {**semantic_types(source, dq), **semantic_types(target, dq)}
+    scored = score(source, target, model, ms, semantic_types=sem)
     out: list[Proposal] = []
-    for p in proposals(score(source, target, model, ms, semantic_types=sem), model, ms):
+    for p in proposals(scored, model, ms):
         top = sorted(p.contributions.items(), key=lambda kv: -abs(kv[1]))
         evidence = ", ".join(f"{k} {v:+.2f}" for k, v in top if k != "(intercept)")
         out.append(
@@ -103,7 +126,7 @@ def propose(
                 dataset_version_id=dataset_version_id,
             )
         )
-    return out
+    return out, scored
 
 
 def auto_eligible(p: Proposal, get: Lookup, *, model_evaluated: bool) -> bool:

@@ -131,11 +131,20 @@ CREATE TABLE IF NOT EXISTS mapping.proposals (
     routed_to text NOT NULL,
     created_at timestamptz NOT NULL DEFAULT now()
 );
+CREATE TABLE IF NOT EXISTS mapping.candidates (
+    proposal_id uuid NOT NULL REFERENCES mapping.proposals(proposal_id),
+    run_id uuid NOT NULL REFERENCES governance.run(run_id),
+    target_table text NOT NULL,
+    target_column text NOT NULL,
+    features jsonb NOT NULL,
+    confidence double precision NOT NULL CHECK (confidence >= 0 AND confidence < 1),
+    PRIMARY KEY (proposal_id, target_table, target_column)
+);
 CREATE TABLE IF NOT EXISTS mapping.feedback (
     feedback_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     proposal_id uuid NOT NULL REFERENCES mapping.proposals(proposal_id),
     run_id uuid NOT NULL REFERENCES governance.run(run_id),
-    decision text NOT NULL CHECK (decision in ('approve', 'reject', 'modify')),
+    decision text NOT NULL CHECK (decision in ('approve', 'reject', 'modify', 'implied')),
     source_table text NOT NULL,
     source_column text NOT NULL,
     target_table text NOT NULL,
