@@ -18,7 +18,7 @@ function NavItem({ tab, active, collapsed, badge }: { tab: Tab; active: boolean;
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? `${tab.label}${planned ? " (planned)" : ""}` : undefined}
       className={cn(
-        "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm outline-none",
+        "group relative flex h-8 items-center gap-3 rounded-lg px-3 text-sm outline-none",
         "focus-visible:ring-2 focus-visible:ring-ring",
         active
           ? "bg-sidebar-accent font-medium text-foreground"
@@ -75,8 +75,9 @@ function HealthIndicator({ collapsed }: { collapsed: boolean }) {
     <Link
       href="/admin"
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
-        collapsed && "justify-center px-0",
+        "flex h-8 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 text-xs text-muted-foreground outline-none",
+        "hover:bg-sidebar-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        collapsed && "w-full flex-none justify-center px-0",
       )}
       aria-label={`Service status: ${label}`}
     >
@@ -91,11 +92,11 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNa
   const active = tabForPath(pathname);
   const { data: summary } = useReviewSummary();
   return (
-    <nav aria-label="Main" className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 py-2" onClick={onNavigate}>
+    <nav aria-label="Main" className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-3 py-2" onClick={onNavigate}>
       {GROUPS.map((group) => (
         <div key={group} className="flex flex-col gap-0.5">
           {!collapsed ? (
-            <p className="px-3 pb-1 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">
+            <p className="px-3 pb-0.5 text-[0.6875rem] font-semibold tracking-wider text-muted-foreground uppercase">
               {group}
             </p>
           ) : (
@@ -115,6 +116,9 @@ export function SidebarNav({ collapsed, onNavigate }: { collapsed: boolean; onNa
     </nav>
   );
 }
+
+const FOOTER_ICON =
+  "flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-sidebar-accent/70 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 
 export function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const pathname = usePathname();
@@ -143,33 +147,34 @@ export function AppSidebar({ collapsed, onToggle }: { collapsed: boolean; onTogg
         </Link>
       </div>
       <SidebarNav collapsed={collapsed} />
-      <div className="flex flex-col gap-0.5 border-t border-sidebar-border p-3">
-        <Link
-          href={DESIGN_SYSTEM_TAB.href}
-          aria-current={pathname === DESIGN_SYSTEM_TAB.href ? "page" : undefined}
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
-            pathname === DESIGN_SYSTEM_TAB.href && "bg-sidebar-accent text-foreground",
-            collapsed && "justify-center px-0",
-          )}
-          aria-label={collapsed ? DESIGN_SYSTEM_TAB.label : undefined}
-        >
-          <DsIcon aria-hidden className="size-3.5" />
-          {!collapsed ? DESIGN_SYSTEM_TAB.label : null}
-        </Link>
+      <div className={cn("flex items-center gap-1 border-t border-sidebar-border p-2", collapsed && "flex-col")}>
         <HealthIndicator collapsed={collapsed} />
-        <button
-          type="button"
-          onClick={onToggle}
-          className={cn(
-            "flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground",
-            collapsed && "justify-center px-0",
-          )}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {collapsed ? <PanelLeftOpen aria-hidden className="size-3.5" /> : <PanelLeftClose aria-hidden className="size-3.5" />}
-          {!collapsed ? "Collapse" : null}
-        </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              href={DESIGN_SYSTEM_TAB.href}
+              aria-current={pathname === DESIGN_SYSTEM_TAB.href ? "page" : undefined}
+              aria-label={DESIGN_SYSTEM_TAB.label}
+              className={cn(FOOTER_ICON, pathname === DESIGN_SYSTEM_TAB.href && "bg-sidebar-accent text-foreground")}
+            >
+              <DsIcon aria-hidden className="size-4" />
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent side={collapsed ? "right" : "top"}>{DESIGN_SYSTEM_TAB.label}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              type="button"
+              onClick={onToggle}
+              className={FOOTER_ICON}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {collapsed ? <PanelLeftOpen aria-hidden className="size-4" /> : <PanelLeftClose aria-hidden className="size-4" />}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side={collapsed ? "right" : "top"}>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</TooltipContent>
+        </Tooltip>
       </div>
     </aside>
   );

@@ -184,8 +184,8 @@ export function Home() {
             <ul className="divide-y divide-border">
               {audit.data.items.slice(0, 6).map((e) => (
                 <li key={e.id} className="flex items-center gap-3 py-3 text-sm">
-                  <span className="font-medium">{e.actor}</span>
-                  <span className="truncate text-muted-foreground">{e.action.replace("review.", "").replace("_", "-")} · {String((e.details as Record<string, unknown>).title ?? e.entity_type)}</span>
+                  <span className="shrink-0 font-medium whitespace-nowrap">{e.actor}</span>
+                  <span className="min-w-0 truncate text-muted-foreground">{e.action.replace("review.", "").replace("_", "-")} · {String((e.details as Record<string, unknown>).title ?? e.entity_type)}</span>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">{formatRelative(e.occurred_at)}</span>
                 </li>
               ))}

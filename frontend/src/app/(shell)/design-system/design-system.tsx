@@ -471,7 +471,12 @@ export function DesignSystem() {
               }
             />
             <ListSkeleton rows={3} />
-            <ErrorState title="Could not reach the database" error="Connection timed out after 3 seconds." onRetry={() => toast("Retrying… (demo)")} />
+            <ErrorState
+              className="self-start"
+              title="Could not reach the database"
+              error="Connection timed out after 3 seconds."
+              onRetry={() => toast("Retrying… (demo)")}
+            />
           </div>
         </Section>
 
