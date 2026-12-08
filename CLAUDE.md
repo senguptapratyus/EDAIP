@@ -42,7 +42,7 @@ Read first: `docs/INTEGRATION_NOTES.md` (approved Step 0 plan), `docs/TASKS.md` 
 uv run python scripts/init_env.py          # once: writes .env with random credentials
 docker compose up --build -d               # UI :3000, API :8000/docs, MinIO console :9001 (127.0.0.1 only)
 
-uv run ruff check . && uv run ruff format --check . && uv run mypy backend/app scripts packages/ingestion/edaip_ingestion
+uv run ruff check . && uv run ruff format --check . && uv run mypy backend/app scripts packages/ingestion/edaip_ingestion packages/ocr/edaip_ocr
 uv run pytest -m "not integration"         # unit
 uv run python scripts/test_integration.py  # integration, against the compose Postgres/Redis (uses .env)
 sh scripts/check_in_docker.sh unit|integration  # same checks in a container, when host Python is blocked

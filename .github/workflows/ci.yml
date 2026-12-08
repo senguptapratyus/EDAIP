@@ -47,7 +47,7 @@ jobs:
           uv run ruff check .
           uv run ruff format --check .
       - name: Type check
-        run: uv run mypy backend/app scripts packages/ingestion/edaip_ingestion
+        run: uv run mypy backend/app scripts packages/ingestion/edaip_ingestion packages/ocr/edaip_ocr
       - name: Unit tests
         run: uv run pytest -m "not integration"
       - name: Integration tests (PostgreSQL, Redis)

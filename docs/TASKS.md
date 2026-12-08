@@ -52,7 +52,7 @@ Plan stages 1–3, gates G1–G3. Task list in `docs/INTEGRATION_NOTES.md` §6.
 | 2 | Bronze object store (write-once, content-addressed) | ✅ | Conditional put (`If-None-Match: *`): MinIO itself refuses to replace a key. No delete operation; a test scans for delete calls |
 | 3 | Stage 1 topic planner + G1 | ✅ | Service + tests; API in task 6. LLM optional (strict JSON, 1 retry, keyword fallback). Known connectors only (`configs/collection.yaml`); World Bank is the one implemented. Editing a source supersedes the G1 item. `review.create` now never auto-approves G1/G7/G9 |
 | 4 | Stage 2 connectors, polite fetch, PII flags, G2 | ✅ | Service, RQ job and tests; API in task 6. Uploads land in the request; web/DB collection runs as an RQ job (ids only through Redis). Uploads and own DBs need no G1 (user-supplied) but do need G2. G2 rule-approves only clean runs; PII = high risk. XLS reading is untested (no fake .xls writer) |
-| 5 | Stage 3 OCR + G3 | ⬜ | |
+| 5 | Stage 3 OCR + G3 | ✅ | Service, RQ job and tests; API in task 6. Tesseract in the image; PaddleOCR is opt-in (heavy, downloads models). Born-digital PDFs use the text layer. Fields ≥ 0.80 rule-approved; the rest one G3 item per document; corrections are their own G3 items. Tables not reconstructed yet. Backend image 1.43 → 2.11 GB |
 | 6 | API, TS client, Discover/Ingest/OCR wired to the API | ⬜ | |
 | 7 | Remaining tests and acceptance run | ⬜ | |
 

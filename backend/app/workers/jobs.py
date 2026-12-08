@@ -26,3 +26,16 @@ def collect_source_job(source_id: str, actor: str) -> str:
         run = ingestion.collect_source(session, BronzeStore(), uuid.UUID(source_id), actor, get_config())
         session.commit()
         return str(run.id)
+
+
+def ocr_job(object_id: str, actor: str) -> str:
+    """Stage 3 for one landed image or PDF. Returns the OCR document id."""
+    from app.core.config_files import get_config
+    from app.core.db import get_sessionmaker
+    from app.repositories.bronze_store import BronzeStore
+    from app.services import ocr
+
+    with get_sessionmaker()() as session:
+        doc = ocr.run_ocr(session, BronzeStore(), uuid.UUID(object_id), actor, get_config())
+        session.commit()
+        return str(doc.id)
