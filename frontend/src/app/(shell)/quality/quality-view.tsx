@@ -170,14 +170,14 @@ export function QualityView() {
 
   const proposeSignOff = () => {
     const id = proposeDemoReview({
-      gate: "G4",
+      gate: "G5",
       title: `Sign off quality assessment for ${activeDataset.name} v${activeDataset.version} (${formatNumber(overallScore, 1)} / 100)`,
       rows: totalFailed,
       risk: "low",
       reason: `7 rules flagged across ${formatInt(activeDataset.rows || 48_212)} rows; target threshold ${target}.`,
       proposer: "rule:edaip_dq",
     });
-    toast.success(`Proposed ${id} under gate G4`, {
+    toast.success(`Proposed ${id} under gate G5`, {
       description: "Waiting in Review Center for steward sign-off.",
     });
   };
@@ -210,7 +210,7 @@ export function QualityView() {
       actions={
         <>
           <Button variant="outline" onClick={proposeSignOff}>
-            <Check aria-hidden /> Sign off findings (G4)
+            <Check aria-hidden /> Sign off findings (G5)
           </Button>
           <Button onClick={runAssessment}>
             <Play aria-hidden /> Run assessment
@@ -398,9 +398,9 @@ export function QualityView() {
             <div className="space-y-2 rounded-md border border-border bg-surface-2 p-4 text-small">
               <p className="font-medium text-foreground">Safety guarantee</p>
               <p className="text-muted-foreground">
-                Quality assessment is strictly read-only (`edaip_dq.assess`). Findings are logged under gate{" "}
-                <span className="font-mono text-foreground">G4</span>; fixes can only be proposed in Cleaning (
-                <span className="font-mono text-foreground">G5</span>) and approved before a new Silver version is created.
+                Quality assessment is strictly read-only (`edaip_dq.assess`). Findings and cleaning share gate{" "}
+                <span className="font-mono text-foreground">G5</span>; fixes can only be proposed in Cleaning and are
+                approved before a new Silver version is created.
               </p>
               <div className="pt-2">
                 <Button variant="outline" size="sm" onClick={() => setDensity(density === "compact" ? "comfortable" : "compact")}>
@@ -471,18 +471,18 @@ export function QualityView() {
               onClick={() => {
                 if (!selectedRule) return;
                 const id = proposeDemoReview({
-                  gate: "G4",
+                  gate: "G5",
                   title: `Investigate quality finding: ${selectedRule.rule} (${selectedRule.column})`,
                   rows: selectedRule.failedRows,
                   risk: selectedRule.severity === "high" ? "high" : "low",
                   reason: `${formatInt(selectedRule.failedRows)} rows failed ${selectedRule.dimension} rule on '${selectedRule.column}'.`,
                   proposer: "rule:edaip_dq",
                 });
-                toast.success(`Sent ${id} to Review Center (G4)`);
+                toast.success(`Sent ${id} to Review Center (G5)`);
                 setSelectedRule(null);
               }}
             >
-              Send to G4 review
+              Send to G5 review
             </Button>
             <Button asChild>
               <Link href="/cleaning">

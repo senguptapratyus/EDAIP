@@ -22,7 +22,10 @@ describe("navigation", () => {
 
   it("numbers the ten stages 1-10, one gate each, in path order", () => {
     expect(STAGE_TABS.map((t) => t.stage)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(STAGE_TABS.map((t) => t.gates[0])).toEqual(["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "G9", "G10"]);
+    // Plan section 7. G4 (schema and types) has no page until Conversion is built; Quality and Cleaning share G5.
+    expect(STAGE_TABS.map((t) => t.gates.join("+"))).toEqual(
+      ["G1", "G2", "G3", "G5", "G5", "G6", "G6", "G7", "G8+G9", "G10"],
+    );
   });
 
   it("points each stage to the next", () => {

@@ -54,7 +54,7 @@ export const Skeletons: Story = {
 export const Header: Story = {
   render: () => (
     <PageHeader
-      eyebrow="Stage 4 of 10 · gate G4"
+      eyebrow="Stage 4 of 10 · gate G5"
       title="Quality"
       description="Assess data quality across six dimensions without changing the data."
       actions={<Button>Run assessment</Button>}
@@ -64,7 +64,7 @@ export const Header: Story = {
 export const HeaderLongText: Story = {
   render: () => (
     <PageHeader
-      eyebrow="Stage 9 of 10 · gate G9"
+      eyebrow="Stage 9 of 10 · gates G8, G9"
       title="Reports and dashboards for Harbour Mutual claims, policies and customer quality"
       description="Reports and dashboards on Gold data; every number comes from a stored query and is checked before publication, so nothing in a report is calculated by the language model."
       actions={<Button>Publish report</Button>}

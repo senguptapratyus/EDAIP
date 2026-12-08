@@ -60,7 +60,7 @@ export function WarehouseView() {
 
   const proposeLoad = () => {
     const id = proposeDemoReview({
-      gate: "G8",
+      gate: "G7",
       title: `Load ${LOAD_PLANS.length} Gold tables (${formatInt(totalRows)} rows) into ${connector}`,
       dataset: "Gold release bundle",
       rows: totalRows,
@@ -70,7 +70,7 @@ export function WarehouseView() {
     });
     setConfirmOpen(false);
     setReason("");
-    toast.success(`Proposed high-risk warehouse load ${id} (G8)`, {
+    toast.success(`Proposed high-risk warehouse load ${id} (G7)`, {
       description: "Waiting in Review Center before anything is written to the warehouse.",
     });
   };
@@ -84,7 +84,7 @@ export function WarehouseView() {
             <PlugZap aria-hidden /> Test connection
           </Button>
           <Button onClick={() => setConfirmOpen(true)} disabled={!tested}>
-            <Check aria-hidden /> Propose warehouse load (G8)
+            <Check aria-hidden /> Propose warehouse load (G7)
           </Button>
         </>
       }
@@ -166,7 +166,7 @@ export function WarehouseView() {
               Propose high-risk warehouse load?
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Loading {formatInt(totalRows)} Gold rows ({mode} mode) into {connector} requires gate G8 approval with a
+              Loading {formatInt(totalRows)} Gold rows ({mode} mode) into {connector} requires gate G7 approval with a
               typed reason.
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -174,7 +174,7 @@ export function WarehouseView() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button disabled={reason.trim().length < 10} onClick={proposeLoad}>
-              <Check aria-hidden /> Propose load (G8)
+              <Check aria-hidden /> Propose load (G7)
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

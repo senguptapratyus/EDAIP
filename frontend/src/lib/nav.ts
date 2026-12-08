@@ -77,7 +77,7 @@ const TAB_DEFS: TabDef[] = [
   },
   {
     id: "quality", label: "Quality", href: "/quality", icon: BookOpenCheck, group: "Prepare data", stage: 4, phase: 2,
-    gates: ["G4"],
+    gates: ["G5"],
     description: "Assess data quality across six dimensions without changing the data.",
     plannedFeatures: ["Completeness, validity, uniqueness, consistency, accuracy, timeliness",
       "Your own rules in plain English", "Every finding with its affected rows", "Custom assessment settings"],
@@ -98,20 +98,20 @@ const TAB_DEFS: TabDef[] = [
   },
   {
     id: "pipelines", label: "Pipelines", href: "/pipelines", icon: Workflow, group: "Prepare data", stage: 7, phase: 4,
-    gates: ["G7"],
+    gates: ["G6"],
     description: "Combine sources with YAML pipelines, dry runs and reconciliation.",
     plannedFeatures: ["YAML pipeline definitions", "Dry run before every real run", "Row counts reconciled"],
   },
   {
     id: "warehouse", label: "Warehouse", href: "/warehouse", icon: Database, group: "Deliver", stage: 8, phase: 5,
-    gates: ["G8"],
+    gates: ["G7"],
     description: "Load Gold data into PostgreSQL or MySQL after approval.",
     plannedFeatures: ["Connection test before loading", "Credentials encrypted at rest",
       "Load after approval", "Loaded counts checked"],
   },
   {
     id: "reports", label: "Reports & dashboards", href: "/reports", icon: ScrollText, group: "Deliver", stage: 9,
-    phase: 7, gates: ["G9"],
+    phase: 7, gates: ["G8", "G9"],
     description: "Reports and dashboards on Gold data; every number from a stored query.",
     plannedFeatures: ["Every number traced to a stored query", "A checker rejects unsupported numbers",
       "Dashboard builder with live preview", "Export bundle"],

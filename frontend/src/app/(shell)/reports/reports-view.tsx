@@ -96,17 +96,30 @@ export function ReportsView() {
     toast.success("Exported harbour_mutual_gold_report.md");
   };
 
-  const proposePublish = () => {
+  const proposeReportReview = () => {
     const id = proposeDemoReview({
-      gate: "G9",
-      title: "Publish Harbour Mutual Gold report & dashboard (4 verified queries)",
+      gate: "G8",
+      title: "Review Harbour Mutual Gold report before wider sharing (4 verified queries)",
       dataset: "Gold release v1",
       rows: 61_905,
       risk: "low",
       reason: "4 / 4 report figures verified by grounding validator; 0 unsupported numbers.",
       proposer: "reports:validator",
     });
-    toast.success(`Proposed ${id} for publication under gate G9`);
+    toast.success(`Proposed ${id} for report review under gate G8`);
+  };
+
+  const proposePublish = () => {
+    const id = proposeDemoReview({
+      gate: "G9",
+      title: "Publish Harbour Mutual dashboard (built on 4 verified queries)",
+      dataset: "Gold release v1",
+      rows: 61_905,
+      risk: "low",
+      reason: "4 / 4 report figures verified by grounding validator; 0 unsupported numbers.",
+      proposer: "reports:validator",
+    });
+    toast.success(`Proposed ${id} for dashboard publication under gate G9`);
   };
 
   return (
@@ -117,8 +130,11 @@ export function ReportsView() {
           <Button variant="outline" onClick={exportMarkdown}>
             <Download aria-hidden /> Export bundle
           </Button>
+          <Button variant="outline" onClick={proposeReportReview}>
+            <Check aria-hidden /> Propose report review (G8)
+          </Button>
           <Button onClick={proposePublish}>
-            <Check aria-hidden /> Propose publication (G9)
+            <Check aria-hidden /> Propose dashboard publication (G9)
           </Button>
         </>
       }
