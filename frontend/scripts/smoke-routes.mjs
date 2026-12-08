@@ -9,27 +9,28 @@ const ROUTES = [
   "/discover",
   "/ingestion",
   "/ocr",
-  "/conversion",
   "/quality",
   "/cleaning",
   "/mapping",
   "/pipelines",
   "/warehouse",
   "/reports",
-  "/dashboard",
   "/chat",
   "/reviews",
   "/audit",
-  "/admin",
+  "/settings",
   "/design-system",
 ];
 
-async function check(path, expected) {
+// Routes renamed when the sidebar was regrouped (docs/design/BRIEF.md §4) must redirect.
+const REDIRECTS = { "/admin": "/settings", "/dashboard": "/reports", "/conversion": "/cleaning" };
+
+async function check(path, expected, location) {
   const started = performance.now();
   try {
     const res = await fetch(BASE_URL + path, { redirect: "manual", signal: AbortSignal.timeout(15000) });
     const ms = Math.round(performance.now() - started);
-    const ok = res.status === expected;
+    const ok = res.status === expected && (!location || res.headers.get("location")?.endsWith(location));
     console.log(`${ok ? "ok  " : "FAIL"} ${res.status} ${path} (${ms} ms)`);
     return ok;
   } catch (err) {
@@ -40,6 +41,7 @@ async function check(path, expected) {
 
 const results = [];
 for (const route of ROUTES) results.push(await check(route, 200));
+for (const [from, to] of Object.entries(REDIRECTS)) results.push(await check(from, 307, to));
 results.push(await check("/this-page-does-not-exist", 404));
 
 const failed = results.filter((r) => !r).length;
