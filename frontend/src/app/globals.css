@@ -1,0 +1,221 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* =============================================================================================
+   EDAIP design tokens. Every colour in the UI comes from these variables, so a theme is changed
+   here and nowhere else. Contrast was measured (WCAG 2.x), not eyeballed:
+   - all text tokens >= 4.5:1 on background, surface and surface-2, in both themes
+   - input borders and the focus ring >= 3:1 (non-text UI)
+   - chart series validated for colour-vision deficiency with the dataviz validator
+   Status colours are never used alone: every status shows an icon and a label too.
+   ============================================================================================= */
+
+:root {
+  color-scheme: light;
+  /* Surfaces: warm off-white, never pure white */
+  --background: #f6f4ef;
+  --surface: #fbfaf7;
+  --surface-2: #efece5;
+  --foreground: #1f2933;          /* deep slate, never pure black   13.4:1 */
+  --muted-foreground: #5b6673;    /*                                5.3:1 */
+  --border: #e2ddd3;              /* decorative dividers and cards */
+  --input: #8c8578;               /* form-control borders           3.5:1 */
+
+  /* One muted accent: teal */
+  --primary: #1d6b66;             /* 6.0:1 on surface */
+  --primary-foreground: #ffffff;  /* 6.3:1 on primary */
+  --primary-soft: #e2efec;
+  --ring: #1d6b66;
+
+  /* Desaturated status colours (text >= 5:1 on surface and on their soft background) */
+  --success: #2f6e48;  --success-soft: #e5f0e8;
+  --warning: #8a5a14;  --warning-soft: #f5ecdb;
+  --danger: #a0433a;   --danger-soft: #f6e4e1;
+  --info: #41599e;     --info-soft: #e5e9f4;
+
+  /* Chart series (fixed order, CVD-validated on #fbfaf7): teal, ochre, indigo, rose, olive */
+  --chart-1: #0a8c80;
+  --chart-2: #b07a26;
+  --chart-3: #5a64c2;
+  --chart-4: #b34e7e;
+  --chart-5: #7a8f2e;
+  --chart-grid: #e7e3da;
+
+  /* shadcn/ui aliases */
+  --card: var(--surface);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--surface-2);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--surface-2);
+  --accent: #ebe7df;              /* hover/selected background, not the brand accent */
+  --accent-foreground: var(--foreground);
+  --destructive: var(--danger);
+
+  --sidebar: #f1eee8;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: #e6e2d9;
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+
+  /* Shape, depth, motion */
+  --radius: 0.75rem;              /* 12px */
+  --shadow-soft: 0 1px 2px rgb(31 41 51 / 0.04), 0 2px 8px rgb(31 41 51 / 0.04);
+  --shadow-raised: 0 2px 4px rgb(31 41 51 / 0.05), 0 8px 24px rgb(31 41 51 / 0.07);
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 160ms;
+}
+
+.dark {
+  color-scheme: dark;
+  /* Surfaces: dark blue-grey, never pure black */
+  --background: #141a21;
+  --surface: #1a222b;
+  --surface-2: #222c37;
+  --foreground: #e4e8ee;          /* soft off-white                 14.2:1 */
+  --muted-foreground: #9ba7b4;    /*                                7.2:1 */
+  --border: #2c3845;
+  --input: #6e7f92;               /*                                3.9:1 */
+
+  --primary: #5db5ab;
+  --primary-foreground: #0e1c1b;  /* 7.2:1 */
+  --primary-soft: #1c3532;
+  --ring: #5db5ab;
+
+  --success: #7dbf94;  --success-soft: #1c3127;
+  --warning: #d9ab60;  --warning-soft: #372c1a;
+  --danger: #e58e84;   --danger-soft: #3a2422;
+  --info: #97aae8;     --info-soft: #212b44;
+
+  /* Same five hues stepped for the dark surface (validated on #1a222b) */
+  --chart-1: #2fa597;
+  --chart-2: #c48f3a;
+  --chart-3: #7f8bdc;
+  --chart-4: #cf7499;
+  --chart-5: #8aa144;
+  --chart-grid: #2a3540;
+
+  --accent: #26313d;
+  --sidebar: #171e26;
+  --sidebar-accent: #222c37;
+
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.25), 0 2px 8px rgb(0 0 0 / 0.18);
+  --shadow-raised: 0 2px 4px rgb(0 0 0 / 0.3), 0 10px 28px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* cards and dialogs use rounded-xl = 12px; controls use rounded-lg = 9px */
+  --radius-sm: calc(var(--radius) * 0.42);
+  --radius-md: calc(var(--radius) * 0.6);
+  --radius-lg: calc(var(--radius) * 0.75);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.33);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-raised: var(--shadow-raised);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-foreground;
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4 {
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  /* Visible focus for keyboard users everywhere (2px accent ring with offset) */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Gentle, short transitions by default */
+  a, button, [role="button"], input, select, textarea {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: var(--duration);
+    transition-timing-function: var(--ease);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Respect the user's reduced-motion setting */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
