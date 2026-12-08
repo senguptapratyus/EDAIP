@@ -1,6 +1,6 @@
 # Test report: dynamic DQ and IMAP (phase 2)
 
-Generated 2026-12-08 14:57 UTC by `scripts/write_test_report.py` from the integration-test outputs in
+Generated 2026-12-08 15:01 UTC by `scripts/write_test_report.py` from the integration-test outputs in
 `data/reports/`. Every number below was measured in that run; none is typed in.
 
 ## Where it ran

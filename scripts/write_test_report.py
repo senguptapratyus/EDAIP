@@ -402,9 +402,12 @@ def literals() -> str:
 
 def main() -> None:
     matrix, learning = _load("test_matrix.json"), _load("learning_loop.json")
-    (DOCS / "TEST_REPORT.md").write_text(test_report(matrix, learning), encoding="utf-8")
-    (DOCS / "NEON_SCHEMA_MAP.md").write_text(schema_map(matrix), encoding="utf-8")
-    (DOCS / "REPLACED_LITERALS.md").write_text(literals(), encoding="utf-8")
+    for name, body in (
+        ("TEST_REPORT.md", test_report(matrix, learning)),
+        ("NEON_SCHEMA_MAP.md", schema_map(matrix)),
+        ("REPLACED_LITERALS.md", literals()),
+    ):
+        (DOCS / name).write_bytes(body.encode("utf-8"))  # LF endings on every platform
     print("wrote docs/TEST_REPORT.md, docs/NEON_SCHEMA_MAP.md, docs/REPLACED_LITERALS.md")
 
 
