@@ -20,7 +20,7 @@ uv sync --frozen --all-packages -q
 if [ "$MODE" = unit ]; then
   uv run --frozen ruff check .
   uv run --frozen ruff format --check .
-  uv run --frozen mypy backend/app scripts
+  uv run --frozen mypy backend/app scripts packages/ingestion/edaip_ingestion
   uv run --frozen pytest -m "not integration" -q -p no:cacheprovider "$@"
 else
   EDAIP_TEST_PG_HOST=postgres EDAIP_TEST_PG_PORT=5432 EDAIP_TEST_REDIS_URL=redis://redis:6379/1 \
