@@ -39,3 +39,25 @@ def append_only_sql(schema: str | None = None) -> list[str]:
         f"CREATE TRIGGER audit_event_no_truncate BEFORE TRUNCATE ON {table} "
         f"FOR EACH STATEMENT EXECUTE FUNCTION {fn}()",
     ]
+
+
+def append_only_table_sql(schema: str, table: str) -> list[str]:
+    """Same protection for any table that must never change (Bronze raw tables, mapping feedback)."""
+    qualified = f"{quote_ident(schema)}.{quote_ident(table)}"
+    fn = f"{quote_ident(schema)}.{quote_ident(table + '_append_only')}"
+    return [
+        f"""
+        CREATE OR REPLACE FUNCTION {fn}() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            RAISE EXCEPTION '{schema}.{table} is append-only: % is not allowed', TG_OP
+                USING ERRCODE = 'insufficient_privilege';
+        END;
+        $$;
+        """,
+        f"DROP TRIGGER IF EXISTS no_update_delete ON {qualified}",
+        f"CREATE TRIGGER no_update_delete BEFORE UPDATE OR DELETE ON {qualified} "
+        f"FOR EACH ROW EXECUTE FUNCTION {fn}()",
+        f"DROP TRIGGER IF EXISTS no_truncate ON {qualified}",
+        f"CREATE TRIGGER no_truncate BEFORE TRUNCATE ON {qualified} "
+        f"FOR EACH STATEMENT EXECUTE FUNCTION {fn}()",
+    ]

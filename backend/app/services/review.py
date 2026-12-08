@@ -64,6 +64,7 @@ class Proposal:
     risk: Literal["low", "high"] = "low"
     dataset_id: uuid.UUID | None = None
     dataset_version_id: uuid.UUID | None = None
+    run_id: uuid.UUID | None = None
 
 
 def check_decision(
@@ -119,6 +120,7 @@ def create(
         proposed_by=proposal.proposed_by,
         dataset_id=proposal.dataset_id,
         dataset_version_id=proposal.dataset_version_id,
+        run_id=proposal.run_id,
     )
     if auto:
         item.decided_by = f"rule:{auto_rule or 'threshold'}"
@@ -140,6 +142,7 @@ def create(
             "title": item.title,
             "confidence": item.confidence,
             "risk": item.risk,
+            "run_id": str(item.run_id) if item.run_id else None,
         },
     )
     if auto:

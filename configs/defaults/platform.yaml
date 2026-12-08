@@ -181,3 +181,55 @@ mapping.promotion.max_ece:
   max: 1.0
   reason: A new version is promoted only if its hold-out expected calibration error is at most this.
   source: new (plan section 2.6)
+
+# ---------------------------------------------------------------- tenancy (plan section 4)
+
+tenancy.backend:
+  value: local
+  client_override: none
+  reason: >-
+    Where client data lives: `local` = one database per client on the platform PostgreSQL (dev, CI);
+    `neon` = one Neon project per client (needs NEON_API_KEY; fails clearly without it).
+  source: decision D2 (docs/DQ_IMAP_PLAN.md)
+
+tenancy.local.database_prefix:
+  value: edaip_t_
+  client_override: none
+  reason: Prefix of each client's database name on the local backend (followed by the client slug).
+  source: new (plan section 4, decision D2)
+
+tenancy.neon.api_base:
+  value: https://console.neon.tech/api/v2
+  client_override: none
+  reason: Neon management API used to find or create a client's project.
+  source: Neon API v2 documentation
+
+tenancy.neon.region:
+  value: aws-eu-central-1
+  client_override: none
+  reason: Region of new client projects. PLACEHOLDER until decision D6 (region and plan) is made.
+  source: decision D6 open (docs/DQ_IMAP_PLAN.md section 0)
+
+tenancy.neon.pg_version:
+  value: 17
+  min: 14
+  max: 18
+  client_override: none
+  reason: PostgreSQL major version of new client projects.
+  source: new (plan section 4.2)
+
+tenancy.neon.max_projects:
+  value: 10
+  min: 1
+  max: 10000
+  client_override: none
+  reason: >-
+    Refuse to create a project beyond this many, so the account's plan limit is never hit silently.
+    Must be set to the plan's real project limit when decision D6 picks the plan.
+  source: decision D6 open; conservative placeholder
+
+tenancy.phases:
+  value: [ingestion, quality, cleaning, mapping, warehouse, reporting]
+  client_override: none
+  reason: One schema per phase in every client database, created on first use, in this order.
+  source: user brief 2026-12-08 (schema per phase); plan section 4.3

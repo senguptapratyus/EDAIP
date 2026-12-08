@@ -20,7 +20,8 @@ class ReviewItem(Base):
     __table_args__ = (
         CheckConstraint(f"status in {REVIEW_STATUSES}", name="status"),
         CheckConstraint(f"risk in {RISK_LEVELS}", name="risk"),
-        CheckConstraint("confidence is null or (confidence >= 0 and confidence <= 1)", name="confidence"),
+        # Never 1.0: every confidence passes a ceiling below 1 (docs/DQ_IMAP_PLAN.md section 2.3).
+        CheckConstraint("confidence is null or (confidence >= 0 and confidence < 1)", name="confidence"),
         Index("ix_review_item_status_gate", "status", "gate"),
     )
 
@@ -37,6 +38,7 @@ class ReviewItem(Base):
     risk: Mapped[str] = mapped_column(String(8), default="low")
     status: Mapped[str] = mapped_column(String(16), default="pending")
     proposed_by: Mapped[str] = mapped_column(String(200))
+    run_id: Mapped[uuid.UUID | None] = mapped_column(index=True)
     dataset_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("dataset.id"))
     dataset_version_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("dataset_version.id"))
     decided_by: Mapped[str | None] = mapped_column(String(120))
