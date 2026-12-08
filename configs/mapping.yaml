@@ -1,0 +1,15 @@
+# Mapping scoring settings. Values are IMAP-clean's dashboard settings; the bundled model was
+# trained with them. The auto-approve threshold lives in thresholds.yaml (mapping.auto_approve).
+#
+# match_score with data:    (ml*model + name*name_similarity + table*table_similarity) / (ml+name+table)
+# match_score without data: (name*name_similarity + table*table_similarity) / (name+table) * name_only_cap
+# so a name-only match can never exceed name_only_cap and is never auto-approved at 0.90.
+
+top_k: 10            # target columns scored per source column (by name similarity)
+weights:
+  ml: 0.6            # model: does the data agree
+  name: 0.25         # column-name similarity
+  table: 0.15        # table-name similarity (shared prefixes like LEG_ / LP_ ignored)
+name_only_cap: 0.6
+max_rows: 1000       # rows per table used for scoring
+alternates: 3        # runner-up targets shown to the reviewer

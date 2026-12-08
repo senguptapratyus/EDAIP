@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.core.settings import get_settings
 
@@ -71,10 +71,33 @@ class LlmConfig(BaseModel):
         return self.enabled and self.api_key_present
 
 
+class MappingWeights(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    ml: float = Field(ge=0)
+    name: float = Field(ge=0)
+    table: float = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _positive_total(self) -> MappingWeights:
+        if self.ml + self.name + self.table <= 0:
+            raise ValueError("mapping weights must not all be zero")
+        return self
+
+
+class MappingConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    top_k: int = Field(ge=1, le=100)
+    weights: MappingWeights
+    name_only_cap: float = Field(ge=0, le=1)
+    max_rows: int = Field(ge=1)
+    alternates: int = Field(ge=0, le=20)
+
+
 class PlatformConfig(BaseModel):
     thresholds: Thresholds
     gates: Gates
     llm: LlmConfig
+    mapping: MappingConfig
 
 
 def _read(path: Path) -> dict:
@@ -90,6 +113,7 @@ def load_config(config_dir: Path) -> PlatformConfig:
         thresholds=Thresholds.model_validate(_read(config_dir / "thresholds.yaml")),
         gates=Gates.model_validate(_read(config_dir / "gates.yaml")),
         llm=LlmConfig.model_validate(_read(config_dir / "llm.yaml")),
+        mapping=MappingConfig.model_validate(_read(config_dir / "mapping.yaml")),
     )
 
 

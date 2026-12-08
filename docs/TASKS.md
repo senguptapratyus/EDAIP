@@ -17,17 +17,20 @@ Status of the plan in `docs/INTEGRATION_NOTES.md` §6. ✅ done and verified · 
 | 9 | OpenAPI → TypeScript client + up-to-date check | ✅ | `scripts/export_openapi.py --check` |
 | 10 | CI: ruff, mypy, pytest, eslint, tsc, vitest, route smoke test | 🔶 | Written; not yet run on GitHub (no remote). Smoke test uses fetch, not Playwright |
 | 11 | Characterisation, DQ: fake fixtures, golden outputs from the original code | ✅ | 8 golden files, pandas 2.2.3 |
-| 12 | Characterisation, mapping: golden `score_candidates` output | ⬜ | |
+| 12 | Characterisation, mapping: golden `score_candidates` output | ✅ | 230 candidates from fake tables, original code + model |
 | 13 | Copy DQ core into `packages/data_quality` with provenance + pandas fix | ✅ | 2 pandas-3 bugs fixed (dtype, ISO date swap); goldens pass on pandas 3.1.2 |
-| 14 | Copy IMAP core into `packages/mapping` with provenance | ⬜ | |
-| 15 | `DQService` / `MappingService` adapters + tests | 🔶 | DQService done; MappingService waits for task 14 |
-| 16 | `dq_rules.yaml`, `mapping.yaml` with startup validation | ⬜ | `thresholds.yaml`, `gates.yaml`, `llm.yaml` done. `dq_rules.yaml` moves to Phase 2 (custom assessment settings): the thresholds are module constants in the copied code |
+| 14 | Copy IMAP core into `packages/mapping` with provenance | ✅ | Scores match to 1e-9; model hash-checked; Linux check in the backend image |
+| 15 | `DQService` / `MappingService` adapters + tests | ✅ | Proposals for G5/G6; mapping routed by `thresholds.mapping.auto_approve` |
+| 16 | `dq_rules.yaml`, `mapping.yaml` with startup validation | 🔶 | `mapping.yaml` done and validated. `dq_rules.yaml` moves to Phase 2 (custom assessment settings): the DQ thresholds are module constants in the copied code |
 
 ## Phase 1: ingestion to Bronze
 
 Not started. See `docs/INTEGRATION_NOTES.md` §6.
 
 ## Known gaps
+
+- Mapping: on the fake fixture no mapping reaches the 0.90 auto-approve threshold (best 0.84), so in
+  practice every mapping goes to a person. Mapping quality is unmeasured (no labelled test set).
 
 - No authentication yet: the reviewer name is typed in the UI and stored in the browser. Planned before any
   shared deployment.

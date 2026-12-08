@@ -1,0 +1,19 @@
+{
+  "active_model": "schema_mapper_20261204_061735.pkl",
+  "generated_by": "tests/characterisation/mapping/make_golden.py",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "python": "3.12.9",
+  "scikit_learn": "1.9.1",
+  "source_sha256": {
+    "ingestion/neon_dataset.py": "d561455d431363b5c9191357a0d678dce82d6d0a9729034c22480ee1a95e650d",
+    "models/model_registry.json": "7ea91711c8858540212d01491f26bd4b18df154f20ef9592459b35d59ce0c189",
+    "models/schema_mapper_20261204_061735.pkl": "a276a6c72995dc4ec0ad96647c7700c527504b744c614fc977521e4f4dad9635",
+    "src/features.py": "8afa7e8e5586680d2e7913d4210fdf5a595f53f2a28d4f4eceb303cdff5d7ee4",
+    "src/mapping_service.py": "afd3db37d87f21eaf03e026cee347ab0dc3dec509866a03b9faf9ce4ec8d2b03",
+    "src/profiler.py": "b0dd14e918a88d7532f1b90511c33b98ca29a1321bec82f29f962e2a1d9e5aa9",
+    "src/utils/io_utils.py": "8f3119130d473627f12dbbc8faf83c73f6dd94bb84375850053db5375b12cc5c",
+    "src/utils/text_sim.py": "41e3ab2d15936ced8f056c08db21600ce4b5f1f1d744bb8b027c638840c0d871",
+    "training/model_registry.py": "950ad57dda975d438225af74b03bd1137148195f32b858159211a526914242f0"
+  }
+}

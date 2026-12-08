@@ -59,6 +59,13 @@ cd frontend && npm run lint && npm run typecheck && npm test && npm run build &&
   from `components/data/data-table.tsx`.
 - `npm run typecheck` runs `next typegen` first (global `LayoutProps`/`PageProps` types).
 - Integration tests drop and recreate `<db>_test` each session.
+- Copied code (`packages/*/vendored`) is changed only with an `# EDAIP:` comment and a line in
+  `docs/PROVENANCE.md`. `tests/characterisation` compares it with golden outputs recorded from the
+  original code; a failing golden test means behaviour changed. Explain it, don't regenerate it away.
+- `edaip-mapping` pins numpy/pandas/scikit-learn/scipy to the versions the bundled model was pickled
+  with. Upgrading any of them needs the mapping goldens to stay green (or a retrained model).
+- pandas 3 pitfalls found so far: text columns are `str` not `object` dtype; `to_datetime(format='mixed',
+  dayfirst=True)` swaps day/month in ISO dates. Check for both in any copied pandas code.
 
 ## Working agreements
 

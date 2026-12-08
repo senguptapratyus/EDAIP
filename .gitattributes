@@ -6,3 +6,6 @@
 *.pkl binary
 *.parquet binary
 *.xlsx binary
+
+# Copied model artefacts stay byte-identical to the originals (hashes in docs/PROVENANCE.md).
+packages/mapping/edaip_mapping/models/** -text
