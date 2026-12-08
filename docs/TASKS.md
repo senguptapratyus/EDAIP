@@ -53,8 +53,8 @@ Plan stages 1–3, gates G1–G3. Task list in `docs/INTEGRATION_NOTES.md` §6.
 | 3 | Stage 1 topic planner + G1 | ✅ | Service + tests; API in task 6. LLM optional (strict JSON, 1 retry, keyword fallback). Known connectors only (`configs/collection.yaml`); World Bank is the one implemented. Editing a source supersedes the G1 item. `review.create` now never auto-approves G1/G7/G9 |
 | 4 | Stage 2 connectors, polite fetch, PII flags, G2 | ✅ | Service, RQ job and tests; API in task 6. Uploads land in the request; web/DB collection runs as an RQ job (ids only through Redis). Uploads and own DBs need no G1 (user-supplied) but do need G2. G2 rule-approves only clean runs; PII = high risk. XLS reading is untested (no fake .xls writer) |
 | 5 | Stage 3 OCR + G3 | ✅ | Service, RQ job and tests; API in task 6. Tesseract in the image; PaddleOCR is opt-in (heavy, downloads models). Born-digital PDFs use the text layer. Fields ≥ 0.80 rule-approved; the rest one G3 item per document; corrections are their own G3 items. Tables not reconstructed yet. Backend image 1.43 → 2.11 GB |
-| 6 | API, TS client, Discover/Ingest/OCR wired to the API | ⬜ | |
-| 7 | Remaining tests and acceptance run | ⬜ | |
+| 6 | API, TS client, Discover/Ingest/OCR wired to the API | ✅ | `/api/v1` topics, sources, uploads, runs, Bronze preview (PII masked, hash re-checked), OCR documents/pages/corrections. Pages show live data unless demo mode is on. G1 can narrow World Bank countries and years. The live views have no component tests yet (checked by tsc, lint and the acceptance run) |
+| 7 | Remaining tests and acceptance run | ✅ | 2026-12-08 on the compose stack via :3000: topic → G1 (narrowed to IND 2015–2022) → live World Bank collection (3 indicators, 24 rows) → G2 rule-approved → preview; fake invoice upload → G2 → Tesseract OCR, 3 fields ≥ 0.91 rule-approved. 160 unit + 61 integration tests. The live run found 2 bugs, both fixed with tests: World Bank's 404 robots.txt carries a falsely gzip-labelled body; pandas 3 `astype(str)` keeps NaN |
 
 ## Known gaps
 
@@ -65,4 +65,8 @@ Plan stages 1–3, gates G1–G3. Task list in `docs/INTEGRATION_NOTES.md` §6.
   shared deployment.
 - Fixed 2026-12-08: the root `.gitignore` rule `data/` also hid `frontend/src/components/data/`, so the
   data table was never committed in Phase 0 and Tailwind skipped scanning it. Now `/data/`.
-- Gates G1–G10 follow plan §7 since 2026-12-08 (`configs/gates.yaml`). The UI stage pages still use the old provisional numbers for G4 and G7–G10 until the mapping is approved (Phase 1 Step 0).
+- Gates G1–G10 follow plan §7 since 2026-12-08 (`configs/gates.yaml`), in the UI too.
+- Phase 1: only one web connector (World Bank); Wikipedia/Wikidata are listed but not implemented. The topic
+  planner does not pick countries itself: World Bank sources start at all countries, 2000–2025, and the G1
+  reviewer narrows them. XLS reading untested. OCR does not rebuild tables. PaddleOCR is opt-in. The Review
+  Center has no deep link to a single item. Backend image is 2.11 GB (Tesseract, pyarrow, pypdfium2).

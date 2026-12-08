@@ -27,6 +27,7 @@ from app.core.config_files import ConnectorInfo, PlatformConfig
 from app.core.llm import JsonChat
 from app.models import ReviewItem, Source, TopicRequest
 from app.services import audit, review
+from edaip_ingestion.connectors.worldbank import DEFAULT_COUNTRIES, DEFAULT_DATE, check_scope
 
 PLANNER_ID = "topic_planner@1"
 MAX_TOPIC_CHARS = 500
@@ -136,6 +137,14 @@ def _source_payload(src: Source) -> dict[str, Any]:
     }
 
 
+def _default_params(connector_id: str, plan: TopicPlan) -> dict[str, Any]:
+    params: dict[str, Any] = {"search_terms": plan.search_terms}
+    if connector_id == "worldbank":
+        # Shown at G1 so the reviewer can narrow them before anything is collected.
+        params |= {"countries": DEFAULT_COUNTRIES, "date": DEFAULT_DATE}
+    return params
+
+
 def _propose_g1(session: Session, topic: TopicRequest, config: PlatformConfig) -> ReviewItem:
     sources = _live_sources(session, topic.id)
     names = ", ".join(s.name for s in sources) or "no sources"
@@ -207,7 +216,7 @@ def create_topic(
                 connector=c.id,
                 name=c.name,
                 url_or_connection=c.base_url,
-                params={"search_terms": plan.search_terms},
+                params=_default_params(c.id, plan),
                 licence=c.licence,
                 terms_note=f"{c.terms_note} Terms: {c.terms_url}",
                 created_by=PLANNER_ID,
@@ -225,6 +234,8 @@ def edit_source(
     config: PlatformConfig,
     *,
     search_terms: list[str] | None = None,
+    countries: str | None = None,
+    date: str | None = None,
     remove: bool = False,
 ) -> ReviewItem:
     """Change a proposed source before G1 is decided. Supersedes the G1 item and proposes a new one."""
@@ -243,6 +254,17 @@ def edit_source(
     if search_terms is not None:
         terms = TopicPlan(search_terms=search_terms, source_types=["api"]).search_terms
         src.params = {**src.params, "search_terms": terms}
+    if countries is not None or date is not None:
+        if src.connector != "worldbank":
+            raise TopicError(f"{src.connector} has no country or year settings")
+        try:
+            c, d = check_scope(
+                countries if countries is not None else src.params.get("countries", DEFAULT_COUNTRIES),
+                date if date is not None else src.params.get("date", DEFAULT_DATE),
+            )
+        except ValueError as exc:
+            raise TopicError(str(exc)) from exc
+        src.params = {**src.params, "countries": c, "date": d}
     current.status = "superseded"
     current.decided_by = user
     current.decision_reason = "source list edited; replaced by a new G1 proposal"

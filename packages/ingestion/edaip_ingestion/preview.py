@@ -78,7 +78,8 @@ def detect_delimiter(text: str) -> str:
 
 
 def _frame_preview(name: str, df: pd.DataFrame, n: int) -> TablePreview:
-    df = df.astype(str)
+    # pandas 3: astype(str) gives the str dtype, which keeps missing values as NaN (not the text "nan").
+    df = df.astype(str).fillna("")
     return TablePreview(
         name=name,
         columns=[str(c) for c in df.columns],

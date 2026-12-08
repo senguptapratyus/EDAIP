@@ -36,6 +36,24 @@ def _tokens(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z0-9]+", text.lower()) if len(t) > 2 and t not in _STOP}
 
 
+DEFAULT_COUNTRIES = "all"
+DEFAULT_DATE = "2000:2025"
+
+
+def check_scope(countries: str, date: str) -> tuple[str, str]:
+    """Validate and normalise the country list and year range; raises ValueError."""
+    countries = countries.strip()
+    countries = "all" if countries.lower() == "all" else countries.upper().replace(" ", "")
+    date = date.strip()
+    if not _COUNTRIES.match(countries):
+        raise ValueError("countries must be 'all' or ISO codes separated by ';' (for example IND;BGD)")
+    if not _DATE.match(date):
+        raise ValueError("years must be YYYY or YYYY:YYYY")
+    if ":" in date and int(date[:4]) > int(date[5:]):
+        raise ValueError("the first year must not be after the last")
+    return countries, date
+
+
 def rank_indicators(
     catalogue: Sequence[dict[str, Any]], search_terms: Sequence[str], limit: int
 ) -> list[Indicator]:
@@ -62,14 +80,11 @@ class WorldBankConnector:
         fetcher: PoliteFetcher,
         search_terms: Sequence[str] = (),
         indicators: Sequence[str] = (),
-        countries: str = "all",
-        date: str = "2000:2025",
+        countries: str = DEFAULT_COUNTRIES,
+        date: str = DEFAULT_DATE,
         max_indicators: int = 3,
     ) -> None:
-        if not _COUNTRIES.match(countries):
-            raise ValueError("countries must be 'all' or ISO codes separated by ';'")
-        if not _DATE.match(date):
-            raise ValueError("date must be YYYY or YYYY:YYYY")
+        countries, date = check_scope(countries, date)
         bad = [c for c in indicators if not _CODE.match(c)]
         if bad:
             raise ValueError(f"not indicator codes: {bad}")

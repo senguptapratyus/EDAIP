@@ -7,7 +7,7 @@ import json
 import httpx
 import pytest
 
-from edaip_ingestion.connectors.worldbank import WorldBankConnector, rank_indicators
+from edaip_ingestion.connectors.worldbank import WorldBankConnector, check_scope, rank_indicators
 from edaip_ingestion.fetch import (
     FetchError,
     PoliteFetcher,
@@ -69,6 +69,31 @@ def test_missing_robots_means_allowed_but_server_error_means_disallowed():
     bad, _ = _fetcher(_site((503, ""), {"/a": b"1"})[0])
     with pytest.raises(RobotsDisallowedError):
         bad.get("https://example.test/a")
+
+
+def test_missing_robots_with_a_mislabelled_body_still_counts_as_missing():
+    """api.worldbank.org answers 404 with Content-Encoding set on a body that isn't compressed."""
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/robots.txt":
+            return httpx.Response(
+                404, headers={"content-encoding": "gzip"}, stream=httpx.ByteStream(b'{"statusCode":404}')
+            )
+        return httpx.Response(200, content=b"ok")
+
+    f, _ = _fetcher(handler)
+    assert f.get("https://example.test/a").content == b"ok"
+
+
+def test_a_broken_body_on_success_is_still_an_error():
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, headers={"content-encoding": "gzip"}, stream=httpx.ByteStream(b"not gzip"))
+
+    f, _ = _fetcher(handler)
+    with pytest.raises(FetchError):
+        f.get("https://example.test/a")
 
 
 def test_requests_to_one_host_are_spaced_out():
@@ -169,3 +194,20 @@ def test_worldbank_parameters_are_validated(kwargs):
     base = {"search_terms": ["gdp"]}
     with pytest.raises(ValueError):
         WorldBankConnector(f, **{**base, **kwargs})
+
+
+@pytest.mark.parametrize(
+    ("countries", "date", "expected"),
+    [
+        ("ALL", "2000:2025", ("all", "2000:2025")),
+        ("ind; bgd", " 2015 ", ("IND;BGD", "2015")),
+    ],
+)
+def test_scope_is_normalised(countries, date, expected):
+    assert check_scope(countries, date) == expected
+
+
+@pytest.mark.parametrize(("countries", "date"), [("India", "2015"), ("IND", "2020:2010"), ("", "2015")])
+def test_bad_scope_is_refused(countries, date):
+    with pytest.raises(ValueError):
+        check_scope(countries, date)

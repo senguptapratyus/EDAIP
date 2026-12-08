@@ -89,6 +89,19 @@ def test_editing_a_source_supersedes_the_g1_item(session, config):
     session.rollback()
 
 
+def test_reviewer_can_narrow_countries_and_years_before_approval(session, config):
+    t = _topic(session, config)
+    src = session.scalars(select(Source).where(Source.topic_request_id == t.id)).one()
+    assert src.params["countries"] == "all" and src.params["date"] == "2000:2025"
+    new_item = topics.edit_source(session, src.id, "tester", config, countries="ind;bgd", date="2010:2020")
+    session.commit()
+    params = new_item.payload["sources"][0]["params"]
+    assert (params["countries"], params["date"]) == ("IND;BGD", "2010:2020")
+    with pytest.raises(topics.TopicError, match="ISO codes"):
+        topics.edit_source(session, src.id, "tester", config, countries="India")
+    session.rollback()
+
+
 def test_removed_source_is_left_out_of_the_new_proposal(session, config):
     t = _topic(session, config)
     src = session.scalars(select(Source).where(Source.topic_request_id == t.id)).one()

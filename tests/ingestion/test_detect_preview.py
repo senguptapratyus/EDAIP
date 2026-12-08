@@ -132,6 +132,16 @@ def test_worldbank_shape_preview():
     assert p.tables[0].columns == ["date", "value"]
 
 
+def test_missing_values_preview_as_empty_text():
+    """World Bank returns null for years with no figure; every preview cell must still be text."""
+    data = json.dumps(
+        [{"page": 1}, [{"date": "2021", "value": 1.5}, {"date": "2022", "value": None}]]
+    ).encode()
+    p = preview(data, "json")
+    assert p.tables[0].rows == [["2021", "1.5"], ["2022", ""]]
+    assert all(isinstance(v, str) for r in p.tables[0].sample for v in r)
+
+
 def test_parquet_preview():
     p = preview(_parquet(), "parquet")
     assert p.tables[0].rows == [["1", "x"], ["2", "y"]]

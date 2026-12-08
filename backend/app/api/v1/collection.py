@@ -135,7 +135,14 @@ def edit_source(
 ) -> dict[str, Any]:
     try:
         item = topics.edit_source(
-            session, source_id, body.user.strip(), config, search_terms=body.search_terms, remove=body.remove
+            session,
+            source_id,
+            body.user.strip(),
+            config,
+            search_terms=body.search_terms,
+            countries=body.countries,
+            date=body.date,
+            remove=body.remove,
         )
     except topics.TopicError as exc:
         session.rollback()

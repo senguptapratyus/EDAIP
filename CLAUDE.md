@@ -78,7 +78,8 @@ cd frontend && npm run storybook            # :6006; npm run build-storybook for
 - `edaip-mapping` pins numpy/pandas/scikit-learn/scipy to the versions the bundled model was pickled
   with. Upgrading any of them needs the mapping goldens to stay green (or a retrained model).
 - pandas 3 pitfalls found so far: text columns are `str` not `object` dtype; `to_datetime(format='mixed',
-  dayfirst=True)` swaps day/month in ISO dates. Check for both in any copied pandas code.
+  dayfirst=True)` swaps day/month in ISO dates; `astype(str)` keeps missing values as NaN (add `.fillna("")`).
+  Check for these in any copied pandas code.
 
 ## Working agreements
 

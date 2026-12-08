@@ -46,6 +46,7 @@ class _Robots:
     parser: RobotFileParser | None  # None = allow everything (no robots.txt)
     deny_all: bool
     fetched_at: float
+    why: str = ""
 
 
 class PoliteFetcher:
@@ -100,14 +101,27 @@ class PoliteFetcher:
         with self._client.stream("GET", url) as resp:
             chunks: list[bytes] = []
             total = 0
-            for chunk in resp.iter_bytes():
-                total += len(chunk)
-                if total > self.max_bytes:
-                    raise ResponseTooLargeError(f"response from {host} exceeds {self.max_bytes} bytes")
-                chunks.append(chunk)
-            return httpx.Response(
-                resp.status_code, headers=resp.headers, content=b"".join(chunks), request=resp.request
-            )
+            try:
+                for chunk in resp.iter_bytes():
+                    total += len(chunk)
+                    if total > self.max_bytes:
+                        raise ResponseTooLargeError(f"response from {host} exceeds {self.max_bytes} bytes")
+                    chunks.append(chunk)
+            except httpx.DecodingError:
+                # Some servers label error bodies as compressed when they aren't (api.worldbank.org
+                # does this for its 404 robots.txt). An error status is all we need, so drop the body.
+                # A broken body on a success is still an error.
+                if resp.status_code < 400:
+                    raise
+                chunks = []
+            # The body is already decoded: drop the encoding headers so it isn't decoded twice.
+            headers = [
+                (k, v)
+                for k, v in resp.headers.multi_items()
+                if k.lower() not in ("content-encoding", "content-length", "transfer-encoding")
+            ]
+            body = b"".join(chunks)
+            return httpx.Response(resp.status_code, headers=headers, content=body, request=resp.request)
 
     def _robots_for(self, scheme: str, host: str) -> _Robots:
         cached = self._robots.get(host)
@@ -116,12 +130,15 @@ class PoliteFetcher:
         try:
             resp = self._raw_get(f"{scheme}://{host}/robots.txt")
         except ResponseTooLargeError:
-            rules = _Robots(None, deny_all=True, fetched_at=self._clock())
-        except httpx.HTTPError:
-            rules = _Robots(None, deny_all=True, fetched_at=self._clock())
+            rules = _Robots(None, deny_all=True, fetched_at=self._clock(), why="robots.txt is too large")
+        except httpx.HTTPError as exc:
+            # Could not read the rules, so assume collection is not allowed (retry later).
+            why = f"robots.txt could not be read ({type(exc).__name__})"
+            rules = _Robots(None, deny_all=True, fetched_at=self._clock(), why=why)
         else:
             if resp.status_code >= 500 or resp.status_code in (401, 403):
-                rules = _Robots(None, deny_all=True, fetched_at=self._clock())
+                why = f"robots.txt answered HTTP {resp.status_code}"
+                rules = _Robots(None, deny_all=True, fetched_at=self._clock(), why=why)
             elif resp.status_code >= 400 or 300 <= resp.status_code < 400:
                 rules = _Robots(None, deny_all=False, fetched_at=self._clock())
             else:
@@ -132,18 +149,24 @@ class PoliteFetcher:
         return rules
 
     def allowed(self, url: str) -> bool:
+        return self._check(url)[0]
+
+    def _check(self, url: str) -> tuple[bool, str]:
         parts = urlsplit(url)
         rules = self._robots_for(parts.scheme, parts.netloc)
         if rules.deny_all:
-            return False
-        return rules.parser is None or rules.parser.can_fetch(self.user_agent, url)
+            return False, rules.why
+        if rules.parser is None or rules.parser.can_fetch(self.user_agent, url):
+            return True, ""
+        return False, f"robots.txt of {parts.netloc} disallows {parts.path or '/'}"
 
     def get(self, url: str) -> FetchResult:
         parts = urlsplit(url)
         if parts.scheme != "https" or not parts.netloc:
             raise FetchError("only https URLs are fetched")
-        if not self.allowed(url):
-            raise RobotsDisallowedError(f"robots.txt of {parts.netloc} disallows {parts.path or '/'}")
+        ok, why = self._check(url)
+        if not ok:
+            raise RobotsDisallowedError(f"{parts.netloc}: {why}")
         try:
             resp = self._raw_get(url)
         except httpx.HTTPError as exc:

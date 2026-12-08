@@ -57,6 +57,10 @@ class TopicList(BaseModel):
 class SourceEditIn(BaseModel):
     user: str = Actor
     search_terms: list[str] | None = Field(default=None, min_length=1, max_length=10)
+    countries: str | None = Field(
+        default=None, max_length=250, description="'all' or ISO codes, e.g. IND;BGD"
+    )
+    date: str | None = Field(default=None, max_length=9, description="YYYY or YYYY:YYYY")
     remove: bool = False
 
 
